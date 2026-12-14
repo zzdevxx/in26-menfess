@@ -197,14 +197,14 @@ export default async function AdminDashboardPage({
         <div className="flex items-center gap-2">
           <Link
             href="/admin/messages"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#7084D9]/45 bg-[#24305D]/80 px-3.5 py-2 text-xs font-semibold text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
+            className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#7084D9]/45 bg-[#24305D]/80 px-3.5 py-2 text-xs font-semibold text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
           >
             <Mail className="h-3.5 w-3.5" />
             <span>Messages</span>
           </Link>
           <Link
             href="/admin/design"
-            className="gold-glow-btn inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider"
+            className="gold-glow-btn inline-flex min-h-12 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider"
           >
             <QrCode className="h-3.5 w-3.5" />
             <span>Design</span>
@@ -236,7 +236,7 @@ export default async function AdminDashboardPage({
           {hasPermission(admin.role, "view_messages") && (
             <Link
               href="/admin/pending"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
             >
               <span>Periksa</span>
             </Link>
@@ -258,7 +258,7 @@ export default async function AdminDashboardPage({
           {hasPermission(admin.role, "view_messages") && (
             <Link
               href="/admin/messages?status=APPROVED"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
             >
               <span>Lihat pesan</span>
             </Link>

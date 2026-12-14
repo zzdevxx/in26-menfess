@@ -4,7 +4,7 @@ Pegangan praktis untuk persiapan dan berlangsungnya **Natal UKK UNNES 2026**. Se
 
 ## 1. Login
 
-1. Buka `/menfess/admin/login`.
+1. Buka `/menfess/admin`. Jika belum login, halaman login muncul otomatis.
 2. Masukkan email dan password akun Tim Multimedia.
 3. Klik **Masuk Dashboard**.
 4. Jika password hilang, hubungi Super Admin. Reset dilakukan dari menu Settings, tidak ada email otomatis.
@@ -36,7 +36,7 @@ Pamflet dicetak portrait. Videotron dimasukkan ke Resolume sebagai klip 2400 x 7
 
 1. Buka menu **Messages**.
 2. Gunakan pencarian atau filter status jika perlu.
-3. Centang maksimal 5 pesan. Tombol export akan menolak lebih dari 5.
+3. Centang maksimal 5 pesan. Pilihan tetap tersimpan saat pindah halaman atau mengganti filter. Tombol export akan menolak lebih dari 5.
 4. Klik **Export JPG**.
 5. Tunggu preview dirender. Setiap kartu berukuran tepat 2400 x 720 px.
 6. Unduh satu per satu dengan **Unduh JPG**, atau semuanya sekaligus dengan **Unduh semua (ZIP)**.

@@ -505,7 +505,7 @@ export function DesignStudio({
             type="url"
             value={targetUrl}
             onChange={(event) => setTargetUrl(event.target.value)}
-            className="w-full rounded-xl border border-[#7084da]/35 bg-[#161d39]/85 px-4 py-3 text-sm text-[#d6e6e6] focus:border-[#d8cf74] focus:outline-none"
+            className="min-h-14 w-full rounded-xl border border-[#7084da]/35 bg-[#161d39]/85 px-4 py-4 text-base text-[#d6e6e6] focus:border-[#d8cf74] focus:outline-none"
           />
           <p className="mt-1.5 break-all text-[11px] text-[#d6e6e6]/60">
             QR berisi: {normalizedTarget}
@@ -526,7 +526,7 @@ export function DesignStudio({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSession(key)}
-                  className={`w-full rounded-xl border px-4 py-3 text-left transition ${
+                  className={`w-full rounded-xl border px-4 py-4 text-left transition ${
                     active
                       ? "border-[#D8CE73] bg-[#24305D]/90"
                       : "border-[#7084da]/25 bg-[#161d39]/60 hover:border-[#7084da]/60"
@@ -549,7 +549,7 @@ export function DesignStudio({
             type="button"
             onClick={downloadPamphlet}
             disabled={state !== "ready"}
-            className="gold-glow-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold uppercase tracking-wider disabled:opacity-60"
+            className="gold-glow-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold uppercase tracking-wider disabled:opacity-60"
           >
             <Download className="h-4 w-4" />
             <span>Pamflet PNG</span>
@@ -558,7 +558,7 @@ export function DesignStudio({
             type="button"
             onClick={downloadVideotron}
             disabled={state !== "ready"}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#D8CE73]/45 bg-[#24305D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F5F1AD] hover:bg-[#4154A0] disabled:opacity-60"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#D8CE73]/45 bg-[#24305D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F5F1AD] hover:bg-[#4154A0] disabled:opacity-60"
           >
             <ImageDown className="h-4 w-4" />
             <span>Videotron PNG</span>
@@ -566,7 +566,7 @@ export function DesignStudio({
           <button
             type="button"
             onClick={downloadQr}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#7084da]/40 px-4 py-2.5 text-xs font-semibold text-[#D6E5E5] hover:border-[#D8CE73] sm:col-span-2"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#7084da]/40 px-4 py-2.5 text-xs font-semibold text-[#D6E5E5] hover:border-[#D8CE73] sm:col-span-2"
           >
             <Download className="h-4 w-4" />
             <span>QR PNG 1024</span>
@@ -593,7 +593,7 @@ export function DesignStudio({
             <button
               type="button"
               onClick={() => setNonce((value) => value + 1)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-300/50 px-4 py-2 text-xs font-semibold"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-amber-300/50 px-4 py-2 text-xs font-semibold"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Coba lagi

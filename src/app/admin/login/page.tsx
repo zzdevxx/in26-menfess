@@ -124,7 +124,7 @@ function AdminLoginFormInner() {
                 placeholder="multimedia@ukk-unnes.org"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 min-h-14 px-4 py-4 text-base text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
               />
             </div>
 
@@ -144,7 +144,7 @@ function AdminLoginFormInner() {
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 min-h-14 px-4 py-4 text-base text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
               />
             </div>
 
@@ -165,7 +165,7 @@ function AdminLoginFormInner() {
             <button
               type="submit"
               disabled={loading}
-              className="gold-glow-btn inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold tracking-wider uppercase"
+              className="gold-glow-btn inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-base font-bold tracking-wider uppercase"
             >
               {loading ? (
                 <>
@@ -197,7 +197,7 @@ function AdminLoginFormInner() {
                 placeholder="multimedia@ukk-unnes.org"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 min-h-14 px-4 py-4 text-base text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
               />
             </div>
 
@@ -211,7 +211,7 @@ function AdminLoginFormInner() {
             <button
               type="submit"
               disabled={loading}
-              className="gold-glow-btn inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold tracking-wider uppercase"
+              className="gold-glow-btn inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-base font-bold tracking-wider uppercase"
             >
               {loading ? (
                 <>

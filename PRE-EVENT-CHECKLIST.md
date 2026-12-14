@@ -55,7 +55,7 @@ Jangan nyatakan siap produksi sebelum poin inti di bawah lulus di environment pr
 - [ ] `ukkunnes-web` memproxy `/menfess/*` ke worker `in26-menfess` lewat service binding.
 - [ ] Halaman `/menfess`, `/menfess/send`, dan `/menfess/admin/login` membalas 200 dari domain publik.
 - [ ] Simulasi 5 sampai 10 ponsel mengirim bersamaan tanpa error 500.
-- [ ] Rate limit berfungsi dan pesan duplikat dibatasi.
+- [ ] Rate limit per perangkat berfungsi dan pesan duplikat dibatasi.
 - [ ] Backup CSV atau PDF awal tersimpan di cloud drive terpisah.
 - [ ] Internet cadangan (tethering) tersedia di meja operator.
 - [ ] Password Super Admin default sudah diganti.

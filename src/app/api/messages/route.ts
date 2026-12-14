@@ -62,15 +62,24 @@ export async function POST(req: NextRequest) {
 
     const { senderName, isAnonymous, recipientName, message } = validated.data;
 
-    // Server-side Rate Limiting & duplicate spam protection
-    const ipHash = hashForRateLimit(getClientIp(req));
+    // Rate limit per device, not per IP: a venue Wi-Fi puts every phone behind
+    // one public address, and an IP-only bucket would lock the whole crowd out.
+    const rawDeviceId = (body as Record<string, unknown> | null)?.deviceId;
+    const deviceId =
+      typeof rawDeviceId === "string"
+        ? rawDeviceId.replace(/[^a-zA-Z0-9-]/g, "").slice(0, 64)
+        : "";
+    const limiterKey = hashForRateLimit(
+      `${getClientIp(req)}:${deviceId || "no-device"}`
+    );
     const msgHash = hashForRateLimit(
       `${recipientName.toLowerCase()}::${message.toLowerCase()}`
     );
+    const maxSubmissions = deviceId ? 10 : 40;
 
     const rateRows = await dbQuery<RateLimitRow>(
       `SELECT * FROM public.check_and_increment_rate_limit($1, $2, $3, $4)`,
-      [ipHash, msgHash, 10, 300]
+      [limiterKey, msgHash, maxSubmissions, 300]
     );
 
     const rateResult = rateRows[0];

@@ -61,7 +61,10 @@ export function MessagesManager({
   const [dateTo, setDateTo] = useState("");
   const [showDeleted, setShowDeleted] = useState(false);
 
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // Kept as a map so a "best 5" selection survives pagination and filters.
+  const [selectedById, setSelectedById] = useState<
+    Record<string, MessageRecord>
+  >({});
   const [detailMessage, setDetailMessage] = useState<MessageRecord | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<MessageRecord | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
@@ -73,9 +76,10 @@ export function MessagesManager({
   const canExport = hasPermission(role, "export_jpg");
   const showSelection = canModerate || canExport;
 
+  const selectedIds = useMemo(() => Object.keys(selectedById), [selectedById]);
   const selectedMessages = useMemo(
-    () => messages.filter((message) => selectedIds.includes(message.id)),
-    [messages, selectedIds]
+    () => Object.values(selectedById),
+    [selectedById]
   );
 
   useEffect(() => {
@@ -110,7 +114,6 @@ export function MessagesManager({
       setMessages(data.messages ?? []);
       setTotal(data.total ?? 0);
       setTotalPages(data.totalPages ?? 1);
-      setSelectedIds([]);
     } catch {
       showToast("Gagal terhubung ke server.", "error");
     } finally {
@@ -206,6 +209,7 @@ export function MessagesManager({
         `Berhasil memproses ${data.updatedCount ?? selectedIds.length} pesan.`,
         "success"
       );
+      setSelectedById({});
       await fetchMessages();
     } catch {
       showToast("Terjadi kesalahan jaringan.", "error");
@@ -215,17 +219,25 @@ export function MessagesManager({
   }
 
   function toggleAll(checked: boolean) {
-    if (checked) {
-      setSelectedIds(messages.map((m) => m.id));
-    } else {
-      setSelectedIds([]);
-    }
+    setSelectedById((prev) => {
+      const next = { ...prev };
+      for (const msg of messages) {
+        if (checked) next[msg.id] = msg;
+        else delete next[msg.id];
+      }
+      return next;
+    });
   }
 
-  function toggleOne(id: string) {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+  function toggleOne(msg: MessageRecord) {
+    setSelectedById((prev) => {
+      if (prev[msg.id]) {
+        const next = { ...prev };
+        delete next[msg.id];
+        return next;
+      }
+      return { ...prev, [msg.id]: msg };
+    });
   }
 
   return (
@@ -240,7 +252,7 @@ export function MessagesManager({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari pengirim, penerima, atau isi pesan..."
-              className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 py-2.5 pl-10 pr-4 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none"
+              className="min-h-12 w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 py-3 pl-10 pr-4 text-base text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none"
             />
           </div>
 
@@ -254,7 +266,7 @@ export function MessagesManager({
                     setStatusFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 py-2.5 pl-9 pr-3 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
+                  className="min-h-12 w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 py-3 pl-9 pr-3 text-base text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
                 >
                   <option value="ALL">Semua Status</option>
                   <option value="PENDING">PENDING</option>
@@ -277,7 +289,7 @@ export function MessagesManager({
                 setPage(1);
               }}
               aria-label="Dari tanggal"
-              className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-3 py-2.5 text-xs text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
+              className="min-h-12 w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-3 py-3 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
             />
           </div>
 
@@ -290,7 +302,7 @@ export function MessagesManager({
                 setPage(1);
               }}
               aria-label="Sampai tanggal"
-              className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-3 py-2.5 text-xs text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
+              className="min-h-12 w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-3 py-3 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
             />
           </div>
 
@@ -299,9 +311,9 @@ export function MessagesManager({
               type="button"
               onClick={fetchMessages}
               title="Muat ulang"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#7084D9]/35 bg-[#24305D]/70 text-[#F5F1AD] hover:border-[#D8CE73]"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#7084D9]/35 bg-[#24305D]/70 text-[#F5F1AD] hover:border-[#D8CE73]"
             >
-              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-5 w-5 ${loading ? "animate-spin" : ""}`} />
             </button>
           </div>
         </div>
@@ -322,7 +334,7 @@ export function MessagesManager({
                   setShowDeleted(e.target.checked);
                   setPage(1);
                 }}
-                className="h-3.5 w-3.5 rounded border-[#7084D9] bg-[#131a36]"
+                className="h-5 w-5 rounded border-[#7084D9] bg-[#131a36]"
               />
               <span>Tampilkan Pesan Terhapus (Restore)</span>
             </label>
@@ -342,12 +354,19 @@ export function MessagesManager({
             )}
           </span>
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedById({})}
+              className="inline-flex min-h-12 items-center rounded-lg px-3 py-1.5 font-semibold text-[#D6E5E5]/75 underline underline-offset-4 hover:text-[#F5F1AD]"
+            >
+              Bersihkan
+            </button>
             {canExport && !showDeleted && (
               <button
                 type="button"
                 disabled={selectedIds.length > 5 || actionLoading}
                 onClick={() => setExportOpen(true)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#D8CE73]/50 bg-[#161d39] px-3 py-1.5 font-semibold text-[#F5F1AD] hover:bg-[#4154A0] disabled:opacity-50"
+                className="inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-[#D8CE73]/50 bg-[#161d39] px-3 py-1.5 font-semibold text-[#F5F1AD] hover:bg-[#4154A0] disabled:opacity-50"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Export JPG</span>
@@ -359,7 +378,7 @@ export function MessagesManager({
                   type="button"
                   disabled={actionLoading}
                   onClick={() => handleBulkAction("approve")}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-emerald-600/80 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500"
+                  className="inline-flex min-h-12 items-center gap-1.5 rounded-lg bg-emerald-600/80 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   <span>Approve Terpilih</span>
@@ -368,7 +387,7 @@ export function MessagesManager({
                   type="button"
                   disabled={actionLoading}
                   onClick={() => handleBulkAction("reject")}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-amber-600/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-500"
+                  className="inline-flex min-h-12 items-center gap-1.5 rounded-lg bg-amber-600/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-500"
                 >
                   <XCircle className="h-3.5 w-3.5" />
                   <span>Reject Terpilih</span>
@@ -378,7 +397,7 @@ export function MessagesManager({
                     type="button"
                     disabled={actionLoading}
                     onClick={() => handleBulkAction("soft_delete")}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-rose-700/80 px-3 py-1.5 font-semibold text-white hover:bg-rose-600"
+                    className="inline-flex min-h-12 items-center gap-1.5 rounded-lg bg-rose-700/80 px-3 py-1.5 font-semibold text-white hover:bg-rose-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Hapus Terpilih</span>
@@ -391,7 +410,7 @@ export function MessagesManager({
                   type="button"
                   disabled={actionLoading}
                   onClick={() => handleBulkAction("restore")}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#4154A0] px-3 py-1.5 font-semibold text-[#F5F1AD] hover:bg-[#7084D9]"
+                  className="inline-flex min-h-12 items-center gap-1.5 rounded-lg bg-[#4154A0] px-3 py-1.5 font-semibold text-[#F5F1AD] hover:bg-[#7084D9]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Pulihkan Terpilih</span>
@@ -415,10 +434,10 @@ export function MessagesManager({
                       aria-label="Pilih semua"
                       checked={
                         messages.length > 0 &&
-                        selectedIds.length === messages.length
+                        messages.every((m) => Boolean(selectedById[m.id]))
                       }
                       onChange={(e) => toggleAll(e.target.checked)}
-                      className="h-4 w-4 rounded border-[#7084D9] bg-[#131a36]"
+                      className="h-5 w-5 rounded border-[#7084D9] bg-[#131a36]"
                     />
                   </th>
                 )}
@@ -464,9 +483,9 @@ export function MessagesManager({
                           <input
                             type="checkbox"
                             aria-label={`Pilih pesan ${msg.id}`}
-                            checked={selectedIds.includes(msg.id)}
-                            onChange={() => toggleOne(msg.id)}
-                            className="h-4 w-4 rounded border-[#7084D9] bg-[#131a36]"
+                            checked={Boolean(selectedById[msg.id])}
+                            onChange={() => toggleOne(msg)}
+                            className="h-5 w-5 rounded border-[#7084D9] bg-[#131a36]"
                           />
                         </td>
                       )}
@@ -517,7 +536,7 @@ export function MessagesManager({
                             type="button"
                             onClick={() => setDetailMessage(msg)}
                             title="Detail pesan"
-                            className="rounded-lg border border-[#7084D9]/35 bg-[#1b244b] p-1.5 text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
+                            className="inline-flex min-h-12 min-w-11 items-center justify-center rounded-lg border border-[#7084D9]/35 bg-[#1b244b] p-2 text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
                           >
                             <Eye className="h-3.5 w-3.5" />
                           </button>
@@ -532,7 +551,7 @@ export function MessagesManager({
                                     handleSingleAction(msg.id, "approve")
                                   }
                                   title="Approve"
-                                  className="rounded-lg border border-emerald-400/35 bg-emerald-950/50 p-1.5 text-emerald-200 hover:bg-emerald-800/60"
+                                  className="inline-flex min-h-12 min-w-11 items-center justify-center rounded-lg border border-emerald-400/35 bg-emerald-950/50 p-2 text-emerald-200 hover:bg-emerald-800/60"
                                 >
                                   <CheckCircle2 className="h-3.5 w-3.5" />
                                 </button>
@@ -545,7 +564,7 @@ export function MessagesManager({
                                     handleSingleAction(msg.id, "reject")
                                   }
                                   title="Reject"
-                                  className="rounded-lg border border-amber-400/35 bg-amber-950/50 p-1.5 text-amber-200 hover:bg-amber-800/60"
+                                  className="inline-flex min-h-12 min-w-11 items-center justify-center rounded-lg border border-amber-400/35 bg-amber-950/50 p-2 text-amber-200 hover:bg-amber-800/60"
                                 >
                                   <XCircle className="h-3.5 w-3.5" />
                                 </button>
@@ -561,7 +580,7 @@ export function MessagesManager({
                                 disabled={actionLoading}
                                 onClick={() => setConfirmDelete(msg)}
                                 title="Hapus"
-                                className="rounded-lg border border-rose-400/35 bg-rose-950/50 p-1.5 text-rose-200 hover:bg-rose-800/60"
+                                className="inline-flex min-h-12 min-w-11 items-center justify-center rounded-lg border border-rose-400/35 bg-rose-950/50 p-2 text-rose-200 hover:bg-rose-800/60"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -575,7 +594,7 @@ export function MessagesManager({
                                 handleSingleAction(msg.id, "restore")
                               }
                               title="Pulihkan pesan"
-                              className="rounded-lg border border-[#D8CE73]/40 bg-[#24305D] p-1.5 text-[#F5F1AD] hover:bg-[#4154A0]"
+                              className="inline-flex min-h-12 min-w-11 items-center justify-center rounded-lg border border-[#D8CE73]/40 bg-[#24305D] p-2 text-[#F5F1AD] hover:bg-[#4154A0]"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                             </button>
@@ -600,7 +619,7 @@ export function MessagesManager({
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[#7084D9]/35 bg-[#1b244b] px-3 py-1.5 disabled:opacity-40"
+              className="inline-flex min-h-12 items-center gap-1 rounded-lg border border-[#7084D9]/35 bg-[#1b244b] px-3 py-1.5 disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               <span>Sebelumnya</span>
@@ -609,7 +628,7 @@ export function MessagesManager({
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[#7084D9]/35 bg-[#1b244b] px-3 py-1.5 disabled:opacity-40"
+              className="inline-flex min-h-12 items-center gap-1 rounded-lg border border-[#7084D9]/35 bg-[#1b244b] px-3 py-1.5 disabled:opacity-40"
             >
               <span>Berikutnya</span>
               <ChevronRight className="h-3.5 w-3.5" />
@@ -660,7 +679,7 @@ export function MessagesManager({
                 <p className="mb-1.5 text-[11px] uppercase text-[#D8CE73]">
                   Isi Pesan
                 </p>
-                <p className="whitespace-pre-wrap leading-relaxed text-[#D6E5E5]">
+                <p className="whitespace-pre-wrap text-base leading-relaxed text-[#D6E5E5] sm:text-lg">
                   {detailMessage.message}
                 </p>
               </div>
@@ -709,7 +728,7 @@ export function MessagesManager({
                       onClick={() =>
                         handleSingleAction(detailMessage.id, "approve")
                       }
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                      className="inline-flex min-h-12 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
                     >
                       <CheckCircle2 className="h-4 w-4" />
                       <span>Approve</span>
@@ -720,7 +739,7 @@ export function MessagesManager({
                       onClick={() =>
                         handleSingleAction(detailMessage.id, "reject")
                       }
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-500"
+                      className="inline-flex min-h-12 items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-500"
                     >
                       <XCircle className="h-4 w-4" />
                       <span>Reject</span>
@@ -730,7 +749,7 @@ export function MessagesManager({
               <button
                 type="button"
                 onClick={() => setDetailMessage(null)}
-                className="inline-flex min-h-11 items-center rounded-xl border border-[#7084D9]/45 px-4 py-2 text-xs font-semibold text-[#D6E5E5] hover:border-[#F5F1AD]"
+                className="inline-flex min-h-12 items-center rounded-xl border border-[#7084D9]/45 px-4 py-2 text-xs font-semibold text-[#D6E5E5] hover:border-[#F5F1AD]"
               >
                 Tutup
               </button>
@@ -758,7 +777,7 @@ export function MessagesManager({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="inline-flex min-h-11 items-center rounded-xl border border-[#7084D9]/45 px-4 py-2 text-xs font-semibold text-[#D6E5E5]"
+                className="inline-flex min-h-12 items-center rounded-xl border border-[#7084D9]/45 px-4 py-2 text-xs font-semibold text-[#D6E5E5]"
               >
                 Batal
               </button>
@@ -766,7 +785,7 @@ export function MessagesManager({
                 type="button"
                 disabled={actionLoading}
                 onClick={() => handleDeleteConfirmed(confirmDelete)}
-                className="inline-flex min-h-11 items-center rounded-xl bg-rose-600 px-5 py-2 text-xs font-semibold text-white hover:bg-rose-500"
+                className="inline-flex min-h-12 items-center rounded-xl bg-rose-600 px-5 py-2 text-xs font-semibold text-white hover:bg-rose-500"
               >
                 {actionLoading ? "Menghapus..." : "Ya, Hapus Pesan"}
               </button>

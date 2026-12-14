@@ -157,7 +157,7 @@ export function ExportMessagesDialog({
             onClick={onClose}
             autoFocus
             aria-label="Tutup dialog export"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#7084da]/40 text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#7084da]/40 text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -191,7 +191,7 @@ export function ExportMessagesDialog({
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-300/50 px-4 py-2 text-xs font-semibold"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-amber-300/50 px-4 py-2 text-xs font-semibold"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Muat ulang
@@ -224,7 +224,7 @@ export function ExportMessagesDialog({
                     <button
                       type="button"
                       onClick={() => downloadItem(item)}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-3.5 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
+                      className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-3.5 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
                     >
                       <Download className="h-3.5 w-3.5" />
                       Unduh JPG
@@ -236,13 +236,14 @@ export function ExportMessagesDialog({
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#7084da]/25 pt-4">
               <p className="text-[11px] text-[#D6E5E5]/60">
-                Nama file berurutan agar mudah disusun di Resolume.
+                Nama file berurutan agar mudah disusun di Resolume. Gunakan
+                Chrome atau Edge saat mengekspor.
               </p>
               <button
                 type="button"
                 onClick={downloadZip}
                 disabled={zipping}
-                className="gold-glow-btn inline-flex min-h-11 items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold uppercase tracking-wider disabled:opacity-60"
+                className="gold-glow-btn inline-flex min-h-12 items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold uppercase tracking-wider disabled:opacity-60"
               >
                 {zipping ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

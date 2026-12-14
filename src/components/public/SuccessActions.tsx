@@ -19,7 +19,7 @@ export function SuccessActions() {
     <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
       <Link
         href="/send"
-        className="gold-glow-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-6 py-3 text-xs font-bold uppercase tracking-wider sm:text-sm"
+        className="gold-glow-btn inline-flex min-h-14 items-center justify-center gap-2 rounded-xl px-6 py-4 text-sm font-bold uppercase tracking-wider"
       >
         <Send className="h-4 w-4" aria-hidden="true" />
         <span>Kirim pesan lagi</span>
@@ -27,7 +27,7 @@ export function SuccessActions() {
       <button
         type="button"
         onClick={() => setDone(true)}
-        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#7084da]/40 px-6 py-3 text-xs font-semibold text-[#d6e6e6]/85 transition hover:border-[#d8cf74]/60 hover:text-[#f6f1ad] sm:text-sm"
+        className="inline-flex min-h-14 items-center justify-center rounded-xl border border-[#7084da]/40 px-6 py-4 text-sm font-semibold text-[#d6e6e6]/85 transition hover:border-[#d8cf74]/60 hover:text-[#f6f1ad]"
       >
         Selesai
       </button>

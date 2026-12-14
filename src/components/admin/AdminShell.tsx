@@ -130,7 +130,7 @@ export function AdminShell({
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-[#D6E5E5]/70 hover:bg-[#24305D] lg:hidden"
+            className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-lg p-2 text-[#D6E5E5]/70 hover:bg-[#24305D] lg:hidden"
             aria-label="Tutup menu"
           >
             <X className="h-5 w-5" />
@@ -150,7 +150,7 @@ export function AdminShell({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 onClick={() => setSidebarOpen(false)}
-                className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                className={`flex min-h-12 items-center gap-3 rounded-xl px-3.5 py-3 text-[15px] font-medium transition ${
                   active
                     ? "border border-[#D8CE73]/40 bg-[#24305D] font-semibold text-[#F5F1AD]"
                     : "text-[#D6E5E5]/80 hover:bg-[#24305D]/55 hover:text-[#F5F1AD]"
@@ -180,7 +180,7 @@ export function AdminShell({
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-rose-400/30 bg-rose-950/35 px-3 py-2.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-900/50 disabled:opacity-50"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-rose-400/30 bg-rose-950/35 px-3 py-3 text-sm font-semibold text-rose-200 transition hover:bg-rose-900/50 disabled:opacity-50"
           >
             <LogOut className="h-4 w-4" />
             <span>{loggingOut ? "Keluar..." : "Logout"}</span>
@@ -196,7 +196,7 @@ export function AdminShell({
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[#7084D9]/35 bg-[#24305D]/70 p-2 text-[#D6E5E5] lg:hidden"
+                className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border border-[#7084D9]/35 bg-[#24305D]/70 p-2.5 text-[#D6E5E5] lg:hidden"
                 aria-label="Buka menu"
                 aria-expanded={sidebarOpen}
               >

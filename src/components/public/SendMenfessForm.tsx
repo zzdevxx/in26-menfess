@@ -12,6 +12,24 @@ import {
 import { useToast } from "@/components/ui/ToastProvider";
 import { apiFetch } from "@/lib/api";
 
+// A stable per-device id keeps the rate limit fair when hundreds of phones
+// share the venue Wi-Fi and therefore one public IP address.
+function getDeviceId(): string {
+  const key = "ukk-device-id";
+  try {
+    const existing = window.localStorage.getItem(key);
+    if (existing) return existing;
+    const next =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `dev-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    window.localStorage.setItem(key, next);
+    return next;
+  } catch {
+    return "";
+  }
+}
+
 export function SendMenfessForm({ maxLength }: { maxLength: number }) {
   const router = useRouter();
   const { showToast } = useToast();
@@ -26,7 +44,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
   const remaining = maxLength - message.length;
   const nearLimit = remaining <= Math.max(30, Math.floor(maxLength * 0.12));
   const inputClass =
-    "w-full rounded-xl border border-[#7084da]/35 bg-[#161d39]/80 px-4 py-3.5 text-base text-[#d6e6e6] placeholder:text-[#d6e6e6]/55 focus:border-[#d8cf74] focus:outline-none focus:ring-2 focus:ring-[#d8cf74]/25 sm:text-sm";
+    "min-h-14 w-full rounded-xl border border-[#7084da]/35 bg-[#161d39]/80 px-4 py-4 text-base text-[#d6e6e6] placeholder:text-[#d6e6e6]/55 focus:border-[#d8cf74] focus:outline-none focus:ring-2 focus:ring-[#d8cf74]/25";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -63,6 +81,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
           recipientName: trimmedRecipient,
           message: trimmedMessage,
           website: websiteHp,
+          deviceId: getDeviceId(),
         }),
       });
 
@@ -114,12 +133,12 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="senderName"
-            className="flex items-center gap-2 text-sm font-semibold tracking-wide text-[#f6f1ad]"
+            className="flex items-center gap-2 text-base font-semibold tracking-wide text-[#f6f1ad]"
           >
             <User className="h-4 w-4 text-[#d8cf74]" aria-hidden="true" />
             <span>Dari siapa</span>
           </label>
-          <span className="text-[11px] text-[#d6e6e6]/65">Wajib</span>
+          <span className="text-xs text-[#d6e6e6]/65">Wajib</span>
         </div>
         <input
           id="senderName"
@@ -139,7 +158,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="recipientName"
-            className="flex items-center gap-2 text-sm font-semibold tracking-wide text-[#f6f1ad]"
+            className="flex items-center gap-2 text-base font-semibold tracking-wide text-[#f6f1ad]"
           >
             <HeartHandshake
               className="h-4 w-4 text-[#d8cf74]"
@@ -147,7 +166,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
             />
             <span>Untuk siapa</span>
           </label>
-          <span className="text-[11px] text-[#d6e6e6]/65">Wajib</span>
+          <span className="text-xs text-[#d6e6e6]/65">Wajib</span>
         </div>
         <input
           id="recipientName"
@@ -166,7 +185,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="message"
-            className="flex items-center gap-2 text-sm font-semibold tracking-wide text-[#f6f1ad]"
+            className="flex items-center gap-2 text-base font-semibold tracking-wide text-[#f6f1ad]"
           >
             <MessageSquareHeart
               className="h-4 w-4 text-[#d8cf74]"
@@ -195,14 +214,14 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
           placeholder="Tulis ucapan kasih, doa, apresiasi, atau sukacita Natalmu di sini..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className={`${inputClass} resize-y leading-relaxed`}
+          className={`${inputClass} min-h-40 resize-y leading-relaxed`}
         />
       </div>
 
       <button
         type="submit"
         disabled={submitting}
-        className="gold-glow-btn inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl px-7 py-3.5 text-sm font-bold uppercase tracking-[0.12em] disabled:opacity-60"
+        className="gold-glow-btn inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-xl px-7 py-4 text-base font-bold uppercase tracking-[0.12em] disabled:opacity-60"
       >
         {submitting ? (
           <>
@@ -216,6 +235,10 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
           </>
         )}
       </button>
+
+      <p className="text-center text-xs text-[#d6e6e6]/60">
+        Bisa kirim lebih dari satu pesan.
+      </p>
     </form>
   );
 }

@@ -21,7 +21,7 @@ Tiga sesi QR tersedia di menu Design: **Sesi 1 · Pintu masuk**, **Sesi 2 · Awa
 
 ## Portal admin
 
-Buka `/admin/login`. Menu yang tersedia:
+Buka `/admin`. Jika sudah login, halaman langsung masuk ke dashboard. Jika belum, diarahkan ke halaman login. Menu yang tersedia:
 
 - **Dashboard**: ringkasan jumlah pesan dan aktivitas terbaru.
 - **Messages**: semua pesan, filter status, pencarian, moderasi, dan export JPG 2400 x 720 untuk maksimal 5 pesan sekaligus.
@@ -37,6 +37,7 @@ Logo resmi UKK dari pemilik acara. Palet diambil dari `D:\ANDREAS\COLOR.jpg`: na
 - Aplikasi ini berjalan sebagai Cloudflare Worker `in26-menfess` lewat OpenNext.
 - `ukkunnes-web` mem-proxy `/menfess/*` ke worker ini melalui service binding `MENFESS`, sehingga pengunjung hanya melihat domain `ukkunnes.my.id`.
 - Database Neon PostgreSQL, auth sesi HMAC-SHA256, dan password PBKDF2.
+- Rate limit pengiriman dihitung per perangkat (id lokal di browser), bukan hanya per IP, supaya satu Wi-Fi venue tidak memblokir seluruh jemaat. Tanpa localStorage, batas per IP lebih longgar.
 
 ## Teknologi
 
