@@ -16,7 +16,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://zzdree.my.id"),
+  metadataBase: new URL("https://ukkunnes.my.id"),
   title: "MENFESS: Natal UKK UNNES 2026",
   description:
     "Kirim pesan hangat, doa, dan ucapan kasih untuk orang-orang terkasih di perayaan Natal UKK UNNES 2026 bertema Starry Night.",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     title: "MENFESS: Natal UKK UNNES 2026",
     description:
       "Kirim pesan hangat, doa, dan ucapan kasih untuk orang-orang terkasih di perayaan Natal UKK UNNES 2026 bertema Starry Night.",
-    url: "https://zzdree.my.id/menfess",
+    url: "https://ukkunnes.my.id/menfess",
     siteName: "Menfess Natal UKK Unnes 2026",
     type: "website",
     images: [

@@ -26,7 +26,7 @@ Sistem digital interaktif bertema **Starry Night** untuk kegiatan Menfess pada p
 - **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide Icons
 - **Backend**: Next.js Route Handlers & Server Components, Validasi Server-Side
 - **Database & Auth**: Neon PostgreSQL dengan SQL langsung (driver `@neondatabase/serverless`), auth cookie sesi HMAC-SHA256 + password PBKDF2
-- **Hosting**: Cloudflare Workers via OpenNext, di balik proxy `zzdree.my.id/menfess` (repositori `zzdree-web`)
+- **Hosting**: Cloudflare Workers via OpenNext, di balik proxy `ukkunnes.my.id/menfess` (repositori `ukkunnes-web`)
 - **Export & QR**: `satori`, `@resvg/resvg-js`, `sharp`, `jspdf`, `jspdf-autotable`, `qrcode`
 - **Testing**: Vitest & ESLint
 
@@ -62,7 +62,7 @@ Lihat [`.env.example`](.env.example):
 - `NEON_DATABASE_URL`: Connection string PostgreSQL Neon database `in26_menfess` (**WAJIB dirahasiakan, hanya untuk server**)
 - `SESSION_SECRET`: Secret penandatangan cookie sesi admin, string acak minimal 32 karakter
 - `NEXT_PUBLIC_SITE_URL`: URL production website (dipakai sebagai dasar URL QR Code)
-- `NEXT_PUBLIC_BASE_PATH`: `/menfess` untuk build production di balik proxy `zzdree.my.id`; kosongkan untuk dev lokal di root
+- `NEXT_PUBLIC_BASE_PATH`: `/menfess` untuk build production di balik proxy `ukkunnes.my.id`; kosongkan untuk dev lokal di root
 - `RATE_LIMIT_SALT`: String acak minimal 32 karakter untuk hashing IP rate limiting
 
 ## Pengujian & Build
@@ -75,7 +75,7 @@ npm run build
 
 ## Dokumentasi Lanjutan
 
-- [DEPLOYMENT.md](DEPLOYMENT.md) — Panduan deployment Cloudflare Workers, Neon, dan proxy `zzdree.my.id/menfess`
+- [DEPLOYMENT.md](DEPLOYMENT.md) — Panduan deployment Cloudflare Workers, Neon, dan proxy `ukkunnes.my.id/menfess`
 - [DATABASE.md](DATABASE.md) — Skema database dan fungsi atomik
 - [SECURITY.md](SECURITY.md) — Arsitektur keamanan dan kontrol akses role
 - [BACKUP-RESTORE.md](BACKUP-RESTORE.md) — Prosedur backup dan pemulihan bencana

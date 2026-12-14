@@ -113,7 +113,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     "Mari berbagi pesan, kasih, dan sukacita dalam perayaan Natal UKK UNNES 2026.",
   site_url:
     process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://zzdree.my.id/menfess",
+    "https://ukkunnes.my.id/menfess",
   anonymous_label: "Anonymous",
   allow_anonymous: true,
   max_message_length: 400,

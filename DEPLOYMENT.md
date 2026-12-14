@@ -3,7 +3,7 @@
 Arsitektur production saat ini (semua gratis):
 
 - **Hosting**: Cloudflare Workers (Next.js via OpenNext) — worker `in26-menfess` di `https://in26-menfess.zzdree.workers.dev`
-- **Domain publik**: `https://zzdree.my.id/menfess` lewat proxy Worker `zzdree-web` (`run_worker_first` untuk `/menfess` dan `/menfess/*`)
+- **Domain publik**: `https://ukkunnes.my.id/menfess` lewat proxy Worker `zzdree-web` (`run_worker_first` untuk `/menfess` dan `/menfess/*`)
 - **Database**: Neon PostgreSQL, database `in26_menfess` (project Neon `zzdree`)
 - Aplikasi dibangun dengan `basePath=/menfess`, jadi seluruh route hidup di bawah prefix tersebut.
 
@@ -29,7 +29,7 @@ Arsitektur production saat ini (semua gratis):
 | `SESSION_SECRET` | Secret penandatangan cookie sesi admin, acak minimal 32 karakter (secret) |
 | `RATE_LIMIT_SALT` | Salt HMAC rate limiting, acak minimal 32 karakter (secret) |
 | `NEXT_PUBLIC_BASE_PATH` | `/menfess` untuk build production; kosong untuk dev lokal |
-| `NEXT_PUBLIC_SITE_URL` | `https://zzdree.my.id/menfess` (dasar URL QR Code) |
+| `NEXT_PUBLIC_SITE_URL` | `https://ukkunnes.my.id/menfess` (dasar URL QR Code) |
 
 Di production, tiga variable pertama adalah **Worker secrets**, bukan plaintext di `wrangler.jsonc`:
 
@@ -45,7 +45,7 @@ Prasyarat: `namespace/worker` belum ada membuatnya otomatis saat deploy pertama.
 
 ```bat
 set NEXT_PUBLIC_BASE_PATH=/menfess
-set NEXT_PUBLIC_SITE_URL=https://zzdree.my.id/menfess
+set NEXT_PUBLIC_SITE_URL=https://ukkunnes.my.id/menfess
 npm ci
 npm run deploy
 ```
@@ -57,23 +57,23 @@ Catatan runtime Cloudflare:
 - Export JPG 2400×720 dirender **di browser operator** (`src/lib/export-jpg-client.ts`: satori + canvas), bukan di server, agar tidak kena batas CPU free tier. Endpoint `POST /api/admin/export/jpg` hanya mencatat aktivitas ekspor.
 - Layar presentasi memakai polling 5 detik ke `/api/presentation/current` (tanpa websocket/realtime).
 
-## 4. Integrasi Domain `zzdree.my.id/menfess`
+## 4. Integrasi Domain `ukkunnes.my.id/menfess`
 
-Domain utama dilayani repositori `zzdree-web` (Astro + Worker). Proxy menfess hidup di `src/worker.ts` repositori tersebut:
+Domain utama dilayani repositori `ukkunnes-web` (Astro + Worker). Proxy menfess hidup di `src/worker.ts` repositori tersebut:
 
 - `run_worker_first`: `/menfess` dan `/menfess/*` di `wrangler.jsonc`.
-- Handler `proxyMenfess` meneruskan path **penuh** (termasuk prefix `/menfess`) ke `https://in26-menfess.zzdree.workers.dev`, meneruskan cookie/body dengan aman, menulis ulang `Location` relatif dan root `Set-Cookie Path=/` menjadi `/menfess`.
+- Handler `proxyMenfess` meneruskan path **penuh** (termasuk prefix `/menfess`) ke worker ini lewat **service binding** `MENFESS` (subrequest fetch antar-`workers.dev` ditolak Cloudflare dengan error 1042), meneruskan cookie/body dengan aman, menulis ulang `Location` relatif dan root `Set-Cookie Path=/` menjadi `/menfess`.
 - Path `/menfess` **tidak** di-redirect ke `/menfess/` (Next membalas `/menfess/` dengan 308 ke `/menfess`; redirect sebaliknya akan menjadi loop).
-- Deploy: `npm run deploy` di repositori `zzdree-web` (sudah ada script-nya).
+- Deploy: `npm run deploy` di repositori `ukkunnes-web` (sudah ada script-nya).
 
-Deploy urutan yang benar: worker menfess dulu, verifikasi di `*.workers.dev/menfess`, baru deploy `zzdree-web`.
+Deploy urutan yang benar: worker menfess dulu, verifikasi di `*.workers.dev/menfess`, baru deploy `ukkunnes-web`.
 
 ## 5. Verifikasi Pasca-Deploy
 
-- Buka `https://zzdree.my.id/menfess` (harus 200 tanpa redirect loop), `/menfess/send`, `/menfess/presentation`, `/menfess/admin/login`.
+- Buka `https://ukkunnes.my.id/menfess` (harus 200 tanpa redirect loop), `/menfess/send`, `/menfess/presentation`, `/menfess/admin/login`.
 - Uji dari jaringan seluler: kirim satu pesan uji, verifikasi masuk `/admin/pending` dengan cookie sesi, Approve, Random Draw, tayangkan ke `/menfess/presentation`, Export JPG/PDF/CSV.
-- QR Code di `/admin/qr` harus mengarah ke `https://zzdree.my.id/menfess/send`.
+- QR Code di `/admin/qr` harus mengarah ke `https://ukkunnes.my.id/menfess/send`.
 
 ## 6. Biaya
 
-Seluruhnya dalam kuota gratis: Cloudflare Workers Free (100.000 request/hari termasuk proxy `zzdree-web`), Neon Free (database `in26_menfess` berbagi project), DNS Cloudflare untuk `zzdree.my.id`. Pantau dashboard masing-masing platform menjelang acara; bila prediksi jemaat besar, naikkan paket bila perlu.
+Seluruhnya dalam kuota gratis: Cloudflare Workers Free (100.000 request/hari termasuk proxy `ukkunnes-web`), Neon Free (database `in26_menfess` berbagi project), DNS Cloudflare untuk `ukkunnes.my.id`. Pantau dashboard masing-masing platform menjelang acara; bila prediksi jemaat besar, naikkan paket bila perlu.
