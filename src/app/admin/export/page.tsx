@@ -1,9 +1,6 @@
 import { requireAdminPage } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/settings";
-import {
-  createServiceRoleClient,
-  isServiceRoleConfigured,
-} from "@/lib/supabase/admin";
+import { dbQuery, isDbConfigured } from "@/lib/db";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {
   ExportWorkspace,
@@ -25,33 +22,19 @@ export default async function AdminExportPage({
 
   let exportables: ExportableMessage[] = [];
 
-  if (isServiceRoleConfigured()) {
-    const supabase = createServiceRoleClient();
-    const [msgRes, dhRes] = await Promise.all([
-      supabase
-        .from("messages")
-        .select("*")
-        .in("status", ["DRAWN", "READ", "APPROVED"])
-        .is("deleted_at", null)
-        .order("drawn_at", { ascending: false, nullsFirst: false })
-        .order("created_at", { ascending: false })
-        .limit(200),
-      supabase
-        .from("draw_history")
-        .select("message_id, draw_number")
-        .not("confirmed_at", "is", null)
-        .is("cancelled_at", null),
-    ]);
-
-    const drawMap = new Map<string, number>();
-    for (const row of dhRes.data ?? []) {
-      if (row.draw_number) drawMap.set(row.message_id, row.draw_number);
-    }
-
-    exportables = (msgRes.data ?? []).map((m) => ({
-      ...m,
-      draw_number: drawMap.get(m.id) ?? null,
-    })) as ExportableMessage[];
+  if (isDbConfigured()) {
+    exportables = await dbQuery<ExportableMessage>(
+      `SELECT m.*, dh.draw_number AS draw_number
+       FROM public.messages m
+       LEFT JOIN public.draw_history dh
+         ON dh.message_id = m.id
+        AND dh.confirmed_at IS NOT NULL
+        AND dh.cancelled_at IS NULL
+       WHERE m.status IN ('DRAWN', 'READ', 'APPROVED')
+         AND m.deleted_at IS NULL
+       ORDER BY m.drawn_at DESC NULLS LAST, m.created_at DESC
+       LIMIT 200`
+    ).catch(() => []);
   }
 
   return (
@@ -65,6 +48,8 @@ export default async function AdminExportPage({
         messages={exportables}
         initialMessageId={sp.messageId}
         exportPrefix={settings.export_prefix}
+        eventName={settings.event_name}
+        anonymousLabel={settings.anonymous_label}
       />
     </AdminShell>
   );

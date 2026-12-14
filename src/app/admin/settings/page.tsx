@@ -1,9 +1,6 @@
 import { requireAdminPage } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/settings";
-import {
-  createServiceRoleClient,
-  isServiceRoleConfigured,
-} from "@/lib/supabase/admin";
+import { dbQuery, isDbConfigured } from "@/lib/db";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { SettingsWorkspace } from "@/components/admin/SettingsWorkspace";
 import type { AdminUserRecord } from "@/types/database";
@@ -17,13 +14,12 @@ export default async function AdminSettingsPage() {
   ]);
 
   let users: AdminUserRecord[] = [];
-  if (isServiceRoleConfigured()) {
-    const supabase = createServiceRoleClient();
-    const { data } = await supabase
-      .from("admin_users")
-      .select("id, auth_user_id, email, full_name, role, is_active, created_at")
-      .order("created_at", { ascending: true });
-    users = (data ?? []) as AdminUserRecord[];
+  if (isDbConfigured()) {
+    users = await dbQuery<AdminUserRecord>(
+      `SELECT id, email, full_name, role, is_active, created_at
+       FROM public.admin_users
+       ORDER BY created_at ASC`
+    ).catch(() => []);
   }
 
   return (

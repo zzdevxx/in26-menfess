@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ImageDown,
   FileText,
@@ -15,6 +15,9 @@ import type {
   MessageRecord,
 } from "@/types/database";
 import { hasPermission } from "@/lib/permissions";
+import { renderMenfessJpgClient } from "@/lib/export-jpg-client";
+import { apiFetch } from "@/lib/api";
+import { withBasePath } from "@/lib/site";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export interface ExportableMessage extends MessageRecord {
@@ -26,11 +29,15 @@ export function ExportWorkspace({
   messages,
   initialMessageId,
   exportPrefix,
+  eventName,
+  anonymousLabel,
 }: {
   role: AdminRole;
   messages: ExportableMessage[];
   initialMessageId?: string;
   exportPrefix: string;
+  eventName: string;
+  anonymousLabel: string;
 }) {
   const { showToast } = useToast();
 
@@ -64,20 +71,83 @@ export function ExportWorkspace({
     if (found) {
       setSenderMode(found.is_anonymous ? "anonymous" : "sender");
     }
+    setPreviewLoading(true);
     setPreviewNonce((n) => n + 1);
   }
 
-  const jpgPreviewUrl = selectedId
-    ? `/api/admin/export/jpg?messageId=${encodeURIComponent(
-        selectedId
-      )}&senderMode=${senderMode}&v=${previewNonce}`
-    : "";
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [downloadingJpg, setDownloadingJpg] = useState(false);
 
-  const jpgDownloadUrl = selectedId
-    ? `/api/admin/export/jpg?messageId=${encodeURIComponent(
-        selectedId
-      )}&senderMode=${senderMode}&download=1`
-    : "";
+  async function renderSelectedJpg(): Promise<Blob | null> {
+    if (!selectedMessage) return null;
+    return renderMenfessJpgClient({
+      eventName,
+      drawNumber: selectedMessage.draw_number,
+      recipientName: selectedMessage.recipient_name,
+      senderName: selectedMessage.sender_name,
+      isAnonymous: selectedMessage.is_anonymous,
+      message: selectedMessage.message,
+      senderMode,
+      anonymousLabel,
+    });
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    let objectUrl = "";
+    if (!selectedMessage) {
+      return;
+    }
+    renderSelectedJpg()
+      .then((blob) => {
+        if (cancelled || !blob) return;
+        objectUrl = URL.createObjectURL(blob);
+        setPreviewUrl(objectUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setPreviewUrl("");
+      })
+      .finally(() => {
+        if (!cancelled) setPreviewLoading(false);
+      });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+    // Re-render when selection, sender mode, or manual refresh changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId, senderMode, previewNonce]);
+
+  async function handleDownloadJpg() {
+    if (!selectedMessage || downloadingJpg) return;
+    setDownloadingJpg(true);
+    try {
+      const blob = await renderSelectedJpg();
+      if (!blob) throw new Error("render failed");
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = expectedFileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Mengunduh ${expectedFileName}...`, "success");
+      void apiFetch("/api/admin/export/jpg", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messageId: selectedMessage.id,
+          fileName: expectedFileName,
+          senderMode,
+        }),
+      }).catch(() => undefined);
+    } catch {
+      showToast("Gagal merender gambar JPG. Coba lagi.", "error");
+    } finally {
+      setDownloadingJpg(false);
+    }
+  }
 
   const expectedFileName = selectedMessage
     ? `${exportPrefix}${
@@ -94,7 +164,7 @@ export function ExportWorkspace({
     });
     if (dateFrom) qs.set("dateFrom", dateFrom);
     if (dateTo) qs.set("dateTo", dateTo);
-    return `/api/admin/export/report?${qs.toString()}`;
+    return withBasePath(`/api/admin/export/report?${qs.toString()}`);
   }
 
   return (
@@ -217,24 +287,26 @@ export function ExportWorkspace({
                   <span>Refresh Preview</span>
                 </button>
 
-                <a
-                  href={jpgDownloadUrl}
-                  download={expectedFileName}
-                  onClick={() =>
-                    showToast(`Mengunduh ${expectedFileName}...`, "success")
-                  }
-                  className="gold-glow-btn inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider"
+                <button
+                  type="button"
+                  onClick={handleDownloadJpg}
+                  disabled={downloadingJpg || !selectedMessage}
+                  className="gold-glow-btn inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider disabled:opacity-60"
                 >
-                  <Download className="h-4 w-4" />
+                  {downloadingJpg ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4" />
+                  )}
                   <span>EXPORT JPG</span>
-                </a>
+                </button>
               </div>
             </div>
 
             {/* Live Rendered 2400x720 Preview */}
             <div className="space-y-2 lg:col-span-7">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#D8CE73]">
-                Preview Hasil Render Server (2400 &times; 720 px)
+                Preview Hasil Render Browser (2400 &times; 720 px)
               </p>
               <div className="relative aspect-[10/3] w-full overflow-hidden rounded-2xl border border-[#D8CE73]/40 bg-[#121936]">
                 {previewLoading && (
@@ -242,13 +314,11 @@ export function ExportWorkspace({
                     <Loader2 className="h-6 w-6 animate-spin text-[#F5F1AD]" />
                   </div>
                 )}
-                {jpgPreviewUrl && (
+                {previewUrl && (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
-                    src={jpgPreviewUrl}
+                    src={previewUrl}
                     alt="Preview JPG 2400x720"
-                    onLoad={() => setPreviewLoading(false)}
-                    onError={() => setPreviewLoading(false)}
                     className="h-full w-full object-contain"
                   />
                 )}

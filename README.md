@@ -15,7 +15,7 @@ Sistem digital interaktif bertema **Starry Night** untuk kegiatan Menfess pada p
   - Pengundian manual satu pesan per klik secara atomik di PostgreSQL (`/admin/draw`) dengan alur *Draw Random -> Confirm Draw / Cancel Selection -> Mark as Read*
   - Pencatatan permanen di halaman riwayat (`/admin/history`)
 - **Presentation Mode (Videotron 2400 × 720 / 10:3)**:
-  - Layar presentasi khusus LED (`/presentation`) dengan sinkronisasi Supabase Realtime dan kontrol operator (`/admin/presentation`)
+  - Layar presentasi khusus LED (`/presentation`) dengan sinkronisasi polling 5 detik dan kontrol operator (`/admin/presentation`)
 - **Export Center & QR Code**:
   - Render gambar **JPG 2400 × 720 px** di server (`satori` + `@resvg/resvg-js` + `sharp`) untuk penggunaan offline
   - Export **Laporan PDF** resmi & **Backup CSV** (`/admin/export`)
@@ -25,7 +25,8 @@ Sistem digital interaktif bertema **Starry Night** untuk kegiatan Menfess pada p
 
 - **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide Icons
 - **Backend**: Next.js Route Handlers & Server Components, Validasi Server-Side
-- **Database, Auth, Realtime**: Supabase PostgreSQL, Supabase Auth, Supabase Realtime
+- **Database & Auth**: Neon PostgreSQL dengan SQL langsung (driver `@neondatabase/serverless`), auth cookie sesi HMAC-SHA256 + password PBKDF2
+- **Hosting**: Cloudflare Workers via OpenNext, di balik proxy `zzdree.my.id/menfess` (repositori `zzdree-web`)
 - **Export & QR**: `satori`, `@resvg/resvg-js`, `sharp`, `jspdf`, `jspdf-autotable`, `qrcode`
 - **Testing**: Vitest & ESLint
 
@@ -37,14 +38,14 @@ Sistem digital interaktif bertema **Starry Night** untuk kegiatan Menfess pada p
 npm install
 ```
 
-2. Salin `.env.example` menjadi `.env.local` dan lengkapi kredensial Supabase:
+2. Salin `.env.example` menjadi `.env.local` dan lengkapi kredensial Neon PostgreSQL:
 
 ```bash
 cp .env.example .env.local
 ```
 
-3. Jalankan migrasi SQL pada Supabase SQL Editor dari file:
-   `supabase/migrations/001_initial_schema.sql`
+3. Jalankan migrasi SQL pada database PostgreSQL target (Neon SQL Editor atau `psql`) dari file:
+   `db/migrations/001_initial_schema.sql`
 
 4. Jalankan development server:
 
@@ -58,10 +59,10 @@ Buka `http://localhost:3000` untuk halaman publik dan `http://localhost:3000/adm
 
 Lihat [`.env.example`](.env.example):
 
-- `NEXT_PUBLIC_SUPABASE_URL`: URL proyek Supabase
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Anon/public key Supabase
-- `SUPABASE_SERVICE_ROLE_KEY`: Service Role key Supabase (**WAJIB dirahasiakan, hanya untuk server**)
+- `NEON_DATABASE_URL`: Connection string PostgreSQL Neon database `in26_menfess` (**WAJIB dirahasiakan, hanya untuk server**)
+- `SESSION_SECRET`: Secret penandatangan cookie sesi admin, string acak minimal 32 karakter
 - `NEXT_PUBLIC_SITE_URL`: URL production website (dipakai sebagai dasar URL QR Code)
+- `NEXT_PUBLIC_BASE_PATH`: `/menfess` untuk build production di balik proxy `zzdree.my.id`; kosongkan untuk dev lokal di root
 - `RATE_LIMIT_SALT`: String acak minimal 32 karakter untuk hashing IP rate limiting
 
 ## Pengujian & Build
@@ -74,8 +75,8 @@ npm run build
 
 ## Dokumentasi Lanjutan
 
-- [DEPLOYMENT.md](DEPLOYMENT.md) — Panduan deployment GitHub, Vercel, Supabase, & Custom Domain
-- [DATABASE.md](DATABASE.md) — Skema database, fungsi atomik, dan RLS
+- [DEPLOYMENT.md](DEPLOYMENT.md) — Panduan deployment Cloudflare Workers, Neon, dan proxy `zzdree.my.id/menfess`
+- [DATABASE.md](DATABASE.md) — Skema database dan fungsi atomik
 - [SECURITY.md](SECURITY.md) — Arsitektur keamanan dan kontrol akses role
 - [BACKUP-RESTORE.md](BACKUP-RESTORE.md) — Prosedur backup dan pemulihan bencana
 - [OPERATOR-GUIDE.md](OPERATOR-GUIDE.md) — Panduan operasional saat acara berlangsung

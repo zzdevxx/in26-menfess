@@ -12,7 +12,7 @@ import {
   QrCode,
 } from "lucide-react";
 import { requireAdminPage } from "@/lib/auth";
-import { createServiceRoleClient, isServiceRoleConfigured } from "@/lib/supabase/admin";
+import { dbQuery, isDbConfigured } from "@/lib/db";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {
   DashboardCharts,
@@ -23,124 +23,98 @@ import { hasPermission } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 
+interface DashboardCountRow {
+  total: number;
+  pending: number;
+  approved: number;
+  flagged: number;
+  rejected: number;
+  drawn: number;
+  read: number;
+}
+
+interface DailyRow {
+  day: string;
+  count: number;
+}
+
+type LogRow = ActivityLogRecord;
+
 async function loadDashboardData() {
-  if (!isServiceRoleConfigured()) {
-    return {
-      counts: {
-        total: 0,
-        pending: 0,
-        approved: 0,
-        flagged: 0,
-        rejected: 0,
-        drawn: 0,
-        read: 0,
-      },
-      dailyPoints: [] as DailyCountPoint[],
-      recentLogs: [] as ActivityLogRecord[],
-    };
-  }
-
-  const supabase = createServiceRoleClient();
-
-  const [
-    totalRes,
-    pendingRes,
-    approvedRes,
-    flaggedRes,
-    rejectedRes,
-    drawnRes,
-    readRes,
-    recentDatesRes,
-    logsRes,
-  ] = await Promise.all([
-    supabase
-      .from("messages")
-      .select("id", { count: "exact", head: true })
-      .is("deleted_at", null),
-    supabase
-      .from("messages")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "PENDING")
-      .is("deleted_at", null),
-    supabase
-      .from("messages")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "APPROVED")
-      .is("deleted_at", null),
-    supabase
-      .from("messages")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "FLAGGED")
-      .is("deleted_at", null),
-    supabase
-      .from("messages")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "REJECTED")
-      .is("deleted_at", null),
-    supabase
-      .from("messages")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "DRAWN")
-      .is("deleted_at", null),
-    supabase
-      .from("messages")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "READ")
-      .is("deleted_at", null),
-    supabase
-      .from("messages")
-      .select("created_at")
-      .is("deleted_at", null)
-      .order("created_at", { ascending: false })
-      .limit(1000),
-    supabase
-      .from("activity_logs")
-      .select(
-        "id, admin_id, action, target_id, description, metadata, created_at, admin:admin_users(email, full_name, role)"
-      )
-      .order("created_at", { ascending: false })
-      .limit(10),
-  ]);
-
-  const dateCounts = new Map<string, number>();
-  for (const row of recentDatesRes.data ?? []) {
-    const isoDay = String(row.created_at).slice(0, 10);
-    dateCounts.set(isoDay, (dateCounts.get(isoDay) || 0) + 1);
-  }
-
-  const dailyPoints: DailyCountPoint[] = Array.from(dateCounts.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
-    .slice(-10)
-    .map(([date, count]) => ({
-      date,
-      label: new Date(`${date}T00:00:00`).toLocaleDateString("id-ID", {
-        day: "2-digit",
-        month: "short",
-      }),
-      count,
-    }));
-
-  const normalizedLogs: ActivityLogRecord[] = (logsRes.data ?? []).map((row) => {
-    const adminObj = Array.isArray(row.admin) ? row.admin[0] : row.admin;
-    return {
-      ...row,
-      admin: adminObj ?? null,
-    } as ActivityLogRecord;
-  });
-
-  return {
+  const empty = {
     counts: {
-      total: totalRes.count ?? 0,
-      pending: pendingRes.count ?? 0,
-      approved: approvedRes.count ?? 0,
-      flagged: flaggedRes.count ?? 0,
-      rejected: rejectedRes.count ?? 0,
-      drawn: drawnRes.count ?? 0,
-      read: readRes.count ?? 0,
+      total: 0,
+      pending: 0,
+      approved: 0,
+      flagged: 0,
+      rejected: 0,
+      drawn: 0,
+      read: 0,
     },
-    dailyPoints,
-    recentLogs: normalizedLogs,
+    dailyPoints: [] as DailyCountPoint[],
+    recentLogs: [] as ActivityLogRecord[],
   };
+
+  if (!isDbConfigured()) return empty;
+
+  try {
+    const [countRows, dailyRows, logRows] = await Promise.all([
+      dbQuery<DashboardCountRow>(
+        `SELECT
+           count(*)::int AS total,
+           count(*) FILTER (WHERE status = 'PENDING')::int AS pending,
+           count(*) FILTER (WHERE status = 'APPROVED')::int AS approved,
+           count(*) FILTER (WHERE status = 'FLAGGED')::int AS flagged,
+           count(*) FILTER (WHERE status = 'REJECTED')::int AS rejected,
+           count(*) FILTER (WHERE status = 'DRAWN')::int AS drawn,
+           count(*) FILTER (WHERE status = 'READ')::int AS read
+         FROM public.messages
+         WHERE deleted_at IS NULL`
+      ),
+      dbQuery<DailyRow>(
+        `SELECT to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day,
+                count(*)::int AS count
+         FROM public.messages
+         WHERE deleted_at IS NULL
+         GROUP BY 1
+         ORDER BY 1 DESC
+         LIMIT 10`
+      ),
+      dbQuery<LogRow>(
+        `SELECT al.id, al.admin_id, al.action, al.target_id, al.description,
+                al.metadata, al.created_at,
+                CASE WHEN au.id IS NULL THEN NULL::jsonb
+                     ELSE jsonb_build_object(
+                       'email', au.email, 'full_name', au.full_name, 'role', au.role
+                     )
+                END AS admin
+         FROM public.activity_logs al
+         LEFT JOIN public.admin_users au ON au.id = al.admin_id
+         ORDER BY al.created_at DESC
+         LIMIT 10`
+      ),
+    ]);
+
+    const dailyPoints: DailyCountPoint[] = dailyRows
+      .slice()
+      .sort((a, b) => a.day.localeCompare(b.day))
+      .map((row) => ({
+        date: row.day,
+        label: new Date(`${row.day}T00:00:00`).toLocaleDateString("id-ID", {
+          day: "2-digit",
+          month: "short",
+        }),
+        count: Number(row.count),
+      }));
+
+    return {
+      counts: countRows[0] ?? empty.counts,
+      dailyPoints,
+      recentLogs: logRows,
+    };
+  } catch {
+    return empty;
+  }
 }
 
 export default async function AdminDashboardPage({

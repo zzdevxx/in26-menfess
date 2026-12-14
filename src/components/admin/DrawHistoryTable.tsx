@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { DrawHistoryRecord } from "@/types/database";
 import { useToast } from "@/components/ui/ToastProvider";
+import { apiFetch } from "@/lib/api";
 
 export function DrawHistoryTable({
   anonymousLabel,
@@ -37,7 +38,7 @@ export function DrawHistoryTable({
       if (date) qs.set("date", date);
       if (search.trim()) qs.set("search", search.trim());
 
-      const res = await fetch(`/api/admin/history?${qs.toString()}`);
+      const res = await apiFetch(`/api/admin/history?${qs.toString()}`);
       const data = await res.json();
       if (!res.ok) {
         showToast(data.error || "Gagal memuat riwayat Draw.", "error");
@@ -61,7 +62,7 @@ export function DrawHistoryTable({
   async function handleMarkRead(messageId: string) {
     setBusyId(messageId);
     try {
-      const res = await fetch("/api/admin/draw", {
+      const res = await apiFetch("/api/admin/draw", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "mark_read", messageId }),
@@ -81,7 +82,7 @@ export function DrawHistoryTable({
   async function handlePresent(item: DrawHistoryRecord) {
     setBusyId(item.id);
     try {
-      const res = await fetch("/api/admin/presentation", {
+      const res = await apiFetch("/api/admin/presentation", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

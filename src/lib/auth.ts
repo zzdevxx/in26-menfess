@@ -1,40 +1,29 @@
 import { redirect } from "next/navigation";
 import type { AdminRole, AdminUserRecord } from "@/types/database";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { dbOne, dbQuery, isDbConfigured } from "@/lib/db";
 import {
-  createServiceRoleClient,
-  isServiceRoleConfigured,
-} from "@/lib/supabase/admin";
+  getSessionTokenFromCookies,
+  verifySessionToken,
+} from "@/lib/session";
 import { hasPermission, type AdminPermission } from "@/lib/permissions";
 
 export async function getCurrentAdmin(): Promise<AdminUserRecord | null> {
-  const supabase = await createServerSupabaseClient();
-  if (!supabase || !isServiceRoleConfigured()) {
-    return null;
-  }
+  if (!isDbConfigured()) return null;
 
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+  const token = await getSessionTokenFromCookies();
+  if (!token) return null;
 
-  if (authError || !user) {
-    return null;
-  }
+  const session = await verifySessionToken(token);
+  if (!session) return null;
 
-  const adminClient = createServiceRoleClient();
-  const { data: adminRecord, error: dbError } = await adminClient
-    .from("admin_users")
-    .select("id, auth_user_id, email, full_name, role, is_active, created_at")
-    .eq("auth_user_id", user.id)
-    .eq("is_active", true)
-    .maybeSingle();
+  const admin = await dbOne<AdminUserRecord>(
+    `SELECT id, email, full_name, role, is_active, created_at
+     FROM public.admin_users
+     WHERE id = $1 AND is_active = true`,
+    [session.sub]
+  );
 
-  if (dbError || !adminRecord) {
-    return null;
-  }
-
-  return adminRecord as AdminUserRecord;
+  return admin;
 }
 
 export async function requireAdminPage(
@@ -81,16 +70,19 @@ export async function logAdminActivity(params: {
   description: string;
   metadata?: Record<string, unknown>;
 }) {
-  if (!isServiceRoleConfigured()) return;
+  if (!isDbConfigured()) return;
   try {
-    const adminClient = createServiceRoleClient();
-    await adminClient.from("activity_logs").insert({
-      admin_id: params.adminId,
-      action: params.action,
-      target_id: params.targetId ?? null,
-      description: params.description,
-      metadata: params.metadata ?? {},
-    });
+    await dbQuery(
+      `INSERT INTO public.activity_logs (admin_id, action, target_id, description, metadata)
+       VALUES ($1, $2, $3, $4, $5::jsonb)`,
+      [
+        params.adminId,
+        params.action,
+        params.targetId ?? null,
+        params.description,
+        JSON.stringify(params.metadata ?? {}),
+      ]
+    );
   } catch {
     // Non-blocking audit log write
   }

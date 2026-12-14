@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
 import type { MessageRecord } from "@/types/database";
+import { apiFetch } from "@/lib/api";
 
 interface DrawCandidate {
   id: string;
@@ -62,7 +63,7 @@ export function RandomDrawConsole({
   const loadDrawState = useCallback(async () => {
     setLoadingState(true);
     try {
-      const res = await fetch("/api/admin/draw");
+      const res = await apiFetch("/api/admin/draw");
       const data = await res.json();
       if (!res.ok) {
         showToast(data.error || "Gagal memuat status Draw.", "error");
@@ -95,7 +96,7 @@ export function RandomDrawConsole({
   async function handleDrawRandom() {
     setBusy(true);
     try {
-      const res = await fetch("/api/admin/draw", {
+      const res = await apiFetch("/api/admin/draw", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "reserve" }),
@@ -128,7 +129,7 @@ export function RandomDrawConsole({
     if (!activeDrawId) return;
     setBusy(true);
     try {
-      const res = await fetch("/api/admin/draw", {
+      const res = await apiFetch("/api/admin/draw", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "confirm", drawId: activeDrawId }),
@@ -161,7 +162,7 @@ export function RandomDrawConsole({
     if (!activeDrawId) return;
     setBusy(true);
     try {
-      const res = await fetch("/api/admin/draw", {
+      const res = await apiFetch("/api/admin/draw", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "cancel", drawId: activeDrawId }),
@@ -193,7 +194,7 @@ export function RandomDrawConsole({
     if (!candidate) return;
     setBusy(true);
     try {
-      const res = await fetch("/api/admin/draw", {
+      const res = await apiFetch("/api/admin/draw", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "mark_read", messageId: candidate.id }),
@@ -219,7 +220,7 @@ export function RandomDrawConsole({
     if (!candidate) return;
     setBusy(true);
     try {
-      const res = await fetch("/api/admin/presentation", {
+      const res = await apiFetch("/api/admin/presentation", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

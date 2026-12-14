@@ -1,22 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi, logAdminActivity } from "@/lib/auth";
-import { createServiceRoleClient } from "@/lib/supabase/admin";
-import { getSiteSettings } from "@/lib/settings";
-import { renderMenfessJpg2400x720 } from "@/lib/export-jpg";
-import type { ExportSenderMode } from "@/types/database";
+import { dbOne } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: NextRequest) {
+/**
+ * JPEG rendering happens in the operator browser (see lib/export-jpg-client).
+ * This endpoint only records the export in the activity log.
+ */
+export async function POST(req: NextRequest) {
   const auth = await requireAdminApi("export_jpg");
   if ("error" in auth) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const sp = req.nextUrl.searchParams;
-  const messageId = sp.get("messageId") || "";
-  const rawMode = sp.get("senderMode") || "auto";
-  const download = sp.get("download") === "1";
+  const body = await req.json().catch(() => null);
+  const messageId = String(body?.messageId || "");
+  const fileName = String(body?.fileName || "").slice(0, 120);
+  const senderMode = String(body?.senderMode || "auto");
 
   if (!messageId) {
     return NextResponse.json(
@@ -25,26 +26,13 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const supabase = createServiceRoleClient();
-  const [{ data: msg, error: msgError }, { data: dh }, settings] =
-    await Promise.all([
-      supabase
-        .from("messages")
-        .select("*")
-        .eq("id", messageId)
-        .is("deleted_at", null)
-        .maybeSingle(),
-      supabase
-        .from("draw_history")
-        .select("draw_number")
-        .eq("message_id", messageId)
-        .not("confirmed_at", "is", null)
-        .is("cancelled_at", null)
-        .maybeSingle(),
-      getSiteSettings(),
-    ]);
+  const msg = await dbOne<{ id: string; status: string }>(
+    `SELECT id, status FROM public.messages
+     WHERE id = $1 AND deleted_at IS NULL`,
+    [messageId]
+  );
 
-  if (msgError || !msg) {
+  if (!msg) {
     return NextResponse.json(
       { error: "Pesan tidak ditemukan." },
       { status: 404 }
@@ -61,48 +49,13 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  let senderMode: ExportSenderMode;
-  if (rawMode === "sender" || rawMode === "anonymous" || rawMode === "hidden") {
-    senderMode = rawMode;
-  } else {
-    senderMode = msg.is_anonymous ? "anonymous" : "sender";
-  }
-
-  const jpgBuffer = await renderMenfessJpg2400x720({
-    eventName: settings.event_name,
-    drawNumber: dh?.draw_number ?? null,
-    recipientName: msg.recipient_name,
-    senderName: msg.sender_name,
-    isAnonymous: msg.is_anonymous,
-    message: msg.message,
-    senderMode,
-    anonymousLabel: settings.anonymous_label,
+  await logAdminActivity({
+    adminId: auth.admin.id,
+    action: "EXPORT_JPG",
+    targetId: msg.id,
+    description: `Mengekspor gambar JPG 2400×720 (${fileName})`,
+    metadata: { fileName, senderMode },
   });
 
-  const prefix = settings.export_prefix || "menfess-";
-  const suffix = dh?.draw_number
-    ? String(dh.draw_number).padStart(3, "0")
-    : msg.id.slice(0, 6);
-  const fileName = `${prefix}${suffix}.jpg`;
-
-  if (download) {
-    await logAdminActivity({
-      adminId: auth.admin.id,
-      action: "EXPORT_JPG",
-      targetId: msg.id,
-      description: `Mengekspor gambar JPG 2400×720 (${fileName})`,
-      metadata: { fileName, senderMode },
-    });
-  }
-
-  return new NextResponse(new Uint8Array(jpgBuffer), {
-    status: 200,
-    headers: {
-      "Content-Type": "image/jpeg",
-      "Content-Disposition": `${
-        download ? "attachment" : "inline"
-      }; filename="${fileName}"`,
-      "Cache-Control": "no-store",
-    },
-  });
+  return NextResponse.json({ success: true });
 }

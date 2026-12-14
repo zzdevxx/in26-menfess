@@ -1,24 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
-import { createServiceRoleClient } from "@/lib/supabase/admin";
+import { dbQuery } from "@/lib/db";
 import type { MessageRecord } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
-interface RawDrawHistoryRow {
+interface HistoryRow {
   id: string;
   message_id: string;
   drawn_by: string | null;
-  draw_number: number;
+  draw_number: number | null;
   drawn_at: string;
   confirmed_at: string | null;
   read_at: string | null;
   cancelled_at: string | null;
-  message: MessageRecord | MessageRecord[] | null;
-  operator:
-    | { id: string; email: string; full_name: string | null }
-    | Array<{ id: string; email: string; full_name: string | null }>
-    | null;
+  message: MessageRecord | null;
+  operator: { id: string; email: string; full_name: string | null } | null;
 }
 
 export async function GET(req: NextRequest) {
@@ -32,46 +29,51 @@ export async function GET(req: NextRequest) {
   const date = sp.get("date") || "";
   const search = (sp.get("search") || "").trim().toLowerCase();
 
-  const supabase = createServiceRoleClient();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let query: any = supabase
-    .from("draw_history")
-    .select(
-      "id, message_id, drawn_by, draw_number, drawn_at, confirmed_at, read_at, cancelled_at, message:messages(id, sender_name, is_anonymous, recipient_name, message, status), operator:admin_users(id, email, full_name)"
-    )
-    .not("confirmed_at", "is", null)
-    .is("cancelled_at", null)
-    .order("draw_number", { ascending: false });
+  const conditions: string[] = [
+    "dh.confirmed_at IS NOT NULL",
+    "dh.cancelled_at IS NULL",
+  ];
+  const params: unknown[] = [];
 
   if (readFilter === "read") {
-    query = query.not("read_at", "is", null);
+    conditions.push("dh.read_at IS NOT NULL");
   } else if (readFilter === "unread") {
-    query = query.is("read_at", null);
+    conditions.push("dh.read_at IS NULL");
   }
 
   if (date) {
-    query = query
-      .gte("drawn_at", `${date}T00:00:00.000Z`)
-      .lte("drawn_at", `${date}T23:59:59.999Z`);
-  }
-
-  const { data, error } = (await query.limit(500)) as {
-    data: RawDrawHistoryRow[] | null;
-    error: unknown;
-  };
-
-  if (error) {
-    return NextResponse.json(
-      { error: "Gagal memuat riwayat pengundian." },
-      { status: 500 }
+    params.push(`${date}T00:00:00.000Z`, `${date}T23:59:59.999Z`);
+    conditions.push(
+      `dh.drawn_at >= $${params.length - 1} AND dh.drawn_at <= $${params.length}`
     );
   }
 
-  let items = (data ?? []).map((row) => ({
-    ...row,
-    message: Array.isArray(row.message) ? row.message[0] : row.message,
-    operator: Array.isArray(row.operator) ? row.operator[0] : row.operator,
-  }));
+  const data = await dbQuery<HistoryRow>(
+    `SELECT dh.id, dh.message_id, dh.drawn_by, dh.draw_number, dh.drawn_at,
+            dh.confirmed_at, dh.read_at, dh.cancelled_at,
+            jsonb_build_object(
+              'id', m.id,
+              'sender_name', m.sender_name,
+              'is_anonymous', m.is_anonymous,
+              'recipient_name', m.recipient_name,
+              'message', m.message,
+              'status', m.status
+            ) AS message,
+            CASE WHEN au.id IS NULL THEN NULL::jsonb
+                 ELSE jsonb_build_object(
+                   'id', au.id, 'email', au.email, 'full_name', au.full_name
+                 )
+            END AS operator
+     FROM public.draw_history dh
+     JOIN public.messages m ON m.id = dh.message_id
+     LEFT JOIN public.admin_users au ON au.id = dh.drawn_by
+     WHERE ${conditions.join(" AND ")}
+     ORDER BY dh.draw_number DESC
+     LIMIT 500`,
+    params
+  );
+
+  let items = data;
 
   if (search) {
     items = items.filter((item) => {

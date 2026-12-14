@@ -36,7 +36,7 @@ Jangan nyatakan aplikasi siap produksi sebelum seluruh poin inti di bawah ini di
 - [ ] Rasio 10:3 (2400 × 720) proporsional tanpa ada teks panjang yang terpotong.
 - [ ] Tombol Fullscreen bekerja baik di layar operator/LED.
 - [ ] Preview di `/admin/presentation` tidak langsung mengubah layar LED sebelum tombol `Tayangkan ke Videotron` ditekan.
-- [ ] Sinkronisasi Realtime memperbarui layar `/presentation` saat operator menayangkan pesan atau kembali ke Mode Standby.
+- [ ] Polling 5 detik memperbarui layar `/presentation` saat operator menayangkan pesan atau kembali ke Mode Standby.
 
 ## 6. EXPORT & QR CODE
 - [ ] Export JPG menghasilkan file resolusi tepat `2400 × 720` piksel dengan nama `menfess-001.jpg`, dst., dan dapat dibuka offline.

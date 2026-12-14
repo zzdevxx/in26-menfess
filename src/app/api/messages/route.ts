@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSiteSettings } from "@/lib/settings";
-import {
-  createServiceRoleClient,
-  isServiceRoleConfigured,
-} from "@/lib/supabase/admin";
+import { dbOne, dbQuery, isDbConfigured } from "@/lib/db";
 import {
   hashForRateLimit,
   validateMenfessPayload,
@@ -18,6 +15,18 @@ function getClientIp(req: NextRequest): string {
   return req.headers.get("x-real-ip") || "unknown";
 }
 
+interface RateLimitRow {
+  allowed: boolean;
+  reason: string | null;
+  retry_after_seconds: number;
+}
+
+interface InsertedMessageRow {
+  id: string;
+  status: string;
+  created_at: string;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const contentLength = Number(req.headers.get("content-length") || "0");
@@ -28,11 +37,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!isServiceRoleConfigured()) {
+    if (!isDbConfigured()) {
       return NextResponse.json(
         {
           error:
-            "Database belum terhubung. Hubungi panitia untuk melengkapi konfigurasi Supabase.",
+            "Database belum terhubung. Hubungi panitia untuk melengkapi konfigurasi server.",
         },
         { status: 503 }
       );
@@ -52,7 +61,6 @@ export async function POST(req: NextRequest) {
     }
 
     const { senderName, isAnonymous, recipientName, message } = validated.data;
-    const supabase = createServiceRoleClient();
 
     // Server-side Rate Limiting & duplicate spam protection
     const ipHash = hashForRateLimit(getClientIp(req));
@@ -60,37 +68,26 @@ export async function POST(req: NextRequest) {
       `${recipientName.toLowerCase()}::${message.toLowerCase()}`
     );
 
-    const { data: rateRows, error: rateError } = await supabase.rpc(
-      "check_and_increment_rate_limit",
-      {
-        p_ip_hash: ipHash,
-        p_msg_hash: msgHash,
-        p_max_requests: 10,
-        p_window_seconds: 300,
-      }
+    const rateRows = await dbQuery<RateLimitRow>(
+      `SELECT * FROM public.check_and_increment_rate_limit($1, $2, $3, $4)`,
+      [ipHash, msgHash, 10, 300]
     );
 
-    if (!rateError && Array.isArray(rateRows) && rateRows[0]) {
-      const rateResult = rateRows[0] as {
-        allowed: boolean;
-        reason: string | null;
-        retry_after_seconds: number;
-      };
-      if (!rateResult.allowed) {
-        return NextResponse.json(
-          {
-            error:
-              rateResult.reason ||
-              "Terlalu banyak pengiriman. Silakan coba lagi sebentar.",
+    const rateResult = rateRows[0];
+    if (rateResult && !rateResult.allowed) {
+      return NextResponse.json(
+        {
+          error:
+            rateResult.reason ||
+            "Terlalu banyak pengiriman. Silakan coba lagi sebentar.",
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rateResult.retry_after_seconds || 60),
           },
-          {
-            status: 429,
-            headers: {
-              "Retry-After": String(rateResult.retry_after_seconds || 60),
-            },
-          }
-        );
-      }
+        }
+      );
     }
 
     // Layer 1: Automatic Filter & Normalization
@@ -102,23 +99,25 @@ export async function POST(req: NextRequest) {
       autoModerationEnabled: settings.auto_moderation_enabled,
     });
 
-    const { data: inserted, error: insertError } = await supabase
-      .from("messages")
-      .insert({
-        sender_name: senderName,
-        is_anonymous: isAnonymous,
-        recipient_name: recipientName,
+    const inserted = await dbOne<InsertedMessageRow>(
+      `INSERT INTO public.messages (
+         sender_name, is_anonymous, recipient_name, message, status,
+         moderation_reason, moderation_metadata
+       )
+       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
+       RETURNING id, status, created_at`,
+      [
+        senderName,
+        isAnonymous,
+        recipientName,
         message,
-        status: moderation.initialStatus,
-        moderation_reason: moderation.flagged
-          ? moderation.reasons.join("; ")
-          : null,
-        moderation_metadata: moderation.metadata,
-      })
-      .select("id, status, created_at")
-      .single();
+        moderation.initialStatus,
+        moderation.flagged ? moderation.reasons.join("; ") : null,
+        JSON.stringify(moderation.metadata),
+      ]
+    );
 
-    if (insertError || !inserted) {
+    if (!inserted) {
       return NextResponse.json(
         { error: "Gagal menyimpan pesan ke database. Silakan coba lagi." },
         { status: 500 }
@@ -127,13 +126,17 @@ export async function POST(req: NextRequest) {
 
     // Audit log for auto-flagged messages
     if (moderation.flagged) {
-      await supabase.from("activity_logs").insert({
-        admin_id: null,
-        action: "AUTO_MODERATION_FLAGGED",
-        target_id: inserted.id,
-        description: `Filter otomatis menandai pesan untuk ${recipientName}: ${moderation.reasons.join(", ")}`,
-        metadata: moderation.metadata,
-      });
+      await dbQuery(
+        `INSERT INTO public.activity_logs (admin_id, action, target_id, description, metadata)
+         VALUES ($1, $2, $3, $4, $5::jsonb)`,
+        [
+          null,
+          "AUTO_MODERATION_FLAGGED",
+          inserted.id,
+          `Filter otomatis menandai pesan untuk ${recipientName}: ${moderation.reasons.join(", ")}`,
+          JSON.stringify(moderation.metadata),
+        ]
+      );
     }
 
     return NextResponse.json(

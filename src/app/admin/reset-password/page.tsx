@@ -6,15 +6,13 @@ import Link from "next/link";
 import { KeyRound, Loader2 } from "lucide-react";
 import { StarryBackground } from "@/components/starry/StarryBackground";
 import { BrandCrest } from "@/components/starry/BrandCrest";
-import {
-  createBrowserSupabaseClient,
-  isSupabaseConfigured,
-} from "@/lib/supabase/client";
+import { apiFetch } from "@/lib/api";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
   const { showToast } = useToast();
+  const [currentPassword, setCurrentPassword] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
@@ -34,23 +32,28 @@ export default function ResetPasswordPage() {
       return;
     }
 
-    if (!isSupabaseConfigured()) {
-      setErrorMsg("Supabase belum dikonfigurasi.");
-      return;
-    }
-
     setLoading(true);
     try {
-      const supabase = createBrowserSupabaseClient();
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) {
-        setErrorMsg(error.message);
+      const res = await apiFetch("/api/admin/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword: password }),
+      });
+
+      if (res.status === 401) {
+        router.push("/admin/login?setup=1");
+        return;
+      }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setErrorMsg(data.error || "Gagal memperbarui password.");
         setLoading(false);
         return;
       }
 
-      showToast("Password berhasil diperbarui. Silakan login.", "success");
-      router.push("/admin/login");
+      showToast("Password berhasil diperbarui.", "success");
+      router.push("/admin/dashboard");
+      router.refresh();
     } catch {
       setErrorMsg("Gagal memperbarui password.");
       setLoading(false);
@@ -64,8 +67,11 @@ export default function ResetPasswordPage() {
           <div className="mb-6 text-center">
             <BrandCrest size="md" eventName="NATAL UKK UNNES 2026" />
             <h1 className="mt-4 font-display text-2xl font-bold text-[#F5F1AD]">
-              ATUR PASSWORD BARU
+              GANTI PASSWORD
             </h1>
+            <p className="mt-1.5 text-xs text-[#D6E5E5]/75">
+              Masukkan password saat ini, lalu atur password baru akun Anda.
+            </p>
           </div>
 
           <div className="glass-card rounded-3xl p-6 sm:p-8">
@@ -78,6 +84,21 @@ export default function ResetPasswordPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#F5F1AD]">
+                  Password Saat Ini
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
+                  placeholder="Password aktif Anda"
+                  autoComplete="current-password"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#F5F1AD]">
                   Password Baru
                 </label>
                 <input
@@ -88,6 +109,7 @@ export default function ResetPasswordPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
                   placeholder="Minimal 8 karakter"
+                  autoComplete="new-password"
                 />
               </div>
 
@@ -103,6 +125,7 @@ export default function ResetPasswordPage() {
                   onChange={(e) => setConfirm(e.target.value)}
                   className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
                   placeholder="Ulangi password baru"
+                  autoComplete="new-password"
                 />
               </div>
 

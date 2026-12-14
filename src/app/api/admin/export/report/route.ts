@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi, logAdminActivity } from "@/lib/auth";
-import { createServiceRoleClient } from "@/lib/supabase/admin";
+import { dbQuery } from "@/lib/db";
 import { getSiteSettings } from "@/lib/settings";
 import {
   generateMessagesCsv,
@@ -23,36 +23,33 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const supabase = createServiceRoleClient();
-  let query = supabase
-    .from("messages")
-    .select("*")
-    .is("deleted_at", null)
-    .order("created_at", { ascending: true });
+  const conditions: string[] = ["deleted_at IS NULL"];
+  const params: unknown[] = [];
 
   if (["APPROVED", "DRAWN", "READ"].includes(statusFilter)) {
-    query = query.eq("status", statusFilter);
+    params.push(statusFilter);
+    conditions.push(`status = $${params.length}`);
   }
   if (dateFrom) {
-    query = query.gte("created_at", `${dateFrom}T00:00:00.000Z`);
+    params.push(`${dateFrom}T00:00:00.000Z`);
+    conditions.push(`created_at >= $${params.length}`);
   }
   if (dateTo) {
-    query = query.lte("created_at", `${dateTo}T23:59:59.999Z`);
+    params.push(`${dateTo}T23:59:59.999Z`);
+    conditions.push(`created_at <= $${params.length}`);
   }
 
-  const [{ data, error }, settings] = await Promise.all([
-    query.limit(5000),
+  const [messages, settings] = await Promise.all([
+    dbQuery<MessageRecord>(
+      `SELECT * FROM public.messages
+       WHERE ${conditions.join(" AND ")}
+       ORDER BY created_at ASC
+       LIMIT 5000`,
+      params
+    ),
     getSiteSettings(),
   ]);
 
-  if (error) {
-    return NextResponse.json(
-      { error: "Gagal mengambil data laporan." },
-      { status: 500 }
-    );
-  }
-
-  const messages = (data ?? []) as MessageRecord[];
   const dateStamp = new Date().toISOString().slice(0, 10);
 
   if (format === "csv") {
@@ -86,7 +83,7 @@ export async function GET(req: NextRequest) {
     description: `Mengekspor laporan PDF (${messages.length} pesan, filter ${statusFilter})`,
   });
 
-  return new NextResponse(new Uint8Array(pdfBuffer), {
+  return new NextResponse(pdfBuffer, {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",

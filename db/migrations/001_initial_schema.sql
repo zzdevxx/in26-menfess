@@ -1,5 +1,7 @@
 -- ============================================================================
--- MENFESS NATAL UKK UNNES 2026 - INITIAL DATABASE SCHEMA & SECURITY MIGRATION
+-- MENFESS NATAL UKK UNNES 2026 - INITIAL DATABASE SCHEMA (PostgreSQL / Neon)
+-- Auth admin dikelola aplikasi (password_hash PBKDF2 + cookie sesi HMAC).
+-- Otorisasi ditegakkan di lapisan aplikasi; koneksi database memakai role owner.
 -- ============================================================================
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
@@ -10,8 +12,8 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 CREATE TABLE IF NOT EXISTS public.admin_users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  auth_user_id UUID UNIQUE NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
   full_name TEXT,
   role TEXT NOT NULL CHECK (role IN ('super_admin', 'moderator', 'operator')),
   is_active BOOLEAN NOT NULL DEFAULT true,
@@ -96,7 +98,6 @@ CREATE INDEX IF NOT EXISTS idx_draw_history_active_lock ON public.draw_history (
 CREATE UNIQUE INDEX IF NOT EXISTS uq_draw_history_draw_number ON public.draw_history (draw_number) WHERE draw_number IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_draw_history_active_message ON public.draw_history (message_id) WHERE cancelled_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_activity_logs_created ON public.activity_logs (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_admin_users_auth ON public.admin_users (auth_user_id);
 
 -- ----------------------------------------------------------------------------
 -- 3. TRIGGERS
@@ -142,7 +143,7 @@ VALUES (
     "event_name": "NATAL UKK UNNES 2026",
     "menfess_title": "SHARE YOUR MESSAGE",
     "menfess_subtitle": "Mari berbagi pesan, kasih, dan sukacita dalam perayaan Natal UKK UNNES 2026.",
-    "site_url": "https://menfess-natal-ukk-unnes-2026.vercel.app",
+    "site_url": "https://zzdree.my.id/menfess",
     "anonymous_label": "Anonymous",
     "allow_anonymous": true,
     "max_message_length": 400,
@@ -163,18 +164,6 @@ ON CONFLICT (id) DO NOTHING;
 -- ----------------------------------------------------------------------------
 -- 5. HELPER & ATOMIC RPC FUNCTIONS
 -- ----------------------------------------------------------------------------
-
-CREATE OR REPLACE FUNCTION public.current_admin_role()
-RETURNS TEXT
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = public
-AS $$
-  SELECT role FROM public.admin_users
-  WHERE auth_user_id = auth.uid() AND is_active = true
-  LIMIT 1;
-$$;
 
 -- Rate limiting + duplicate spam protection
 CREATE OR REPLACE FUNCTION public.check_and_increment_rate_limit(
@@ -511,105 +500,8 @@ END;
 $$;
 
 -- ----------------------------------------------------------------------------
--- 6. ROW LEVEL SECURITY (RLS)
+-- 6. AUTHORIZATION MODEL
 -- ----------------------------------------------------------------------------
-
-ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.draw_history ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.activity_logs ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.app_settings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.presentation_state ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.submission_rate_limits ENABLE ROW LEVEL SECURITY;
-
--- admin_users policies
-DROP POLICY IF EXISTS "Admins can view own profile" ON public.admin_users;
-CREATE POLICY "Admins can view own profile"
-  ON public.admin_users FOR SELECT
-  TO authenticated
-  USING (auth_user_id = auth.uid() OR public.current_admin_role() = 'super_admin');
-
-DROP POLICY IF EXISTS "Super admin manages admin_users" ON public.admin_users;
-CREATE POLICY "Super admin manages admin_users"
-  ON public.admin_users FOR ALL
-  TO authenticated
-  USING (public.current_admin_role() = 'super_admin')
-  WITH CHECK (public.current_admin_role() = 'super_admin');
-
--- messages policies (NO public/anon access!)
-DROP POLICY IF EXISTS "Active admins can read messages" ON public.messages;
-CREATE POLICY "Active admins can read messages"
-  ON public.messages FOR SELECT
-  TO authenticated
-  USING (public.current_admin_role() IN ('super_admin', 'moderator', 'operator'));
-
-DROP POLICY IF EXISTS "Moderators and super admin can update messages" ON public.messages;
-CREATE POLICY "Moderators and super admin can update messages"
-  ON public.messages FOR UPDATE
-  TO authenticated
-  USING (public.current_admin_role() IN ('super_admin', 'moderator'))
-  WITH CHECK (public.current_admin_role() IN ('super_admin', 'moderator'));
-
-DROP POLICY IF EXISTS "Super admin can delete messages" ON public.messages;
-CREATE POLICY "Super admin can delete messages"
-  ON public.messages FOR DELETE
-  TO authenticated
-  USING (public.current_admin_role() = 'super_admin');
-
--- draw_history policies
-DROP POLICY IF EXISTS "Active admins can read draw_history" ON public.draw_history;
-CREATE POLICY "Active admins can read draw_history"
-  ON public.draw_history FOR SELECT
-  TO authenticated
-  USING (public.current_admin_role() IN ('super_admin', 'moderator', 'operator'));
-
--- activity_logs policies
-DROP POLICY IF EXISTS "Active admins can read activity_logs" ON public.activity_logs;
-CREATE POLICY "Active admins can read activity_logs"
-  ON public.activity_logs FOR SELECT
-  TO authenticated
-  USING (public.current_admin_role() IN ('super_admin', 'moderator', 'operator'));
-
--- app_settings policies
-DROP POLICY IF EXISTS "Active admins can read app_settings" ON public.app_settings;
-CREATE POLICY "Active admins can read app_settings"
-  ON public.app_settings FOR SELECT
-  TO authenticated
-  USING (public.current_admin_role() IN ('super_admin', 'moderator', 'operator'));
-
-DROP POLICY IF EXISTS "Super admin can update app_settings" ON public.app_settings;
-CREATE POLICY "Super admin can update app_settings"
-  ON public.app_settings FOR ALL
-  TO authenticated
-  USING (public.current_admin_role() = 'super_admin')
-  WITH CHECK (public.current_admin_role() = 'super_admin');
-
--- presentation_state policies:
--- Videotron only reads the single published message (already anonymized if is_anonymous)
-DROP POLICY IF EXISTS "Public can view published presentation state" ON public.presentation_state;
-CREATE POLICY "Public can view published presentation state"
-  ON public.presentation_state FOR SELECT
-  TO anon, authenticated
-  USING (is_published = true OR public.current_admin_role() IN ('super_admin', 'operator'));
-
-DROP POLICY IF EXISTS "Operators and super admin update presentation state" ON public.presentation_state;
-CREATE POLICY "Operators and super admin update presentation state"
-  ON public.presentation_state FOR UPDATE
-  TO authenticated
-  USING (public.current_admin_role() IN ('super_admin', 'operator'))
-  WITH CHECK (public.current_admin_role() IN ('super_admin', 'operator'));
-
--- Enable Supabase Realtime for presentation_state and messages
-DO $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
-    BEGIN
-      ALTER PUBLICATION supabase_realtime ADD TABLE public.presentation_state;
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END;
-    BEGIN
-      ALTER PUBLICATION supabase_realtime ADD TABLE public.messages;
-    EXCEPTION WHEN duplicate_object THEN NULL;
-    END;
-  END IF;
-END $$;
+-- Tidak ada RLS: aplikasi terhubung sebagai owner dan menegakkan role serta
+-- izin pada setiap route server (lihat src/lib/auth.ts dan src/lib/permissions.ts).
+-- Fungsi atomik draw dan rate limiting di atas tetap berjalan di PostgreSQL.

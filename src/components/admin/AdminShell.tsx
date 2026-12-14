@@ -27,7 +27,7 @@ import {
   hasPermission,
   type AdminPermission,
 } from "@/lib/permissions";
-import { createBrowserSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { apiFetch } from "@/lib/api";
 import { useToast } from "@/components/ui/ToastProvider";
 
 interface NavItem {
@@ -138,11 +138,7 @@ export function AdminShell({
   async function handleLogout() {
     setLoggingOut(true);
     try {
-      if (isSupabaseConfigured()) {
-        const supabase = createBrowserSupabaseClient();
-        await supabase.auth.signOut();
-      }
-      await fetch("/api/admin/auth/logout", { method: "POST" });
+      await apiFetch("/api/admin/auth/logout", { method: "POST" });
       showToast("Berhasil logout.", "info");
       router.push("/admin/login");
       router.refresh();

@@ -91,7 +91,7 @@ export function generateMessagesPdfBuffer(params: {
   filterLabel: string;
   messages: MessageRecord[];
   anonymousLabel?: string;
-}): Buffer {
+}): Uint8Array<ArrayBuffer> {
   const doc = new jsPDF({
     orientation: "landscape",
     unit: "pt",
@@ -263,5 +263,5 @@ export function generateMessagesPdfBuffer(params: {
   });
 
   const arrayBuffer = doc.output("arraybuffer");
-  return Buffer.from(arrayBuffer);
+  return new Uint8Array(arrayBuffer);
 }

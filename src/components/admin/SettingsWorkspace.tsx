@@ -9,6 +9,7 @@ import type {
 } from "@/types/database";
 import { getRoleLabel } from "@/lib/permissions";
 import { useToast } from "@/components/ui/ToastProvider";
+import { apiFetch } from "@/lib/api";
 
 export function SettingsWorkspace({
   initialSettings,
@@ -43,7 +44,7 @@ export function SettingsWorkspace({
         .map((s) => s.trim())
         .filter(Boolean);
 
-      const res = await fetch("/api/admin/settings", {
+      const res = await apiFetch("/api/admin/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -68,7 +69,7 @@ export function SettingsWorkspace({
     e.preventDefault();
     setCreatingUser(true);
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await apiFetch("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -95,7 +96,7 @@ export function SettingsWorkspace({
   }
 
   async function handleToggleActive(user: AdminUserRecord) {
-    const res = await fetch("/api/admin/users", {
+    const res = await apiFetch("/api/admin/users", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: user.id, is_active: !user.is_active }),

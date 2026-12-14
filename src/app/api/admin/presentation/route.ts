@@ -1,9 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi, logAdminActivity } from "@/lib/auth";
-import { createServiceRoleClient } from "@/lib/supabase/admin";
+import { dbOne, dbQuery } from "@/lib/db";
 import { getSiteSettings } from "@/lib/settings";
+import type { MessageRecord, PresentationState } from "@/types/database";
 
 export const dynamic = "force-dynamic";
+
+interface CandidateRow {
+  id: string;
+  message_id: string;
+  draw_number: number | null;
+  drawn_at: string;
+  read_at: string | null;
+  message: Record<string, unknown> | null;
+}
 
 export async function GET() {
   const auth = await requireAdminApi("manage_presentation");
@@ -11,27 +21,31 @@ export async function GET() {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const supabase = createServiceRoleClient();
-  const [stateRes, drawnRes] = await Promise.all([
-    supabase.from("presentation_state").select("*").eq("id", 1).maybeSingle(),
-    supabase
-      .from("draw_history")
-      .select(
-        "id, message_id, draw_number, drawn_at, read_at, message:messages(id, sender_name, is_anonymous, recipient_name, message, status)"
-      )
-      .not("confirmed_at", "is", null)
-      .is("cancelled_at", null)
-      .order("draw_number", { ascending: false })
-      .limit(100),
+  const [state, candidates] = await Promise.all([
+    dbOne<PresentationState>(
+      `SELECT * FROM public.presentation_state WHERE id = 1`
+    ),
+    dbQuery<CandidateRow>(
+      `SELECT dh.id, dh.message_id, dh.draw_number, dh.drawn_at, dh.read_at,
+              jsonb_build_object(
+                'id', m.id,
+                'sender_name', m.sender_name,
+                'is_anonymous', m.is_anonymous,
+                'recipient_name', m.recipient_name,
+                'message', m.message,
+                'status', m.status
+              ) AS message
+       FROM public.draw_history dh
+       JOIN public.messages m ON m.id = dh.message_id
+       WHERE dh.confirmed_at IS NOT NULL
+         AND dh.cancelled_at IS NULL
+       ORDER BY dh.draw_number DESC
+       LIMIT 100`
+    ),
   ]);
 
-  const candidates = (drawnRes.data ?? []).map((row) => ({
-    ...row,
-    message: Array.isArray(row.message) ? row.message[0] : row.message,
-  }));
-
   return NextResponse.json({
-    state: stateRes.data,
+    state,
     candidates,
   });
 }
@@ -44,26 +58,16 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json().catch(() => null);
   const action = String(body?.action || "");
-  const supabase = createServiceRoleClient();
   const settings = await getSiteSettings();
 
   if (action === "clear") {
-    const { data, error } = await supabase
-      .from("presentation_state")
-      .update({
-        is_published: false,
-        updated_by: auth.admin.id,
-      })
-      .eq("id", 1)
-      .select("*")
-      .single();
-
-    if (error) {
-      return NextResponse.json(
-        { error: "Gagal menghentikan tayangan videotron." },
-        { status: 500 }
-      );
-    }
+    const data = await dbOne<PresentationState>(
+      `UPDATE public.presentation_state
+       SET is_published = false, updated_by = $1
+       WHERE id = 1
+       RETURNING *`,
+      [auth.admin.id]
+    );
 
     await logAdminActivity({
       adminId: auth.admin.id,
@@ -83,14 +87,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { data: msg, error: msgError } = await supabase
-      .from("messages")
-      .select("*")
-      .eq("id", messageId)
-      .is("deleted_at", null)
-      .maybeSingle();
+    const msg = await dbOne<MessageRecord>(
+      `SELECT * FROM public.messages
+       WHERE id = $1 AND deleted_at IS NULL`,
+      [messageId]
+    );
 
-    if (msgError || !msg) {
+    if (!msg) {
       return NextResponse.json(
         { error: "Pesan tidak ditemukan." },
         { status: 404 }
@@ -104,14 +107,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Find draw number if drawn
-    const { data: dh } = await supabase
-      .from("draw_history")
-      .select("draw_number")
-      .eq("message_id", messageId)
-      .not("confirmed_at", "is", null)
-      .is("cancelled_at", null)
-      .maybeSingle();
+    const dh = await dbOne<{ draw_number: number | null }>(
+      `SELECT draw_number
+       FROM public.draw_history
+       WHERE message_id = $1
+         AND confirmed_at IS NOT NULL
+         AND cancelled_at IS NULL`,
+      [messageId]
+    );
 
     const drawNumber =
       typeof body?.drawNumber === "number"
@@ -127,28 +130,28 @@ export async function POST(req: NextRequest) {
         ? body.showDrawNumber
         : settings.presentation_show_draw_number;
 
-    const { data: updated, error: updateError } = await supabase
-      .from("presentation_state")
-      .update({
-        active_message_id: msg.id,
-        draw_number: drawNumber,
-        recipient_name: msg.recipient_name,
-        sender_display: senderDisplay,
-        message_text: msg.message,
-        is_published: true,
-        show_draw_number: showDrawNumber,
-        updated_by: auth.admin.id,
-      })
-      .eq("id", 1)
-      .select("*")
-      .single();
-
-    if (updateError) {
-      return NextResponse.json(
-        { error: "Gagal menayangkan pesan ke videotron." },
-        { status: 500 }
-      );
-    }
+    const updated = await dbOne<PresentationState>(
+      `UPDATE public.presentation_state
+       SET active_message_id = $1,
+           draw_number = $2,
+           recipient_name = $3,
+           sender_display = $4,
+           message_text = $5,
+           is_published = true,
+           show_draw_number = $6,
+           updated_by = $7
+       WHERE id = 1
+       RETURNING *`,
+      [
+        msg.id,
+        drawNumber,
+        msg.recipient_name,
+        senderDisplay,
+        msg.message,
+        showDrawNumber,
+        auth.admin.id,
+      ]
+    );
 
     await logAdminActivity({
       adminId: auth.admin.id,

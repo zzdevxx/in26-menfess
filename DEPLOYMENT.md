@@ -1,57 +1,79 @@
 # PANDUAN DEPLOYMENT PRODUCTION — MENFESS NATAL UKK UNNES 2026
 
-## 1. Persiapan Supabase Production
+Arsitektur production saat ini (semua gratis):
 
-1. Buat proyek baru di [Supabase Dashboard](https://supabase.com) (pilih region terdekat, misalnya `ap-southeast-1` Singapore).
-2. Buka **SQL Editor** dan jalankan seluruh isi file `supabase/migrations/001_initial_schema.sql`.
-3. Buka **Project Settings -> API** dan catat:
-   - `Project URL` (`NEXT_PUBLIC_SUPABASE_URL`)
-   - `anon public` key (`NEXT_PUBLIC_SUPABASE_ANON_KEY`)
-   - `service_role` key (`SUPABASE_SERVICE_ROLE_KEY`)
-4. **Buat Akun Super Admin Pertama**:
-   - Buka **Authentication -> Users -> Add user** di Supabase Dashboard, buat user dengan email & password tim inti.
-   - Salin `User UID` dari user tersebut.
-   - Jalankan query berikut di SQL Editor:
-     ```sql
-     INSERT INTO public.admin_users (auth_user_id, email, full_name, role, is_active)
-     VALUES ('UUID-DARI-AUTH-USERS', 'email-superadmin@domain.org', 'Super Admin Multimedia', 'super_admin', true);
-     ```
-5. Pastikan fitur Realtime aktif pada tabel `presentation_state` dan `messages` (sudah disertakan di migrasi SQL).
-6. Pada **Authentication -> URL Configuration**, tambahkan URL production ke *Site URL* dan *Redirect URLs* (termasuk `https://DOMAIN-ANDA/admin/reset-password`).
+- **Hosting**: Cloudflare Workers (Next.js via OpenNext) — worker `in26-menfess` di `https://in26-menfess.zzdree.workers.dev`
+- **Domain publik**: `https://zzdree.my.id/menfess` lewat proxy Worker `zzdree-web` (`run_worker_first` untuk `/menfess` dan `/menfess/*`)
+- **Database**: Neon PostgreSQL, database `in26_menfess` (project Neon `zzdree`)
+- Aplikasi dibangun dengan `basePath=/menfess`, jadi seluruh route hidup di bawah prefix tersebut.
 
-## 2. Repository GitHub
+## 1. Persiapan Neon PostgreSQL
 
-1. Pastikan file `.env.local` **tidak pernah** masuk commit (`.gitignore` sudah memblokir `.env*` dan hanya mengizinkan `.env.example`).
-2. Push source code ke repository GitHub organisasi/panitia (disarankan private repository).
+1. Buat database baru `in26_menfess` pada project Neon yang ada (atau project baru, region terdekat misalnya `ap-southeast-1` Singapore).
+2. Jalankan seluruh isi file `db/migrations/001_initial_schema.sql` pada database tersebut (Neon SQL Editor atau `psql`):
+   - Membuat 7 tabel, indeks, trigger `set_updated_at`, seed `site_config` (termasuk `site_url` production), dan fungsi atomik `reserve_random_draw`, `confirm_random_draw`, `cancel_random_draw`, `mark_draw_as_read`, `check_and_increment_rate_limit`.
+   - Catatan: tidak ada RLS dan tidak ada `auth.users`. Tabel `admin_users` memakai `password_hash` PBKDF2.
+3. Ambil connection string **pooler** database tersebut untuk `NEON_DATABASE_URL`.
+4. Buat akun Super Admin pertama: hasilkan hash password dengan skema `pbkdf2-sha256$100000$<saltB64>$<hashB64>` (PBKDF2-SHA256, 100.000 iterasi, salt 16 byte), lalu:
 
-## 3. Hosting Vercel & Environment Variables
+   ```sql
+   INSERT INTO public.admin_users (email, password_hash, full_name, role, is_active)
+   VALUES ('email-superadmin@domain.org', '<hash>', 'Super Admin Multimedia', 'super_admin', true);
+   ```
 
-1. Hubungkan repository GitHub ke Vercel.
-2. Konfigurasi di Vercel sudah menyertakan `vercel.json` (region `sin1`, alokasi memory 1024MB untuk `/api/admin/export/**`, dan security headers).
-3. Tambahkan Environment Variables di Vercel Project Settings untuk **Production** dan **Preview**:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `NEXT_PUBLIC_SITE_URL` (isi dengan domain production final, misalnya `https://menfessukk2026.com` atau domain `.vercel.app`)
-   - `RATE_LIMIT_SALT` (string acak 32+ karakter)
-4. Trigger deploy dan periksa **Build Logs** serta **Runtime Logs** memastikan tidak ada error.
+## 2. Environment Variables
 
-> **Catatan Lisensi & Paket Hosting untuk Acara Publik/Organisasi**:
-> Periksa ketentuan layanan (Terms of Service) Vercel dan Supabase terkait penggunaan untuk acara organisasi/publik serta batas concurrency/bandwidth. Untuk acara besar dengan ratusan jemaat mengirim bersamaan atau keperluan komersial/organisasi resmi, gunakan paket berbayar (Vercel Pro / Supabase Pro) agar batas koneksi, edge requests, dan uptime SLA terjamin.
+| Variable | Keterangan |
+|---|---|
+| `NEON_DATABASE_URL` | Connection string Neon pooler database `in26_menfess` (secret) |
+| `SESSION_SECRET` | Secret penandatangan cookie sesi admin, acak minimal 32 karakter (secret) |
+| `RATE_LIMIT_SALT` | Salt HMAC rate limiting, acak minimal 32 karakter (secret) |
+| `NEXT_PUBLIC_BASE_PATH` | `/menfess` untuk build production; kosong untuk dev lokal |
+| `NEXT_PUBLIC_SITE_URL` | `https://zzdree.my.id/menfess` (dasar URL QR Code) |
 
-## 4. Custom Domain, HTTPS, dan Verifikasi DNS
+Di production, tiga variable pertama adalah **Worker secrets**, bukan plaintext di `wrangler.jsonc`:
 
-1. Sebelum membeli/memakai domain (misalnya `menfessukk2026.com`), periksa ketersediaannya melalui registrar domain resmi.
-2. Jika domain belum tersedia, gunakan domain bawaan Vercel (`https://<project>.vercel.app`) terlebih dahulu.
-3. Jika domain sudah dimiliki:
-   - Buka **Vercel -> Project Settings -> Domains -> Add**.
-   - Masukkan domain dan ikuti **persis** DNS record (`A` / `CNAME` / `TXT`) yang diberikan oleh panel Vercel untuk domain tersebut pada DNS provider Anda. Jangan menebak atau mengarang DNS record.
-   - Tunggu propagasi DNS dan pastikan status sertifikat **HTTPS (SSL/TLS)** di Vercel aktif (`Valid Configuration`).
-4. Setelah domain aktif:
-   - Perbarui `NEXT_PUBLIC_SITE_URL` di Vercel dan field **Domain Production** di `/admin/settings`.
-   - Buat ulang dan unduh **QR Code** dari `/admin/qr` menggunakan URL HTTPS production tersebut.
+```bat
+npx wrangler secret bulk secrets.json
+```
+
+dengan `secrets.json` berisi `NEON_DATABASE_URL`, `SESSION_SECRET`, `RATE_LIMIT_SALT`.
+
+## 3. Build & Deploy Worker Menfess
+
+Prasyarat: `namespace/worker` belum ada membuatnya otomatis saat deploy pertama.
+
+```bat
+set NEXT_PUBLIC_BASE_PATH=/menfess
+set NEXT_PUBLIC_SITE_URL=https://zzdree.my.id/menfess
+npm ci
+npm run deploy
+```
+
+`npm run deploy` menjalankan `opennextjs-cloudflare build && opennextjs-cloudflare deploy` (konfigurasi di `wrangler.jsonc` dan `open-next.config.ts`). Rollback: `npx wrangler rollback` atau deploy ulang commit sebelumnya.
+
+Catatan runtime Cloudflare:
+
+- Export JPG 2400×720 dirender **di browser operator** (`src/lib/export-jpg-client.ts`: satori + canvas), bukan di server, agar tidak kena batas CPU free tier. Endpoint `POST /api/admin/export/jpg` hanya mencatat aktivitas ekspor.
+- Layar presentasi memakai polling 5 detik ke `/api/presentation/current` (tanpa websocket/realtime).
+
+## 4. Integrasi Domain `zzdree.my.id/menfess`
+
+Domain utama dilayani repositori `zzdree-web` (Astro + Worker). Proxy menfess hidup di `src/worker.ts` repositori tersebut:
+
+- `run_worker_first`: `/menfess` dan `/menfess/*` di `wrangler.jsonc`.
+- Handler `proxyMenfess` meneruskan path **penuh** (termasuk prefix `/menfess`) ke `https://in26-menfess.zzdree.workers.dev`, meneruskan cookie/body dengan aman, menulis ulang `Location` relatif dan root `Set-Cookie Path=/` menjadi `/menfess`.
+- Path `/menfess` **tidak** di-redirect ke `/menfess/` (Next membalas `/menfess/` dengan 308 ke `/menfess`; redirect sebaliknya akan menjadi loop).
+- Deploy: `npm run deploy` di repositori `zzdree-web` (sudah ada script-nya).
+
+Deploy urutan yang benar: worker menfess dulu, verifikasi di `*.workers.dev/menfess`, baru deploy `zzdree-web`.
 
 ## 5. Verifikasi Pasca-Deploy
 
-- Uji buka halaman `/` dan `/send` dari jaringan seluler (non-WiFi panitia) untuk memastikan akses publik berjalan melalui HTTPS.
-- Kirim satu pesan uji coba, verifikasi muncul di `/admin/pending`, lakukan Approve, uji Random Draw, Presentation Mode (`/presentation`), Export JPG 2400×720, dan Export PDF/CSV.
+- Buka `https://zzdree.my.id/menfess` (harus 200 tanpa redirect loop), `/menfess/send`, `/menfess/presentation`, `/menfess/admin/login`.
+- Uji dari jaringan seluler: kirim satu pesan uji, verifikasi masuk `/admin/pending` dengan cookie sesi, Approve, Random Draw, tayangkan ke `/menfess/presentation`, Export JPG/PDF/CSV.
+- QR Code di `/admin/qr` harus mengarah ke `https://zzdree.my.id/menfess/send`.
+
+## 6. Biaya
+
+Seluruhnya dalam kuota gratis: Cloudflare Workers Free (100.000 request/hari termasuk proxy `zzdree-web`), Neon Free (database `in26_menfess` berbagi project), DNS Cloudflare untuk `zzdree.my.id`. Pantau dashboard masing-masing platform menjelang acara; bila prediksi jemaat besar, naikkan paket bila perlu.

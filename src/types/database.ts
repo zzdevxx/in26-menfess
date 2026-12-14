@@ -52,7 +52,6 @@ export interface DrawHistoryRecord {
 
 export interface AdminUserRecord {
   id: string;
-  auth_user_id: string;
   email: string;
   full_name: string | null;
   role: AdminRole;
@@ -114,7 +113,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     "Mari berbagi pesan, kasih, dan sukacita dalam perayaan Natal UKK UNNES 2026.",
   site_url:
     process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://menfess-natal-ukk-unnes-2026.vercel.app",
+    "https://zzdree.my.id/menfess",
   anonymous_label: "Anonymous",
   allow_anonymous: true,
   max_message_length: 400,

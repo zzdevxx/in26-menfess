@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi, logAdminActivity } from "@/lib/auth";
-import { createServiceRoleClient } from "@/lib/supabase/admin";
+import { dbQuery } from "@/lib/db";
 import { hasPermission } from "@/lib/permissions";
+import type { MessageRecord } from "@/types/database";
 
 export const dynamic = "force-dynamic";
+
+function idPlaceholders(ids: string[], startIndex: number): string {
+  return ids.map((_, i) => `$${startIndex + i}`).join(", ");
+}
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdminApi("view_messages");
@@ -21,56 +26,56 @@ export async function GET(req: NextRequest) {
   const showDeleted =
     sp.get("deleted") === "true" && auth.admin.role === "super_admin";
 
-  const supabase = createServiceRoleClient();
-  let query = supabase
-    .from("messages")
-    .select("*", { count: "exact" })
-    .order("created_at", { ascending: false });
+  const conditions: string[] = [];
+  const params: unknown[] = [];
 
-  if (showDeleted) {
-    query = query.not("deleted_at", "is", null);
-  } else {
-    query = query.is("deleted_at", null);
-  }
+  conditions.push(showDeleted ? "deleted_at IS NOT NULL" : "deleted_at IS NULL");
 
   if (status && status !== "ALL") {
-    query = query.eq("status", status);
+    params.push(status);
+    conditions.push(`status = $${params.length}`);
   }
-
   if (dateFrom) {
-    query = query.gte("created_at", `${dateFrom}T00:00:00.000Z`);
+    params.push(`${dateFrom}T00:00:00.000Z`);
+    conditions.push(`created_at >= $${params.length}`);
   }
   if (dateTo) {
-    query = query.lte("created_at", `${dateTo}T23:59:59.999Z`);
+    params.push(`${dateTo}T23:59:59.999Z`);
+    conditions.push(`created_at <= $${params.length}`);
   }
-
   if (search) {
-    const safeSearch = search.replace(/[,%()]/g, " ").trim();
+    const safeSearch = search.replace(/[,%()\\]/g, " ").trim();
     if (safeSearch) {
-      query = query.or(
-        `sender_name.ilike.%${safeSearch}%,recipient_name.ilike.%${safeSearch}%,message.ilike.%${safeSearch}%`
+      params.push(`%${safeSearch}%`);
+      const p = `$${params.length}`;
+      conditions.push(
+        `(sender_name ILIKE ${p} OR recipient_name ILIKE ${p} OR message ILIKE ${p})`
       );
     }
   }
 
-  const from = (page - 1) * pageSize;
-  const to = from + pageSize - 1;
+  const where = `WHERE ${conditions.join(" AND ")}`;
+  const offset = (page - 1) * pageSize;
 
-  const { data, error, count } = await query.range(from, to);
+  const countRows = await dbQuery<{ count: number }>(
+    `SELECT count(*)::int AS count FROM public.messages ${where}`,
+    params
+  );
+  const total = countRows[0]?.count ?? 0;
 
-  if (error) {
-    return NextResponse.json(
-      { error: "Gagal mengambil data pesan." },
-      { status: 500 }
-    );
-  }
+  const data = await dbQuery<MessageRecord>(
+    `SELECT * FROM public.messages ${where}
+     ORDER BY created_at DESC
+     LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+    [...params, pageSize, offset]
+  );
 
   return NextResponse.json({
-    messages: data ?? [],
-    total: count ?? 0,
+    messages: data,
+    total,
     page,
     pageSize,
-    totalPages: Math.max(1, Math.ceil((count ?? 0) / pageSize)),
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
   });
 }
 
@@ -88,41 +93,42 @@ export async function PATCH(req: NextRequest) {
     );
   }
 
-  const ids = body.ids.filter((id: unknown): id is string => typeof id === "string").slice(0, 100);
+  const ids = body.ids
+    .filter((id: unknown): id is string => typeof id === "string")
+    .slice(0, 100);
   const action = String(body.action || "");
-  const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : null;
+  const reason =
+    typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : null;
 
-  const supabase = createServiceRoleClient();
+  if (ids.length === 0) {
+    return NextResponse.json(
+      { error: "Pilih minimal satu pesan untuk aksi massal." },
+      { status: 400 }
+    );
+  }
 
   if (action === "approve" || action === "reject") {
     const nextStatus = action === "approve" ? "APPROVED" : "REJECTED";
-    // Only allow moderating messages that have not yet been DRAWN or READ
-    const { data: updated, error } = await supabase
-      .from("messages")
-      .update({
-        status: nextStatus,
-        ...(action === "reject" && reason ? { moderation_reason: reason } : {}),
-      })
-      .in("id", ids)
-      .in("status", ["PENDING", "FLAGGED", "APPROVED", "REJECTED"])
-      .is("deleted_at", null)
-      .select("id");
-
-    if (error) {
-      return NextResponse.json(
-        { error: "Gagal memperbarui status pesan secara massal." },
-        { status: 500 }
-      );
-    }
+    const placeholders = idPlaceholders(ids, 3);
+    const updated = await dbQuery<{ id: string }>(
+      `UPDATE public.messages
+       SET status = $1,
+           moderation_reason = CASE WHEN $2::text IS NOT NULL THEN $2::text ELSE moderation_reason END
+       WHERE id IN (${placeholders})
+         AND status IN ('PENDING', 'FLAGGED', 'APPROVED', 'REJECTED')
+         AND deleted_at IS NULL
+       RETURNING id`,
+      [nextStatus, action === "reject" ? reason : null, ...ids]
+    );
 
     await logAdminActivity({
       adminId: auth.admin.id,
       action: action === "approve" ? "BULK_APPROVE" : "BULK_REJECT",
-      description: `${action === "approve" ? "Menyetujui" : "Menolak"} ${updated?.length ?? 0} pesan secara massal`,
-      metadata: { ids: updated?.map((r) => r.id) ?? [], reason },
+      description: `${action === "approve" ? "Menyetujui" : "Menolak"} ${updated.length} pesan secara massal`,
+      metadata: { ids: updated.map((r) => r.id), reason },
     });
 
-    return NextResponse.json({ updatedCount: updated?.length ?? 0 });
+    return NextResponse.json({ updatedCount: updated.length });
   }
 
   if (action === "soft_delete") {
@@ -130,33 +136,29 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "Tidak memiliki izin hapus." }, { status: 403 });
     }
 
-    // Protect READ messages unless Super Admin
-    let deleteQuery = supabase
-      .from("messages")
-      .update({ deleted_at: new Date().toISOString() })
-      .in("id", ids)
-      .is("deleted_at", null);
-
-    if (auth.admin.role !== "super_admin") {
-      deleteQuery = deleteQuery.neq("status", "READ").neq("status", "DRAWN");
-    }
-
-    const { data: deleted, error } = await deleteQuery.select("id");
-    if (error) {
-      return NextResponse.json(
-        { error: "Gagal menghapus pesan." },
-        { status: 500 }
-      );
-    }
+    const placeholders = idPlaceholders(ids, 1);
+    const protectClause =
+      auth.admin.role !== "super_admin"
+        ? `AND status NOT IN ('READ', 'DRAWN')`
+        : "";
+    const deleted = await dbQuery<{ id: string }>(
+      `UPDATE public.messages
+       SET deleted_at = now()
+       WHERE id IN (${placeholders})
+         AND deleted_at IS NULL
+         ${protectClause}
+       RETURNING id`,
+      ids
+    );
 
     await logAdminActivity({
       adminId: auth.admin.id,
       action: "BULK_SOFT_DELETE",
-      description: `Menghapus sementara (soft delete) ${deleted?.length ?? 0} pesan`,
-      metadata: { ids: deleted?.map((r) => r.id) ?? [] },
+      description: `Menghapus sementara (soft delete) ${deleted.length} pesan`,
+      metadata: { ids: deleted.map((r) => r.id) },
     });
 
-    return NextResponse.json({ updatedCount: deleted?.length ?? 0 });
+    return NextResponse.json({ updatedCount: deleted.length });
   }
 
   if (action === "restore") {
@@ -167,28 +169,24 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    const { data: restored, error } = await supabase
-      .from("messages")
-      .update({ deleted_at: null })
-      .in("id", ids)
-      .not("deleted_at", "is", null)
-      .select("id");
-
-    if (error) {
-      return NextResponse.json(
-        { error: "Gagal memulihkan pesan." },
-        { status: 500 }
-      );
-    }
+    const placeholders = idPlaceholders(ids, 1);
+    const restored = await dbQuery<{ id: string }>(
+      `UPDATE public.messages
+       SET deleted_at = NULL
+       WHERE id IN (${placeholders})
+         AND deleted_at IS NOT NULL
+       RETURNING id`,
+      ids
+    );
 
     await logAdminActivity({
       adminId: auth.admin.id,
       action: "BULK_RESTORE",
-      description: `Memulihkan ${restored?.length ?? 0} pesan yang terhapus`,
-      metadata: { ids: restored?.map((r) => r.id) ?? [] },
+      description: `Memulihkan ${restored.length} pesan yang terhapus`,
+      metadata: { ids: restored.map((r) => r.id) },
     });
 
-    return NextResponse.json({ updatedCount: restored?.length ?? 0 });
+    return NextResponse.json({ updatedCount: restored.length });
   }
 
   return NextResponse.json({ error: "Aksi tidak dikenali." }, { status: 400 });

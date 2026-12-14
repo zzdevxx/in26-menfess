@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi, logAdminActivity } from "@/lib/auth";
-import { createServiceRoleClient } from "@/lib/supabase/admin";
+import { dbOne, dbQuery } from "@/lib/db";
 import { hasPermission } from "@/lib/permissions";
+import type { MessageRecord } from "@/types/database";
 
 export async function PATCH(
   req: NextRequest,
@@ -18,14 +19,12 @@ export async function PATCH(
   const reason =
     typeof body?.reason === "string" ? body.reason.trim().slice(0, 300) : null;
 
-  const supabase = createServiceRoleClient();
-  const { data: existing, error: fetchError } = await supabase
-    .from("messages")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle();
+  const existing = await dbOne<MessageRecord>(
+    `SELECT * FROM public.messages WHERE id = $1`,
+    [id]
+  );
 
-  if (fetchError || !existing) {
+  if (!existing) {
     return NextResponse.json(
       { error: "Pesan tidak ditemukan." },
       { status: 404 }
@@ -40,19 +39,10 @@ export async function PATCH(
       );
     }
 
-    const { data: updated, error } = await supabase
-      .from("messages")
-      .update({ deleted_at: null })
-      .eq("id", id)
-      .select("*")
-      .single();
-
-    if (error) {
-      return NextResponse.json(
-        { error: "Gagal memulihkan pesan." },
-        { status: 500 }
-      );
-    }
+    const updated = await dbOne<MessageRecord>(
+      `UPDATE public.messages SET deleted_at = NULL WHERE id = $1 RETURNING *`,
+      [id]
+    );
 
     await logAdminActivity({
       adminId: auth.admin.id,
@@ -83,22 +73,14 @@ export async function PATCH(
 
   if (action === "approve" || action === "reject") {
     const nextStatus = action === "approve" ? "APPROVED" : "REJECTED";
-    const { data: updated, error } = await supabase
-      .from("messages")
-      .update({
-        status: nextStatus,
-        ...(action === "reject" && reason ? { moderation_reason: reason } : {}),
-      })
-      .eq("id", id)
-      .select("*")
-      .single();
-
-    if (error) {
-      return NextResponse.json(
-        { error: "Gagal memperbarui status pesan." },
-        { status: 500 }
-      );
-    }
+    const updated = await dbOne<MessageRecord>(
+      `UPDATE public.messages
+       SET status = $1,
+           moderation_reason = CASE WHEN $2::text IS NOT NULL THEN $2::text ELSE moderation_reason END
+       WHERE id = $3
+       RETURNING *`,
+      [nextStatus, action === "reject" ? reason : null, id]
+    );
 
     await logAdminActivity({
       adminId: auth.admin.id,
@@ -128,14 +110,12 @@ export async function DELETE(
   const { id } = await context.params;
   const permanent = req.nextUrl.searchParams.get("permanent") === "true";
 
-  const supabase = createServiceRoleClient();
-  const { data: existing, error: fetchError } = await supabase
-    .from("messages")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle();
+  const existing = await dbOne<MessageRecord>(
+    `SELECT * FROM public.messages WHERE id = $1`,
+    [id]
+  );
 
-  if (fetchError || !existing) {
+  if (!existing) {
     return NextResponse.json(
       { error: "Pesan tidak ditemukan." },
       { status: 404 }
@@ -173,13 +153,7 @@ export async function DELETE(
       );
     }
 
-    const { error } = await supabase.from("messages").delete().eq("id", id);
-    if (error) {
-      return NextResponse.json(
-        { error: "Gagal menghapus pesan secara permanen." },
-        { status: 500 }
-      );
-    }
+    await dbQuery(`DELETE FROM public.messages WHERE id = $1`, [id]);
 
     await logAdminActivity({
       adminId: auth.admin.id,
@@ -191,17 +165,10 @@ export async function DELETE(
     return NextResponse.json({ deleted: true, permanent: true });
   }
 
-  const { error } = await supabase
-    .from("messages")
-    .update({ deleted_at: new Date().toISOString() })
-    .eq("id", id);
-
-  if (error) {
-    return NextResponse.json(
-      { error: "Gagal menghapus pesan." },
-      { status: 500 }
-    );
-  }
+  await dbQuery(
+    `UPDATE public.messages SET deleted_at = now() WHERE id = $1`,
+    [id]
+  );
 
   await logAdminActivity({
     adminId: auth.admin.id,

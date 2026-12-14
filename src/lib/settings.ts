@@ -2,25 +2,26 @@ import {
   DEFAULT_SITE_SETTINGS,
   type SiteSettings,
 } from "@/types/database";
-import {
-  createServiceRoleClient,
-  isServiceRoleConfigured,
-} from "@/lib/supabase/admin";
+import { dbOne, isDbConfigured } from "@/lib/db";
+
+interface AppSettingsRow {
+  setting_value: Partial<SiteSettings>;
+  updated_at: string;
+}
 
 export async function getSiteSettings(): Promise<SiteSettings> {
-  if (!isServiceRoleConfigured()) {
+  if (!isDbConfigured()) {
     return DEFAULT_SITE_SETTINGS;
   }
 
   try {
-    const supabase = createServiceRoleClient();
-    const { data, error } = await supabase
-      .from("app_settings")
-      .select("setting_value, updated_at")
-      .eq("setting_key", "site_config")
-      .maybeSingle();
+    const data = await dbOne<AppSettingsRow>(
+      `SELECT setting_value, updated_at
+       FROM public.app_settings
+       WHERE setting_key = 'site_config'`
+    );
 
-    if (error || !data?.setting_value) {
+    if (!data?.setting_value) {
       return DEFAULT_SITE_SETTINGS;
     }
 

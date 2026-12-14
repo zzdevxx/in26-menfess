@@ -14,10 +14,7 @@ import {
 } from "lucide-react";
 import { StarryBackground } from "@/components/starry/StarryBackground";
 import { BrandCrest } from "@/components/starry/BrandCrest";
-import {
-  createBrowserSupabaseClient,
-  isSupabaseConfigured,
-} from "@/lib/supabase/client";
+import { apiFetch } from "@/lib/api";
 import { useToast } from "@/components/ui/ToastProvider";
 
 function AdminLoginFormInner() {
@@ -32,43 +29,26 @@ function AdminLoginFormInner() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [recoverySent, setRecoverySent] = useState(false);
 
-  const configured = isSupabaseConfigured();
-  const setupWarning = searchParams.get("setup") === "1" || !configured;
+  const setupWarning = searchParams.get("setup") === "1";
   const nextPath = searchParams.get("next") || "/admin/dashboard";
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
 
-    if (!configured) {
-      setErrorMsg(
-        "Supabase belum dikonfigurasi pada environment variables (.env.local / Vercel)."
-      );
-      return;
-    }
-
     setLoading(true);
     try {
-      const supabase = createBrowserSupabaseClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
+      const loginRes = await apiFetch("/api/admin/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), password }),
       });
 
-      if (error) {
-        setErrorMsg("Email atau password salah, atau akun tidak aktif.");
-        setLoading(false);
-        return;
-      }
-
-      // Verify user exists in admin_users and is active
-      const verifyRes = await fetch("/api/admin/me");
-      if (!verifyRes.ok) {
-        await supabase.auth.signOut();
-        const errData = await verifyRes.json().catch(() => ({}));
+      if (!loginRes.ok) {
+        const errData = await loginRes.json().catch(() => ({}));
         setErrorMsg(
           errData.error ||
-            "Akun ini belum terdaftar sebagai Tim Multimedia aktif."
+            "Email atau password salah, atau akun tidak aktif."
         );
         setLoading(false);
         return;
@@ -90,36 +70,11 @@ function AdminLoginFormInner() {
     e.preventDefault();
     setErrorMsg(null);
 
-    if (!configured) {
-      setErrorMsg("Supabase belum dikonfigurasi.");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const supabase = createBrowserSupabaseClient();
-      const redirectTo = `${window.location.origin}/admin/reset-password`;
-      const { error } = await supabase.auth.resetPasswordForEmail(
-        email.trim(),
-        { redirectTo }
-      );
-
-      if (error) {
-        setErrorMsg(error.message);
-        setLoading(false);
-        return;
-      }
-
-      setRecoverySent(true);
-      showToast(
-        "Jika email terdaftar, tautan pemulihan password telah dikirim.",
-        "info"
-      );
-      setLoading(false);
-    } catch {
-      setErrorMsg("Gagal mengirim tautan pemulihan password.");
-      setLoading(false);
-    }
+    // Password reset is handled by a Super Admin from Settings (no email service).
+    setErrorMsg(
+      "Reset password dilakukan Super Admin melalui menu Settings & Admin Access. Hubungi Super Admin Multimedia untuk mendapatkan password baru."
+    );
+    setLoading(false);
   }
 
   return (
@@ -138,12 +93,7 @@ function AdminLoginFormInner() {
         {setupWarning && (
           <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-[#D8CE73]/40 bg-[#2b2718]/75 p-3.5 text-xs text-[#F5F1AD]">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>
-              Environment Supabase belum dikonfigurasi. Lengkapi{" "}
-              <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
-              <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>,
-              dan <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code>.
-            </span>
+            <span>Sesi Anda telah berakhir. Silakan masuk kembali.</span>
           </div>
         )}
 
@@ -253,8 +203,8 @@ function AdminLoginFormInner() {
 
             {recoverySent && (
               <div className="rounded-xl border border-emerald-400/40 bg-emerald-950/40 p-3 text-xs text-emerald-100">
-                Permintaan pemulihan telah dikirim. Periksa kotak masuk atau
-                folder spam email Anda.
+                Super Admin dapat mengatur ulang password akun Anda dari menu
+                Settings &amp; Admin Access.
               </div>
             )}
 
@@ -269,7 +219,7 @@ function AdminLoginFormInner() {
                   <span>Mengirim...</span>
                 </>
               ) : (
-                <span>Kirim Tautan Reset</span>
+                <span>Minta Reset ke Super Admin</span>
               )}
             </button>
 

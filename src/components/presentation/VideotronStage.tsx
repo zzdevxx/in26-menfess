@@ -2,10 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Maximize2, Minimize2 } from "lucide-react";
-import {
-  createBrowserSupabaseClient,
-  isSupabaseConfigured,
-} from "@/lib/supabase/client";
+import { apiFetch } from "@/lib/api";
 
 interface LivePresentationPayload {
   is_published: boolean;
@@ -55,7 +52,7 @@ export function VideotronStage({
 
   const fetchLatest = useCallback(async () => {
     try {
-      const res = await fetch("/api/presentation/current", {
+      const res = await apiFetch("/api/presentation/current", {
         cache: "no-store",
       });
       if (res.ok) {
@@ -103,43 +100,10 @@ export function VideotronStage({
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
 
-  // Supabase Realtime + safe fallback poll
+  // Polling layar presentasi (pengganti realtime)
   useEffect(() => {
-    let pollId: ReturnType<typeof setInterval> | null = null;
-    pollId = setInterval(fetchLatest, 6000);
-
-    if (!isSupabaseConfigured()) {
-      return () => {
-        if (pollId) clearInterval(pollId);
-      };
-    }
-
-    const supabase = createBrowserSupabaseClient();
-    const channel = supabase
-      .channel("videotron-presentation-state")
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "presentation_state",
-          filter: "id=eq.1",
-        },
-        (payload) => {
-          const next = payload.new as LivePresentationPayload | undefined;
-          if (next) {
-            setState(next);
-          } else {
-            fetchLatest();
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      if (pollId) clearInterval(pollId);
-      supabase.removeChannel(channel);
-    };
+    const pollId = setInterval(fetchLatest, 5000);
+    return () => clearInterval(pollId);
   }, [fetchLatest]);
 
   async function toggleFullscreen() {

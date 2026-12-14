@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi, logAdminActivity } from "@/lib/auth";
-import { createServiceRoleClient } from "@/lib/supabase/admin";
+import { dbQuery } from "@/lib/db";
 import { getSiteSettings } from "@/lib/settings";
 import type { SiteSettings } from "@/types/database";
 
@@ -72,18 +72,15 @@ export async function PUT(req: NextRequest) {
     updated_at: new Date().toISOString(),
   };
 
-  const supabase = createServiceRoleClient();
-  const { error } = await supabase
-    .from("app_settings")
-    .upsert(
-      {
-        setting_key: "site_config",
-        setting_value: updatedValue,
-      },
-      { onConflict: "setting_key" }
+  try {
+    await dbQuery(
+      `INSERT INTO public.app_settings (setting_key, setting_value)
+       VALUES ('site_config', $1::jsonb)
+       ON CONFLICT (setting_key)
+       DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = now()`,
+      [JSON.stringify(updatedValue)]
     );
-
-  if (error) {
+  } catch {
     return NextResponse.json(
       { error: "Gagal menyimpan pengaturan ke database." },
       { status: 500 }

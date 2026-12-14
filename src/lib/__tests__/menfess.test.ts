@@ -10,7 +10,8 @@ import {
   validateMenfessPayload,
 } from "@/lib/validation";
 import { hasPermission } from "@/lib/permissions";
-import { renderMenfessJpg2400x720, resolveSenderLine } from "@/lib/export-jpg";
+import { resolveSenderLine } from "@/lib/export-jpg";
+import { renderMenfessJpg2400x720 } from "@/lib/export-jpg-server";
 import {
   generateMessagesCsv,
   generateMessagesPdfBuffer,
@@ -228,7 +229,7 @@ describe("JPG 2400x720 Export, PDF, CSV, and QR Code", () => {
       filterLabel: "Semua Pesan",
       messages: sampleMessages,
     });
-    expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
+    expect(new TextDecoder().decode(pdf.subarray(0, 4))).toBe("%PDF");
   });
 
   it("generates a valid QR Code data URL for production /send route", async () => {

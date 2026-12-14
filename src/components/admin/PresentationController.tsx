@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { MessageRecord, PresentationState } from "@/types/database";
 import { useToast } from "@/components/ui/ToastProvider";
+import { apiFetch } from "@/lib/api";
 
 interface DrawnCandidate {
   id: string;
@@ -41,7 +42,7 @@ export function PresentationController({
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/presentation");
+      const res = await apiFetch("/api/admin/presentation");
       const data = await res.json();
       if (!res.ok) {
         showToast(data.error || "Gagal memuat status presentasi.", "error");
@@ -74,7 +75,7 @@ export function PresentationController({
   async function handlePublish(item: DrawnCandidate) {
     setBusy(true);
     try {
-      const res = await fetch("/api/admin/presentation", {
+      const res = await apiFetch("/api/admin/presentation", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -106,7 +107,7 @@ export function PresentationController({
   async function handleClearVideotron() {
     setBusy(true);
     try {
-      const res = await fetch("/api/admin/presentation", {
+      const res = await apiFetch("/api/admin/presentation", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "clear" }),

@@ -1,6 +1,6 @@
 # DOKUMENTASI DATABASE — MENFESS NATAL UKK UNNES 2026
 
-Database menggunakan **Supabase PostgreSQL** dengan migrasi di [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql).
+Database menggunakan **Neon PostgreSQL** dengan migrasi di [`db/migrations/001_initial_schema.sql`](db/migrations/001_initial_schema.sql). Aplikasi berbicara SQL langsung melalui driver `@neondatabase/serverless`; tidak ada lapisan PostgREST/RLS.
 
 ## 1. Struktur Tabel
 
@@ -19,7 +19,7 @@ Menyimpan seluruh pesan Menfess dari jemaat.
 ### B. `admin_users`
 Daftar akun Tim Multimedia yang diizinkan mengakses portal admin.
 - `id` (`UUID`, PK)
-- `auth_user_id` (`UUID`, UNIQUE FK -> `auth.users.id`)
+- `password_hash` (`TEXT`) — Hash PBKDF2-SHA256 (100.000 iterasi, salt per akun)
 - `email` (`TEXT`, UNIQUE)
 - `full_name` (`TEXT`)
 - `role` (`TEXT`) — `super_admin | moderator | operator`
@@ -44,7 +44,7 @@ Audit trail seluruh aktivitas moderasi, Draw, presentasi, ekspor, dan perubahan 
 Menyimpan konfigurasi sistem (`setting_key = 'site_config'`, `setting_value` JSONB).
 
 ### F. `presentation_state`
-Satu baris (`id = 1`) yang disinkronkan lewat **Supabase Realtime** untuk layar Videotron `/presentation`. Hanya menyimpan data pesan yang secara eksplisit ditayangkan operator (`sender_display` sudah dimask sebagai `Anonymous` bila anonim).
+Satu baris (`id = 1`) yang dibaca layar Videotron `/presentation` lewat **polling endpoint `/api/presentation/current` setiap 5 detik**. Hanya menyimpan data pesan yang secara eksplisit ditayangkan operator (`sender_display` sudah dimask sebagai `Anonymous` bila anonim).
 
 ### G. `submission_rate_limits`
 Menyimpan counter rate-limit berdasarkan hash IP (`HMAC-SHA256` dengan `RATE_LIMIT_SALT`) dan hash pesan terakhir untuk mencegah spam beruntun.
@@ -57,9 +57,9 @@ Menyimpan counter rate-limit berdasarkan hash IP (`HMAC-SHA256` dengan `RATE_LIM
 - `mark_draw_as_read(p_message_id, p_admin_id)` — Mengubah status pesan menjadi `READ` dan mencatat `read_at`.
 - `check_and_increment_rate_limit(...)` — Rate limit dan deteksi duplikasi pesan atomik di sisi database.
 
-## 3. Row Level Security (RLS)
+## 3. Model Otorisasi
 
-RLS diaktifkan di semua 7 tabel:
-- Publik (`anon`) **tidak memiliki akses baca maupun tulis langsung** ke tabel `messages`, `admin_users`, `draw_history`, `activity_logs`, `app_settings`, maupun `submission_rate_limits`.
-- Publik hanya dapat mengirim pesan lewat endpoint server `/api/messages` yang menjalankan validasi, rate limiting, dan filter otomatis.
-- Layar `/presentation` hanya membaca `presentation_state` ketika `is_published = true`.
+Tidak ada RLS: aplikasi terhubung sebagai owner database dan menegakkan otorisasi di lapisan aplikasi (`src/lib/auth.ts`, `src/lib/permissions.ts`):
+- Publik **tidak memiliki kredensial database** dan hanya dapat menulis pesan lewat endpoint server `/api/messages` yang menjalankan validasi, rate limiting, dan filter otomatis.
+- Seluruh endpoint `/api/admin/*` dan halaman `/admin/*` mewajibkan cookie sesi admin aktif dengan role yang sesuai.
+- Layar `/presentation` hanya menerima data `presentation_state` ketika `is_published = true`.

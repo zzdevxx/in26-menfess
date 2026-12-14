@@ -18,6 +18,7 @@ import {
 import type { AdminRole, MessageRecord, MessageStatus } from "@/types/database";
 import { hasPermission } from "@/lib/permissions";
 import { useToast } from "@/components/ui/ToastProvider";
+import { apiFetch } from "@/lib/api";
 
 interface MessagesManagerProps {
   role: AdminRole;
@@ -84,7 +85,7 @@ export function MessagesManager({
       if (dateTo) qs.set("dateTo", dateTo);
       if (showDeleted) qs.set("deleted", "true");
 
-      const res = await fetch(`/api/admin/messages?${qs.toString()}`);
+      const res = await apiFetch(`/api/admin/messages?${qs.toString()}`);
       const data = await res.json();
       if (!res.ok) {
         showToast(data.error || "Gagal memuat daftar pesan.", "error");
@@ -116,7 +117,7 @@ export function MessagesManager({
   ) {
     setActionLoading(true);
     try {
-      const res = await fetch(`/api/admin/messages/${id}`, {
+      const res = await apiFetch(`/api/admin/messages/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action }),
@@ -148,7 +149,7 @@ export function MessagesManager({
   async function handleDeleteConfirmed(msg: MessageRecord) {
     setActionLoading(true);
     try {
-      const res = await fetch(`/api/admin/messages/${msg.id}`, {
+      const res = await apiFetch(`/api/admin/messages/${msg.id}`, {
         method: "DELETE",
       });
       const data = await res.json();
@@ -175,7 +176,7 @@ export function MessagesManager({
     if (selectedIds.length === 0) return;
     setActionLoading(true);
     try {
-      const res = await fetch("/api/admin/messages", {
+      const res = await apiFetch("/api/admin/messages", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids: selectedIds, action }),
