@@ -28,14 +28,14 @@ export const metadata: Metadata = {
     description:
       "Kirim pesan hangat, doa, dan ucapan kasih untuk orang-orang terkasih di perayaan Natal UKK UNNES 2026 bertema Starry Night.",
     url: "https://ukkunnes.my.id/menfess",
-    siteName: "Menfess Natal UKK Unnes 2026",
+    siteName: "Menfess Natal UKK UNNES 2026",
     type: "website",
     images: [
       {
         url: "/menfess/og.png",
         width: 1200,
         height: 630,
-        alt: "Menfess Natal UKK Unnes 2026, tema Starry Night",
+        alt: "Menfess Natal UKK UNNES 2026, tema Starry Night",
       },
     ],
   },
@@ -58,7 +58,7 @@ export default function RootLayout({
       lang="id"
       className={`${cinzel.variable} ${plusJakarta.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#131a36] text-[#D6E5E5] selection:bg-[#D8CE73]/30 selection:text-[#F5F1AD]">
+      <body className="min-h-full flex flex-col bg-[#161d39] text-[#d6e6e6] selection:bg-[#d8cf74]/30 selection:text-[#f6f1ad]">
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

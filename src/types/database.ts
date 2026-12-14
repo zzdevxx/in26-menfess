@@ -115,7 +115,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     process.env.NEXT_PUBLIC_SITE_URL ||
     "https://ukkunnes.my.id/menfess",
   anonymous_label: "Anonymous",
-  allow_anonymous: true,
+  allow_anonymous: false,
   max_message_length: 400,
   auto_moderation_enabled: true,
   custom_blocked_words: [],

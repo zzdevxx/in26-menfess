@@ -6,21 +6,13 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Mail,
-  Clock,
-  CheckCircle2,
-  AlertTriangle,
-  XCircle,
-  Sparkles,
-  History,
-  MonitorPlay,
-  Download,
   QrCode,
   Settings,
   LogOut,
   Menu,
   X,
-  Stars,
 } from "lucide-react";
+import { withBasePath } from "@/lib/site";
 import type { AdminUserRecord } from "@/types/database";
 import {
   getRoleLabel,
@@ -45,62 +37,14 @@ const NAV_ITEMS: NavItem[] = [
     permission: "view_dashboard",
   },
   {
-    label: "All Messages",
+    label: "Messages",
     href: "/admin/messages",
     icon: Mail,
     permission: "view_messages",
   },
   {
-    label: "Pending",
-    href: "/admin/pending",
-    icon: Clock,
-    permission: "view_messages",
-  },
-  {
-    label: "Approved",
-    href: "/admin/approved",
-    icon: CheckCircle2,
-    permission: "view_messages",
-  },
-  {
-    label: "Flagged",
-    href: "/admin/flagged",
-    icon: AlertTriangle,
-    permission: "view_messages",
-  },
-  {
-    label: "Rejected",
-    href: "/admin/rejected",
-    icon: XCircle,
-    permission: "view_messages",
-  },
-  {
-    label: "Random Draw",
-    href: "/admin/draw",
-    icon: Sparkles,
-    permission: "run_draw",
-  },
-  {
-    label: "Draw History",
-    href: "/admin/history",
-    icon: History,
-    permission: "view_draw_history",
-  },
-  {
-    label: "Presentation",
-    href: "/admin/presentation",
-    icon: MonitorPlay,
-    permission: "manage_presentation",
-  },
-  {
-    label: "Export",
-    href: "/admin/export",
-    icon: Download,
-    permission: "export_jpg",
-  },
-  {
-    label: "QR Code",
-    href: "/admin/qr",
+    label: "Design",
+    href: "/admin/design",
     icon: QrCode,
     permission: "view_qr",
   },
@@ -165,15 +109,21 @@ export function AdminShell({
       >
         <div className="flex items-center justify-between border-b border-[#D8CE73]/15 px-5 py-4">
           <Link href="/admin/dashboard" className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D8CE73]/40 bg-[#24305D] text-[#F5F1AD]">
-              <Stars className="h-4 w-4" />
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#d6e6e6] p-1 ring-1 ring-[#d8cf74]/40">
+              <img
+                src={withBasePath("/ukk-logo.png")}
+                alt=""
+                width={512}
+                height={517}
+                className="h-full w-full object-contain"
+              />
             </span>
             <div>
               <p className="font-display text-xs font-bold tracking-[0.16em] text-[#F5F1AD]">
-                MENFESS 2026
+                UKK UNNES
               </p>
               <p className="text-[11px] text-[#D6E5E5]/65">
-                Natal UKK UNNES
+                Menfess Natal 2026
               </p>
             </div>
           </Link>

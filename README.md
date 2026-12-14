@@ -1,51 +1,63 @@
-# MENFESS — NATAL UKK UNNES 2026
+# MENFESS: NATAL UKK UNNES 2026
 
-Sistem digital interaktif bertema **Starry Night** untuk kegiatan Menfess pada perayaan **Natal UKK UNNES 2026**. Dibangun sebagai aplikasi web full-stack nyata untuk digunakan oleh jemaat, tim Multimedia, operator Random Draw, MC, dan operator layar videotron LED.
+Sistem Menfess untuk perayaan Natal UKK UNNES 2026. Jemaat mengirim pesan lewat `ukkunnes.my.id/menfess`, Tim Multimedia mengelola pesan dan materi QR di `/menfess/admin`.
 
-## Fitur Utama
+## Alur acara
 
-- **Publik (Jemaat)**:
-  - Landing page bertema Starry Night (`/`)
-  - Form pengiriman Menfess mobile-first (`/send`) dengan dukungan opsi *Send Anonymously*, *character counter*, anti-spam, dan validasi server
-  - Halaman konfirmasi pengiriman (`/success`)
-- **Moderasi Dua Lapis**:
-  - **Lapis 1 (Filter Otomatis)**: Normalisasi teks, deteksi leetspeak/karakter obfuscated, kata kasar/vulgar, ujaran kebencian, pelecehan, ancaman, tautan spam, dan daftar kata blokir kustom
-  - **Lapis 2 (Moderasi Manual)**: Panel manajemen pesan (`/admin/messages`, `/admin/pending`, `/admin/approved`, `/admin/flagged`, `/admin/rejected`) dengan pencarian, filter tanggal/status, pagination, detail alasan penandaan, bulk action, serta soft delete & restore
-- **Random Draw & Riwayat**:
-  - Pengundian manual satu pesan per klik secara atomik di PostgreSQL (`/admin/draw`) dengan alur *Draw Random -> Confirm Draw / Cancel Selection -> Mark as Read*
-  - Pencatatan permanen di halaman riwayat (`/admin/history`)
-- **Presentation Mode (Videotron 2400 × 720 / 10:3)**:
-  - Layar presentasi khusus LED (`/presentation`) dengan sinkronisasi polling 5 detik dan kontrol operator (`/admin/presentation`)
-- **Export Center & QR Code**:
-  - Render gambar **JPG 2400 × 720 px** di server (`satori` + `@resvg/resvg-js` + `sharp`) untuk penggunaan offline
-  - Export **Laporan PDF** resmi & **Backup CSV** (`/admin/export`)
-  - Studio **QR Code** beresolusi tinggi dan poster siap cetak (`/admin/qr`)
+1. Di pintu masuk, usher membagikan pamflet berisi QR. Pamflet diunduh dari menu Design, ukuran 1080 x 1920 px.
+2. Saat acara dimulai, videotron menampilkan QR sesi awal. Ukuran 2400 x 720 px, 10:3.
+3. Saat sesi Menfess berlangsung, QR ditampilkan lagi dengan salinan sesi Menfess.
+4. Jemaat scan QR, mengisi **dari siapa**, **untuk siapa**, dan **pesan**, lalu menekan **Kirim pesan**.
+5. Setelah terkirim, jemaat dapat memilih **Kirim pesan lagi** atau **Selesai**. Tidak ada opsi anonim, setiap pesan membawa nama pengirim.
+6. Tim Multimedia membuka menu **Messages**, memilih maksimal 5 pesan terbaik, menekan **Export JPG**, lalu mengunduh gambar 2400 x 720 px satu per satu atau sebagai ZIP. Hasilnya langsung bisa dimasukkan ke Resolume.
+
+Tiga sesi QR tersedia di menu Design: **Sesi 1 · Pintu masuk**, **Sesi 2 · Awal acara**, dan **Sesi 3 · Sesi Menfess**. QR-nya sama, teks dan konteks penayangannya yang berbeda.
+
+## Halaman publik
+
+- `/` dan `/send`: form Menfess. Nama pengirim, nama penerima, dan isi pesan wajib diisi.
+- `/success`: konfirmasi setelah mengirim, dengan pilihan kirim lagi atau selesai.
+- `/presentation`: layar presentation lama, tidak dipakai dalam alur Resolume.
+
+## Portal admin
+
+Buka `/admin/login`. Menu yang tersedia:
+
+- **Dashboard**: ringkasan jumlah pesan dan aktivitas terbaru.
+- **Messages**: semua pesan, filter status, pencarian, moderasi, dan export JPG 2400 x 720 untuk maksimal 5 pesan sekaligus.
+- **Design**: QR utama, pamflet cetak 1080 x 1920, dan videotron 2400 x 720 untuk tiga sesi.
+- **Settings**: hanya untuk Super Admin. Berisi nama acara, URL QR, batas karakter, filter kata, dan manajemen akun Tim Multimedia.
+
+## Identitas visual
+
+Logo resmi UKK dari pemilik acara. Palet diambil dari `D:\ANDREAS\COLOR.jpg`: navy `#161d39`, indigo `#24315e`, royal `#4154a0`, periwinkle `#7084da`, es `#d6e6e6`, emas `#d8cf74`, dan starlight `#f6f1ad`. Tipografi Cinzel untuk display dan Plus Jakarta Sans untuk isi. Arah desain dicatat di [DESIGN.md](DESIGN.md).
+
+## Integrasi hosting
+
+- Aplikasi ini berjalan sebagai Cloudflare Worker `in26-menfess` lewat OpenNext.
+- `ukkunnes-web` mem-proxy `/menfess/*` ke worker ini melalui service binding `MENFESS`, sehingga pengunjung hanya melihat domain `ukkunnes.my.id`.
+- Database Neon PostgreSQL, auth sesi HMAC-SHA256, dan password PBKDF2.
 
 ## Teknologi
 
 - **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide Icons
-- **Backend**: Next.js Route Handlers & Server Components, Validasi Server-Side
-- **Database & Auth**: Neon PostgreSQL dengan SQL langsung (driver `@neondatabase/serverless`), auth cookie sesi HMAC-SHA256 + password PBKDF2
-- **Hosting**: Cloudflare Workers via OpenNext, di balik proxy `ukkunnes.my.id/menfess` (repositori `ukkunnes-web`)
-- **Export & QR**: `satori`, `@resvg/resvg-js`, `sharp`, `jspdf`, `jspdf-autotable`, `qrcode`
-- **Testing**: Vitest & ESLint
+- **Backend**: Next.js Route Handlers dan Server Components, validasi server-side
+- **Database dan auth**: Neon PostgreSQL via `@neondatabase/serverless`, sesi cookie HMAC-SHA256, password PBKDF2
+- **Hosting**: Cloudflare Workers via OpenNext, di balik proxy `ukkunnes.my.id/menfess`
+- **Export dan QR**: `satori`, `@resvg/resvg-js`, `sharp`, `qrcode`, `fflate` untuk ZIP
+- **Testing**: Vitest dan ESLint
 
-## Instalasi & Menjalankan Local Development
+## Menjalankan lokal
 
-1. Masuk ke direktori proyek dan pasang dependency:
+1. Pasang dependency:
 
 ```bash
 npm install
 ```
 
-2. Salin `.env.example` menjadi `.env.local` dan lengkapi kredensial Neon PostgreSQL:
+2. Salin `.env.example` menjadi `.env.local` dan lengkapi kredensial Neon PostgreSQL.
 
-```bash
-cp .env.example .env.local
-```
-
-3. Jalankan migrasi SQL pada database PostgreSQL target (Neon SQL Editor atau `psql`) dari file:
-   `db/migrations/001_initial_schema.sql`
+3. Jalankan migrasi SQL di `db/migrations/001_initial_schema.sql` dan `db/migrations/002_no_anonymous.sql`.
 
 4. Jalankan development server:
 
@@ -53,19 +65,19 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Buka `http://localhost:3000` untuk halaman publik dan `http://localhost:3000/admin/login` untuk portal Multimedia.
+Buka `http://localhost:3000` untuk form dan `http://localhost:3000/admin/login` untuk portal.
 
-## Environment Variables
+## Environment variables
 
 Lihat [`.env.example`](.env.example):
 
-- `NEON_DATABASE_URL`: Connection string PostgreSQL Neon database `in26_menfess` (**WAJIB dirahasiakan, hanya untuk server**)
-- `SESSION_SECRET`: Secret penandatangan cookie sesi admin, string acak minimal 32 karakter
-- `NEXT_PUBLIC_SITE_URL`: URL production website (dipakai sebagai dasar URL QR Code)
-- `NEXT_PUBLIC_BASE_PATH`: `/menfess` untuk build production di balik proxy `ukkunnes.my.id`; kosongkan untuk dev lokal di root
-- `RATE_LIMIT_SALT`: String acak minimal 32 karakter untuk hashing IP rate limiting
+- `NEON_DATABASE_URL`: connection string PostgreSQL Neon, hanya untuk server
+- `SESSION_SECRET`: secret penandatangan cookie sesi admin, minimal 32 karakter
+- `NEXT_PUBLIC_SITE_URL`: URL production, dipakai sebagai dasar QR
+- `NEXT_PUBLIC_BASE_PATH`: `/menfess` untuk build production di balik proxy, kosongkan untuk dev lokal
+- `RATE_LIMIT_SALT`: salt acak untuk hashing IP pada rate limit
 
-## Pengujian & Build
+## Pengujian dan build
 
 ```bash
 npm run test
@@ -73,11 +85,11 @@ npm run lint
 npm run build
 ```
 
-## Dokumentasi Lanjutan
+## Dokumentasi lanjutan
 
-- [DEPLOYMENT.md](DEPLOYMENT.md) — Panduan deployment Cloudflare Workers, Neon, dan proxy `ukkunnes.my.id/menfess`
-- [DATABASE.md](DATABASE.md) — Skema database dan fungsi atomik
-- [SECURITY.md](SECURITY.md) — Arsitektur keamanan dan kontrol akses role
-- [BACKUP-RESTORE.md](BACKUP-RESTORE.md) — Prosedur backup dan pemulihan bencana
-- [OPERATOR-GUIDE.md](OPERATOR-GUIDE.md) — Panduan operasional saat acara berlangsung
-- [PRE-EVENT-CHECKLIST.md](PRE-EVENT-CHECKLIST.md) — Checklist pengujian pra-acara
+- [DEPLOYMENT.md](DEPLOYMENT.md): deployment Cloudflare Workers, Neon, dan proxy
+- [DATABASE.md](DATABASE.md): skema database dan fungsi atomik
+- [SECURITY.md](SECURITY.md): arsitektur keamanan dan peran akses
+- [BACKUP-RESTORE.md](BACKUP-RESTORE.md): prosedur backup dan pemulihan
+- [OPERATOR-GUIDE.md](OPERATOR-GUIDE.md): panduan saat acara
+- [PRE-EVENT-CHECKLIST.md](PRE-EVENT-CHECKLIST.md): checklist sebelum acara

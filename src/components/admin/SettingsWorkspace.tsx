@@ -207,18 +207,6 @@ export function SettingsWorkspace({
           <label className="inline-flex cursor-pointer items-center gap-2">
             <input
               type="checkbox"
-              checked={settings.allow_anonymous}
-              onChange={(e) =>
-                setSettings({ ...settings, allow_anonymous: e.target.checked })
-              }
-              className="h-4 w-4 rounded border-[#7084D9] bg-[#131a36]"
-            />
-            <span>Izinkan jemaat mengirim secara Anonymous</span>
-          </label>
-
-          <label className="inline-flex cursor-pointer items-center gap-2">
-            <input
-              type="checkbox"
               checked={settings.auto_moderation_enabled}
               onChange={(e) =>
                 setSettings({
@@ -228,22 +216,7 @@ export function SettingsWorkspace({
               }
               className="h-4 w-4 rounded border-[#7084D9] bg-[#131a36]"
             />
-            <span>Aktifkan Filter Otomatis (Lapis Pertama)</span>
-          </label>
-
-          <label className="inline-flex cursor-pointer items-center gap-2">
-            <input
-              type="checkbox"
-              checked={settings.presentation_show_draw_number}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  presentation_show_draw_number: e.target.checked,
-                })
-              }
-              className="h-4 w-4 rounded border-[#7084D9] bg-[#131a36]"
-            />
-            <span>Tampilkan Nomor Draw di Videotron</span>
+            <span>Aktifkan filter otomatis kata kasar dan spam</span>
           </label>
         </div>
 

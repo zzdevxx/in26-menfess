@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
 
     const validated = validateMenfessPayload(body, {
       maxMessageLength: settings.max_message_length,
-      allowAnonymous: settings.allow_anonymous,
+      allowAnonymous: false,
       anonymousLabel: settings.anonymous_label,
     });
 

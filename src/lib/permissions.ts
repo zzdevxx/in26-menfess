@@ -40,6 +40,7 @@ const ROLE_PERMISSIONS: Record<AdminRole, Set<AdminPermission>> = {
     "view_messages",
     "moderate_messages",
     "soft_delete_messages",
+    "export_jpg",
     "view_qr",
   ]),
   operator: new Set<AdminPermission>([

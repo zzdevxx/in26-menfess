@@ -18,22 +18,16 @@ export default function NotFound() {
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-relaxed text-[#D6E5E5]/85">
-            Alamat ini tidak ada di perayaan kami. Kembali ke halaman utama
-            untuk mengirim pesan atau melihat layar acara.
+            Alamat ini tidak ada di perayaan kami. Kembali ke form untuk
+            mengirim pesan Menfess.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
             <Link
               href="/"
-              className="gold-glow-btn inline-flex min-h-12 items-center justify-center px-7 py-3.5 text-sm font-bold"
+              className="gold-glow-btn inline-flex min-h-12 items-center justify-center rounded-xl px-7 py-3.5 text-sm font-bold"
             >
-              Kembali ke beranda
-            </Link>
-            <Link
-              href="/send"
-              className="inline-flex min-h-12 items-center text-sm font-semibold text-[#D6E5E5]/85 underline-offset-4 transition hover:text-[#F5F1AD] hover:underline hover:decoration-[#D8CE73]"
-            >
-              Kirim pesan
+              Kembali ke form Menfess
             </Link>
           </div>
         </div>

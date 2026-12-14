@@ -120,7 +120,7 @@ export function VideotronStage({
   return (
     <main className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#0a0f24] select-none">
       <p className="sr-only">
-        Layar presentasi videotron untuk acara Natal UKK Unnes 2026. Pesan
+        Layar presentasi videotron untuk acara Natal UKK UNNES 2026. Pesan
         terbaru yang ditayangkan operator tampil di layar ini dan diperbarui
         setiap lima detik.
       </p>

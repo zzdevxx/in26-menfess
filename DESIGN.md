@@ -1,57 +1,59 @@
 # DESIGN.md: Arah Desain Menfess Natal UKK UNNES 2026
 
-Dokumen ini mencatat arah desain yang sudah hidup di kode, supaya keputusan visual punya alasan tertulis (antislop R-31) dan konsisten antar sesi.
+Dokumen ini mencatat arah desain yang hidup di kode, supaya keputusan visual punya alasan tertulis (antislop R-31) dan konsisten antar sesi.
 
-## Pembacaan Desain
+## Pembacaan desain
 
-- **Publik**: microsite acara satu halaman untuk jemaat (mayoritas membuka dari ponsel), bahasa visual *Starry Night* yang sinematik dan sakral, dial ENERGY 2 / RHYTHM 2 / MOTION 2.
-- **Konsol admin**: alat operator Tim Multimedia untuk moderasi, undian, dan kontrol layar LED, bahasa visual yang sama tetapi ditenangkan, dial ENERGY 1 / RHYTHM 1 / MOTION 1.
+- **Publik**: satu form acara untuk jemaat, mayoritas membuka dari ponsel. Bahasa visual malam berbintang yang tenang dan sakral, dial **ENERGY 2 / RHYTHM 1 / MOTION 2**.
+- **Admin**: alat kerja Tim Multimedia dengan empat menu, bahasa visual sama tetapi ditenangkan, dial **ENERGY 1 / RHYTHM 1 / MOTION 1**.
+- **Materi cetak dan videotron**: komposisi poster yang harus terbaca dari jauh, bukan UI.
 
-## Identitas dan Motif
+## Identitas dan motif
 
-- Tema acara resmi adalah *Starry Night*, jadi bintang, langit malam, dan aksen emas adalah motif identitas produk, bukan dekorasi generik. Bintang kecil yang berkelap adalah pola langit malam yang berulang di semua permukaan.
-- Latar gradien biru malam dipertahankan karena nama tema acara itu sendiri adalah langit berbintang; porsinya dibatasi pada latar halaman, bukan pada setiap komponen.
-- Satu aksen emas (`#D8CE73` / `#F5F1AD`) hanya untuk momen kunci: CTA utama, penanda aktif, dan angka penting. Warna lain (periwinkle `#7084D9`, emerald/amber/rose untuk status) hanya muncul sebagai status fungsional.
+- Tema acara adalah *Starry Night*, jadi bintang, langit malam, dan aksen emas adalah motif identitas, bukan dekorasi generik.
+- Logo resmi UKK dipakai apa adanya di header, sidebar admin, pamflet, videotron, dan kartu export. Karena logonya indigo di atas putih, logo selalu diletakkan di chip es atau putih agar kontras terjaga.
+- Satu aksen emas untuk momen kunci: CTA utama, QR, penanda sesi, dan angka penting. Warna status (emerald, amber, rose) hanya muncul sebagai status fungsional.
 
-## Palet (token di `globals.css`)
+## Palet
+
+Sumber: `D:\ANDREAS\COLOR.jpg`, diukur dengan sampling piksel dominan. Nilai ini menggantikan perkiraan lama yang selisihnya kecil.
 
 | Token | Nilai | Peran |
 |---|---|---|
-| midnight-deep | `#131A36` | Latar utama |
-| midnight | `#24305D` | Permukaan kartu dan panel |
-| royal | `#4154A0` | Hover dan aksen sekunder |
-| periwinkle | `#7084D9` | Teks/ikon sekunder, border redup |
-| ice | `#D6E5E5` | Teks utama di atas navy |
-| gold | `#D8CE73` | Aksen utama, CTA, penanda aktif |
-| starlight | `#F5F1AD` | Aksen terang, angka penting |
+| midnight-deep | `#161d39` | Latar utama |
+| midnight | `#24315e` | Permukaan kartu dan panel |
+| royal | `#4154a0` | Hover dan aksen sekunder |
+| periwinkle | `#7084da` | Teks/ikon sekunder, border redup |
+| ice | `#d6e6e6` | Teks utama di atas navy |
+| gold | `#d8cf74` | Aksen utama, QR, penanda sesi |
+| starlight | `#f6f1ad` | Aksen terang, angka penting |
 
-Teks kecil redup memakai ice pada opacity 0.70 ke atas di atas midnight (terukur 7.02:1) dan tidak memakai opacity 0.50.
+Teks kecil redup memakai ice pada opacity 0.70 ke atas di atas midnight. Pasangan teks dan latar diverifikasi dengan rumus kontras WCAG, bukan dikira-kira.
 
 ## Tipografi
 
-- **Cinzel** untuk display: huruf kapital klasik yang terasa seremonial, cocok untuk perayaan Natal formal. Dipakai untuk judul, bukan untuk body.
-- **Plus Jakarta Sans** untuk body dan UI: sans humanis berbahasa Indonesia yang terbaca baik di layar ponsel.
-- Dua keluarga saja. Angka memakai `tabular-nums`.
+- **Cinzel** untuk display: huruf kapital klasik yang seremonial, cocok untuk perayaan Natal formal. Dipakai untuk judul, bukan body.
+- **Plus Jakarta Sans** untuk body dan UI: sans humanis berbahasa Indonesia yang terbaca di ponsel.
+- Dua keluarga saja. Angka memakai `tabular-nums` di tabel dan metrik.
 
-## Radius dan Permukaan
+## Radius dan permukaan
 
-Skala radius yang disengaja:
-
-- **Penuh (`rounded-full`)**: hanya CTA utama emas (`gold-glow-btn`) sebagai satu-satunya gesture aksen yang disengaja, lingkaran ikon/logo, titik bintang, dan chip status pesan (label status fungsional).
-- **Kontrol (`rounded-xl`, 12px)**: semua tombol sekunder, input, dan nav item.
-- **Kartu (`rounded-2xl` ke atas)**: panel konten dan modal.
-
-Permukaan kartu solid (`#1B244B` sampai `#24305D`) dengan border 1px; blur kaca hanya untuk header lengket konsol admin. Bayangan besar hanya untuk CTA utama dan panel melayang (preview ekspor), bukan untuk semua kartu.
+- **Penuh (`rounded-full`)**: hanya CTA utama emas, chip status, dan titik bintang.
+- **Kontrol (`rounded-xl`, 12px)**: tombol sekunder, input, dan item nav.
+- **Kartu (`rounded-2xl` ke atas)**: panel konten, dialog, dan kartu form.
+- Permukaan kartu solid dengan border 1px. Blur kaca hanya untuk header publik dan sidebar admin. Bayangan besar hanya untuk CTA utama dan dialog melayang.
 
 ## Gerak
 
-- Bintang berkelap dengan animasi lambat adalah langit malam yang hidup (MOTION 2 di halaman publik), dimatikan total pada `prefers-reduced-motion`.
-- Animasi masuk satu kali (`animate-reveal`) untuk konten; tidak ada animasi berulang lain di konsol admin (MOTION 1).
+- Bintang berkelap dengan animasi lambat adalah langit malam yang hidup, dimatikan total pada `prefers-reduced-motion`.
+- Animasi masuk satu kali (`animate-reveal`) untuk konten. Tidak ada animasi berulang di konsol admin.
+- Tidak ada animasi yang menghalangi input atau menggeser fokus.
 
-## Keputusan yang Dicat dan Alasannya (R-31)
+## Keputusan beralasan
 
-- CTA utama berbentuk pil emas: satu-satunya tombol pil, menandai aksi terpenting di layar (kirim pesan, undi, ekspor).
-- Chip status pesan berbentuk pil: label status fungsional, bukan dekorasi.
-- Ikon bintang di logo: motif tema Starry Night, bukan ikon AI generik.
-- Latar gradien navy + glow bintang: nama tema acara; dibatasi pada latar.
-- Kartu statistik dashboard seragam: operator memindai delapan angka dengan bobot sama; dua kartu sorotan di atasnya membawa hierarki.
+- Latar navy berbintang karena tema acara itu sendiri, dibatasi pada latar halaman, bukan setiap komponen.
+- Logo di chip es karena logo indigo tidak akan terbaca di atas navy gelap.
+- QR selalu di kartu putih dengan koreksi error level H agar tetap terbaca saat dicetak kecil atau difoto ulang.
+- Pamflet dan videotron memakai komposisi berbeda karena jarak baca berbeda: pamflet dibaca di tangan, videotron dari jauh.
+- Admin hanya empat menu karena alur acara hanya butuh dashboard, pesan, materi desain, dan pengaturan.
+- Tabel pesan memuat kolom yang dipakai mengambil keputusan: pengirim, penerima, isi, tanggal, status, aksi.

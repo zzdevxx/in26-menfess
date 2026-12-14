@@ -10,6 +10,7 @@ export interface JpgCardInput {
   message: string;
   senderMode?: ExportSenderMode;
   anonymousLabel?: string;
+  logoSrc?: string;
 }
 
 export function resolveMessageFontSize(length: number): number {
@@ -130,6 +131,20 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
             gap: "18px",
           },
         },
+        input.logoSrc
+          ? React.createElement("img", {
+              src: input.logoSrc,
+              width: 56,
+              height: 56,
+              style: {
+                width: "56px",
+                height: "56px",
+                borderRadius: "14px",
+                backgroundColor: "#d6e6e6",
+                objectFit: "contain",
+              },
+            })
+          : null,
         React.createElement("div", {
           style: {
             width: "56px",

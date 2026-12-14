@@ -85,7 +85,7 @@ function AdminLoginFormInner() {
           MULTIMEDIA PORTAL
         </h1>
         <p className="mt-1.5 text-xs text-[#D6E5E5]/75">
-          Akses terbatas untuk Tim Multimedia, Moderator, dan Operator Draw
+          Akses terbatas untuk Tim Multimedia dan Moderator
         </p>
       </div>
 

@@ -56,7 +56,9 @@ export function validateMenfessPayload(
   if (!effectiveSender || effectiveSender.length < 1) {
     return {
       ok: false,
-      error: "Nama pengirim wajib diisi atau pilih Send Anonymously.",
+      error: options.allowAnonymous
+        ? "Nama pengirim wajib diisi atau pilih opsi anonim."
+        : "Nama pengirim wajib diisi.",
     };
   }
 

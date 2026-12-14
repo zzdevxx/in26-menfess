@@ -1,31 +1,32 @@
 @import "tailwindcss";
 
+/* Sampled from D:\ANDREAS\COLOR.jpg: navy, indigo, periwinkle, ice, muted gold. */
 :root {
-  --midnight-deep: #131a36;
-  --midnight-blue: #24305D;
-  --royal-blue: #4154A0;
-  --periwinkle: #7084D9;
-  --ice-blue: #D6E5E5;
-  --soft-gold: #D8CE73;
-  --starlight-yellow: #F5F1AD;
+  --midnight-deep: #161d39;
+  --midnight-blue: #24315e;
+  --royal-blue: #4154a0;
+  --periwinkle: #7084da;
+  --ice-blue: #d6e6e6;
+  --soft-gold: #d8cf74;
+  --starlight-yellow: #f6f1ad;
 }
 
 @theme inline {
-  --color-midnight-deep: #131a36;
-  --color-midnight: #24305D;
-  --color-royal: #4154A0;
-  --color-periwinkle: #7084D9;
-  --color-ice: #D6E5E5;
-  --color-gold: #D8CE73;
-  --color-starlight: #F5F1AD;
+  --color-midnight-deep: #161d39;
+  --color-midnight: #24315e;
+  --color-royal: #4154a0;
+  --color-periwinkle: #7084da;
+  --color-ice: #d6e6e6;
+  --color-gold: #d8cf74;
+  --color-starlight: #f6f1ad;
   --font-display: var(--font-cinzel), Georgia, serif;
   --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
 }
 
 html,
 body {
-  background-color: #131a36;
-  color: #D6E5E5;
+  background-color: #161d39;
+  color: #d6e6e6;
   font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
   scroll-behavior: smooth;
 }
@@ -36,15 +37,15 @@ body {
 
 .starry-surface {
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(112, 132, 217, 0.25), transparent 70%),
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(112, 132, 218, 0.25), transparent 70%),
     radial-gradient(ellipse 60% 45% at 85% 20%, rgba(65, 84, 160, 0.28), transparent 65%),
-    radial-gradient(ellipse 55% 45% at 15% 85%, rgba(216, 206, 115, 0.08), transparent 60%),
-    linear-gradient(170deg, #121936 0%, #24305D 48%, #182246 100%);
+    radial-gradient(ellipse 55% 45% at 15% 85%, rgba(216, 207, 116, 0.08), transparent 60%),
+    linear-gradient(170deg, #161d39 0%, #24315e 48%, #161d39 100%);
 }
 
 .glass-card {
-  background: #1b244b;
-  border: 1px solid rgba(216, 206, 115, 0.18);
+  background: #1c2450;
+  border: 1px solid rgba(216, 207, 116, 0.18);
   box-shadow: 0 2px 10px rgba(5, 8, 20, 0.35);
 }
 
@@ -64,21 +65,21 @@ body {
   }
 
   :focus-visible:not(input):not(textarea):not(select) {
-    outline: 2px solid #d8ce73;
+    outline: 2px solid #d8cf74;
     outline-offset: 2px;
   }
 }
 
 .gold-glow-btn {
-  background: linear-gradient(135deg, #D8CE73 0%, #F5F1AD 50%, #D8CE73 100%);
-  color: #161F42;
-  box-shadow: 0 8px 28px rgba(216, 206, 115, 0.32);
+  background: linear-gradient(135deg, #d8cf74 0%, #f6f1ad 50%, #d8cf74 100%);
+  color: #161d39;
+  box-shadow: 0 8px 28px rgba(216, 207, 116, 0.32);
   transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .gold-glow-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 12px 34px rgba(245, 241, 173, 0.42);
+  box-shadow: 0 12px 34px rgba(246, 241, 173, 0.42);
   filter: brightness(1.03);
 }
 
@@ -150,16 +151,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #141c3a;
+  background: #161d39;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #4154A0;
+  background: #4154a0;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #7084D9;
+  background: #7084da;
 }
 
 @media print {

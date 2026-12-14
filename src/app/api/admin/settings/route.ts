@@ -51,10 +51,7 @@ export async function PUT(req: NextRequest) {
       String(body.anonymous_label || current.anonymous_label)
         .trim()
         .slice(0, 40) || "Anonymous",
-    allow_anonymous:
-      typeof body.allow_anonymous === "boolean"
-        ? body.allow_anonymous
-        : current.allow_anonymous,
+    allow_anonymous: false,
     max_message_length: maxLen,
     auto_moderation_enabled:
       typeof body.auto_moderation_enabled === "boolean"

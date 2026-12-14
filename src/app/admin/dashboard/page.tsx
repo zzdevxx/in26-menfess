@@ -5,8 +5,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   XCircle,
-  Sparkles,
-  BookOpenCheck,
   Activity,
   QrCode,
 } from "lucide-react";
@@ -188,43 +186,29 @@ export default async function AdminDashboardPage({
       icon: XCircle,
       accent: "text-rose-200 border-rose-400/30",
     },
-    {
-      label: "Drawn Messages",
-      value: counts.drawn,
-      icon: Sparkles,
-      accent: "text-[#F5F1AD] border-[#7084D9]/45",
-    },
-    {
-      label: "Read Messages",
-      value: counts.read,
-      icon: BookOpenCheck,
-      accent: "text-indigo-200 border-indigo-400/35",
-    },
   ];
 
   return (
     <AdminShell
       admin={admin}
-      title="Dashboard Multimedia"
-      subtitle="Ringkasan real-time Menfess Natal UKK UNNES 2026"
+      title="Dashboard"
+      subtitle="Ringkasan Menfess Natal UKK UNNES 2026"
       actions={
         <div className="flex items-center gap-2">
           <Link
-            href="/admin/qr"
+            href="/admin/messages"
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#7084D9]/45 bg-[#24305D]/80 px-3.5 py-2 text-xs font-semibold text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
           >
-            <QrCode className="h-3.5 w-3.5" />
-            <span>QR Code</span>
+            <Mail className="h-3.5 w-3.5" />
+            <span>Messages</span>
           </Link>
-          {hasPermission(admin.role, "run_draw") && (
-            <Link
-              href="/admin/draw"
-              className="gold-glow-btn inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Random Draw</span>
-            </Link>
-          )}
+          <Link
+            href="/admin/design"
+            className="gold-glow-btn inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider"
+          >
+            <QrCode className="h-3.5 w-3.5" />
+            <span>Design</span>
+          </Link>
         </div>
       }
     >
@@ -262,28 +246,27 @@ export default async function AdminDashboardPage({
         <div className="glass-card flex items-center justify-between rounded-2xl p-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-              Siap Diundi (Approved)
+              Disetujui (Approved)
             </p>
             <p className="mt-1 font-display text-3xl font-bold text-emerald-200 tabular-nums">
               {readyToDrawCount}
             </p>
             <p className="mt-1 text-xs text-[#D6E5E5]/70">
-              Pesan lolos moderasi yang siap masuk Random Draw
+              Pesan lolos moderasi yang siap dipilih untuk videotron
             </p>
           </div>
-          {hasPermission(admin.role, "run_draw") && (
+          {hasPermission(admin.role, "view_messages") && (
             <Link
-              href="/admin/draw"
-              className="gold-glow-btn inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider"
+              href="/admin/messages?status=APPROVED"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
             >
-              <span>Buka Draw</span>
+              <span>Lihat pesan</span>
             </Link>
           )}
         </div>
       </div>
 
-      {/* 7 Stat Cards */}
-      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {statCards.map((card) => {
           const Icon = card.icon;
           return (

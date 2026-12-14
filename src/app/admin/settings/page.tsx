@@ -25,8 +25,8 @@ export default async function AdminSettingsPage() {
   return (
     <AdminShell
       admin={admin}
-      title="Settings & Admin Access"
-      subtitle="Konfigurasi sistem Menfess dan manajemen akun Tim Multimedia"
+      title="Settings"
+      subtitle="Khusus Super Admin: konfigurasi Menfess dan akun Tim Multimedia"
     >
       <SettingsWorkspace
         initialSettings={settings}

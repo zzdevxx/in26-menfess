@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Search,
   Eye,
@@ -14,16 +14,20 @@ import {
   Loader2,
   RefreshCw,
   Filter,
+  Download,
 } from "lucide-react";
 import type { AdminRole, MessageRecord, MessageStatus } from "@/types/database";
 import { hasPermission } from "@/lib/permissions";
 import { useToast } from "@/components/ui/ToastProvider";
 import { apiFetch } from "@/lib/api";
+import { ExportMessagesDialog } from "@/components/admin/ExportMessagesDialog";
 
 interface MessagesManagerProps {
   role: AdminRole;
   defaultStatus?: MessageStatus | "ALL";
   lockStatusFilter?: boolean;
+  eventName: string;
+  exportPrefix: string;
 }
 
 const STATUS_BADGE: Record<MessageStatus, string> = {
@@ -39,6 +43,8 @@ export function MessagesManager({
   role,
   defaultStatus = "ALL",
   lockStatusFilter = false,
+  eventName,
+  exportPrefix,
 }: MessagesManagerProps) {
   const { showToast } = useToast();
 
@@ -59,10 +65,18 @@ export function MessagesManager({
   const [detailMessage, setDetailMessage] = useState<MessageRecord | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<MessageRecord | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
 
   const canModerate = hasPermission(role, "moderate_messages");
   const canDelete = hasPermission(role, "soft_delete_messages");
   const canRestore = hasPermission(role, "restore_messages");
+  const canExport = hasPermission(role, "export_jpg");
+  const showSelection = canModerate || canExport;
+
+  const selectedMessages = useMemo(
+    () => messages.filter((message) => selectedIds.includes(message.id)),
+    [messages, selectedIds]
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -317,13 +331,29 @@ export function MessagesManager({
       </div>
 
       {/* Bulk Action Bar */}
-      {selectedIds.length > 0 && canModerate && (
+      {selectedIds.length > 0 && (canModerate || canExport) && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D8CE73]/40 bg-[#24305D]/90 px-4 py-3 text-xs">
           <span className="font-semibold text-[#F5F1AD]">
             {selectedIds.length} pesan dipilih
+            {canExport && selectedIds.length > 5 && (
+              <span className="ml-2 font-normal text-amber-200">
+                Pilih maksimal 5 untuk export.
+              </span>
+            )}
           </span>
           <div className="flex flex-wrap items-center gap-2">
-            {!showDeleted ? (
+            {canExport && !showDeleted && (
+              <button
+                type="button"
+                disabled={selectedIds.length > 5 || actionLoading}
+                onClick={() => setExportOpen(true)}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#D8CE73]/50 bg-[#161d39] px-3 py-1.5 font-semibold text-[#F5F1AD] hover:bg-[#4154A0] disabled:opacity-50"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Export JPG</span>
+              </button>
+            )}
+            {canModerate && !showDeleted ? (
               <>
                 <button
                   type="button"
@@ -378,7 +408,7 @@ export function MessagesManager({
           <table className="w-full min-w-[820px] text-left text-xs sm:text-sm">
             <thead className="border-b border-[#D8CE73]/15 bg-[#121936]/80 text-[11px] uppercase tracking-wider text-[#D8CE73]">
               <tr>
-                {canModerate && (
+                {showSelection && (
                   <th className="w-10 px-4 py-3.5">
                     <input
                       type="checkbox"
@@ -405,7 +435,7 @@ export function MessagesManager({
               {loading ? (
                 <tr>
                   <td
-                    colSpan={canModerate ? 8 : 7}
+                    colSpan={showSelection ? 8 : 7}
                     className="px-4 py-12 text-center text-sm text-[#D6E5E5]/65"
                   >
                     <Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin text-[#D8CE73]" />
@@ -415,7 +445,7 @@ export function MessagesManager({
               ) : messages.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={canModerate ? 8 : 7}
+                    colSpan={showSelection ? 8 : 7}
                     className="px-4 py-12 text-center text-sm text-[#D6E5E5]/70"
                   >
                     Tidak ada pesan yang cocok dengan filter saat ini.
@@ -429,7 +459,7 @@ export function MessagesManager({
                       key={msg.id}
                       className="transition hover:bg-[#24305D]/35"
                     >
-                      {canModerate && (
+                      {showSelection && (
                         <td className="px-4 py-3.5">
                           <input
                             type="checkbox"
@@ -447,11 +477,6 @@ export function MessagesManager({
                         <div className="font-medium text-[#D6E5E5]">
                           {msg.sender_name}
                         </div>
-                        {msg.is_anonymous && (
-                          <span className="mt-0.5 inline-block rounded bg-[#4154A0]/50 px-1.5 py-0.5 text-[10px] text-[#F5F1AD]">
-                            Anonim di Layar
-                          </span>
-                        )}
                       </td>
                       <td className="px-4 py-3.5 font-medium text-[#F5F1AD]">
                         {msg.recipient_name}
@@ -622,11 +647,6 @@ export function MessagesManager({
                   <p className="font-semibold text-[#D6E5E5]">
                     {detailMessage.sender_name}
                   </p>
-                  {detailMessage.is_anonymous && (
-                    <span className="text-[11px] text-[#7084D9]">
-                      Tampil sebagai Anonymous
-                    </span>
-                  )}
                 </div>
                 <div>
                   <p className="text-[11px] uppercase text-[#D8CE73]">To</p>
@@ -753,6 +773,15 @@ export function MessagesManager({
             </div>
           </div>
         </div>
+      )}
+
+      {exportOpen && selectedMessages.length > 0 && (
+        <ExportMessagesDialog
+          messages={selectedMessages}
+          eventName={eventName}
+          exportPrefix={exportPrefix}
+          onClose={() => setExportOpen(false)}
+        />
       )}
     </div>
   );

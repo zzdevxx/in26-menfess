@@ -1,56 +1,77 @@
-# PANDUAN OPERATOR & TIM MULTIMEDIA (OPERATOR GUIDE)
+# PANDUAN OPERATOR DAN TIM MULTIMEDIA
 
-Dokumen ini menjadi pegangan praktis saat persiapan dan berlangsungnya acara **Natal UKK UNNES 2026**.
+Pegangan praktis untuk persiapan dan berlangsungnya **Natal UKK UNNES 2026**. Semua halaman admin ada di bawah `https://ukkunnes.my.id/menfess/admin`.
 
-## 1. Cara Login ke Portal Multimedia
-1. Buka `/admin/login` (misalnya `https://DOMAIN-ANDA/admin/login`).
-2. Masukkan **Email** dan **Password** akun yang telah diberikan oleh Super Admin.
+## 1. Login
+
+1. Buka `/menfess/admin/login`.
+2. Masukkan email dan password akun Tim Multimedia.
 3. Klik **Masuk Dashboard**.
-4. Jika lupa password, klik **Lupa password?** pada halaman login untuk menerima tautan reset ke email terdaftar.
+4. Jika password hilang, hubungi Super Admin. Reset dilakukan dari menu Settings, tidak ada email otomatis.
 
-## 2. Cara Memoderasi Pesan (Role: Moderator / Super Admin)
-1. Buka menu **Pending** (pesan lolos filter otomatis) dan **Flagged** (pesan terdeteksi berpotensi bermasalah oleh filter otomatis).
-2. Periksa pengirim, penerima, isi pesan, dan alasan penandaan (jika ada).
-3. Klik ikon **Detail (mata)** untuk membaca pesan panjang secara penuh.
-4. Klik tombol **Approve (centang hijau)** jika layak dibacakan, atau **Reject (silang kuning)** jika tidak pantas.
-5. Gunakan fitur pencarian atau **Bulk Action** (centang beberapa kotak) untuk mempercepat moderasi massal.
-6. *Catatan*: Hanya pesan berstatus **APPROVED** yang akan masuk ke pengundian Random Draw.
+## 2. Tiga sesi QR
 
-## 3. Cara Melakukan Random Draw (Role: Operator / Super Admin)
-1. Buka menu **Random Draw** (`/admin/draw`).
-2. Pastikan angka **Siap Diundi** (`APPROVED`) tersedia (> 0).
-3. Klik tombol **DRAW RANDOM**. Sistem memilih satu pesan secara acak dan menampilkannya untuk ditinjau terlebih dahulu.
-4. Periksa isi pesan dan nama penerima bersama tim/MC.
-5. Jika pesan siap digunakan: klik **CONFIRM DRAW**. Pesan resmi mendapat nomor urut (misal `#001`) dan statusnya berubah menjadi `DRAWN`.
+QR yang sama dipakai di tiga momen. Yang berubah hanya salinan di layar atau cetakan.
 
-## 4. Cara Membatalkan Pilihan Draw
-- Sebelum menekan **CONFIRM DRAW**, jika pesan dirasa belum cocok untuk momen tersebut, klik **CANCEL SELECTION**.
-- Pesan **tidak dihapus** dan statusnya tetap `APPROVED` sehingga masih dapat masuk undian berikutnya.
+| Sesi | Kapan | Materi |
+|---|---|---|
+| Sesi 1 · Pintu masuk | Jemaat datang, usher membagikan brosur | Pamflet cetak 1080 x 1920 |
+| Sesi 2 · Awal acara | Sebelum ibadah dimulai | Videotron 2400 x 720 |
+| Sesi 3 · Sesi Menfess | Saat sesi Menfess berlangsung | Videotron 2400 x 720 |
 
-## 5. Cara Menandai Pesan Sudah Dibacakan (Mark as Read)
-- Setelah MC selesai membacakan pesan terpilih di panggung:
-  - Klik **MARK AS READ** langsung di halaman **Random Draw**, atau
-  - Buka menu **Draw History** (`/admin/history`) dan klik ikon centang buku di baris pesan tersebut.
-- Status pesan berubah menjadi `READ` dan tercatat di riwayat.
+QR mengarah ke `https://ukkunnes.my.id/menfess`. Jemaat langsung melihat form.
 
-## 6. Cara Export JPG (2400 × 720 px)
-1. Setelah konfirmasi Draw, klik **EXPORT JPG** (atau buka menu **Export** `/admin/export`).
-2. Pilih pesan yang ingin diekspor dan tentukan mode tampilan pengirim:
-   - *Export dengan nama pengirim*
-   - *Export anonim*
-   - *Export tanpa identitas pengirim*
-3. Periksa gambar **Preview** di sebelah kanan.
-4. Klik **EXPORT JPG** untuk mengunduh file beresolusi tepat `2400 × 720` (contoh: `menfess-001.jpg`). File ini dapat langsung diputar secara offline.
+## 3. Menyiapkan dan mengunduh materi desain
 
-## 7. Cara Menampilkan ke Videotron (`/presentation`)
-1. Pada komputer operator yang terhubung ke controller LED/videotron, buka tab browser ke `/presentation` dan klik tombol **Fullscreen (10:3)** di pojok kanan bawah.
-2. Untuk mengontrol apa yang tampil di LED:
-   - Buka `/admin/presentation` di layar kontrol operator.
-   - Klik salah satu pesan dari daftar kanan untuk **Preview di Layar Operator** (tindakan ini belum menayangkan ke videotron).
-   - Jika sudah siap tayang, klik **Tayangkan ke Videotron**. Layar `/presentation` akan otomatis memperbarui tampilan secara real-time.
-   - Untuk mengembalikan layar LED ke layar pembuka Starry Night, klik **Mode Standby**.
+1. Buka menu **Design**.
+2. Pastikan kolom alamat berisi `https://ukkunnes.my.id/menfess`. QR di preview harus menunjuk ke alamat itu.
+3. Pilih sesi penayangan.
+4. Klik **Pamflet PNG** untuk brosur pintu masuk, ukuran 1080 x 1920 px.
+5. Klik **Videotron PNG** untuk layar LED, ukuran 2400 x 720 px.
+6. Klik **QR PNG 1024** jika butuh QR mentah untuk materi lain.
 
-## 8. Cara Export Laporan PDF & CSV (Role: Super Admin)
-1. Buka menu **Export** (`/admin/export`).
-2. Pilih kategori pesan (`Semua Pesan`, `Approved`, `Drawn`, atau `Read`) serta rentang tanggal jika diperlukan.
-3. Klik **Download Laporan PDF** untuk laporan resmi bertema Starry Night, atau **Download Backup CSV** untuk cadangan data tabular.
+Pamflet dicetak portrait. Videotron dimasukkan ke Resolume sebagai klip 2400 x 720.
+
+## 4. Memilih dan mengekspor 5 pesan terbaik
+
+1. Buka menu **Messages**.
+2. Gunakan pencarian atau filter status jika perlu.
+3. Centang maksimal 5 pesan. Tombol export akan menolak lebih dari 5.
+4. Klik **Export JPG**.
+5. Tunggu preview dirender. Setiap kartu berukuran tepat 2400 x 720 px.
+6. Unduh satu per satu dengan **Unduh JPG**, atau semuanya sekaligus dengan **Unduh semua (ZIP)**.
+7. Ekstrak ZIP, lalu drag and drop file JPG ke Resolume.
+
+Nama file berurutan (`menfess-01.jpg`, `menfess-02.jpg`, dan seterusnya) agar mudah disusun.
+
+## 5. Memoderasi pesan
+
+1. Di menu **Messages**, perhatikan pesan berstatus **FLAGGED** (ditandai filter otomatis) dan **PENDING**.
+2. Klik ikon mata untuk membaca detail.
+3. Klik **Approve** jika layak ditampilkan, atau **Reject** jika tidak.
+4. Untuk banyak pesan sekaligus, centang beberapa baris lalu gunakan tombol aksi massal.
+5. Hanya Super Admin yang dapat memulihkan pesan yang sudah dihapus.
+
+Filter otomatis menandai kata kasar, spam tautan, ancaman, dan kata blokir tambahan. Filter ini alat bantu, keputusan akhir tetap di moderator.
+
+## 6. Pengaturan (Super Admin)
+
+Menu **Settings** hanya muncul untuk Super Admin. Isinya:
+
+- Nama acara
+- Alamat production untuk QR
+- Batas maksimum karakter pesan
+- Prefix nama file JPG
+- Kata tambahan yang diblokir
+- Saklar filter otomatis
+- Pembuatan dan penonaktifan akun Tim Multimedia
+
+Tidak ada registrasi publik.
+
+## 7. Jika ada masalah
+
+- **QR tidak terbaca**: pastikan alamat HTTPS, bukan localhost, dan cetak dengan kontras cukup. QR memakai koreksi error level H.
+- **Preview desain gagal**: klik **Coba lagi**. Jika tetap gagal, muat ulang halaman.
+- **Export gagal**: pastikan browser mengizinkan canvas dan unduhan. Coba satu pesan dulu sebelum lima.
+- **Jemaat tidak bisa mengirim**: cek koneksi venue, lalu lihat apakah pesan masuk di menu Messages. Rate limit membatasi 10 pengiriman per 5 menit per perangkat.
+- **Lupa password admin**: hubungi Super Admin.
