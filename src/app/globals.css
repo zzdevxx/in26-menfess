@@ -94,6 +94,121 @@ body {
   cursor: not-allowed;
 }
 
+/* Public Menfess form: a cream poster card on the navy stage. The admin
+   console keeps the dark surface, so these classes are public-only. */
+.public-arc {
+  position: absolute;
+  top: -24px;
+  right: -24px;
+  width: clamp(140px, 30vw, 220px);
+  height: clamp(140px, 30vw, 220px);
+  background: #d8cf74;
+  border-bottom-left-radius: 100%;
+  pointer-events: none;
+}
+
+.public-card {
+  position: relative;
+  background: #f6f1ad;
+  color: #161d39;
+  border: 2px solid #161d39;
+  border-radius: 16px;
+}
+
+.public-seal {
+  position: absolute;
+  top: -16px;
+  left: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: #161d39;
+}
+
+.public-seal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #d8cf74;
+}
+
+.ink-field {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 2px;
+  border: 0;
+  border-bottom: 1px solid rgba(22, 29, 57, 0.5);
+  border-radius: 0;
+  background: transparent;
+  color: #161d39;
+  font-size: 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ink-field::placeholder {
+  color: rgba(22, 29, 57, 0.65);
+}
+
+.ink-field:hover {
+  border-bottom-color: rgba(22, 29, 57, 0.7);
+}
+
+.ink-field:focus {
+  outline: none;
+  border-bottom-color: #161d39;
+  box-shadow: 0 1px 0 0 #161d39;
+}
+
+.ink-field[aria-invalid="true"] {
+  border-bottom-color: #9b2c2c;
+  box-shadow: 0 1px 0 0 #9b2c2c;
+}
+
+.ink-btn {
+  background: #161d39;
+  color: #f6f1ad;
+  border-radius: 12px;
+  transition: background-color 0.15s ease;
+}
+
+.ink-btn:hover:not(:disabled) {
+  background: #24315e;
+}
+
+.ink-btn:active:not(:disabled) {
+  background: #0f1428;
+}
+
+.ink-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ink-btn:focus-visible {
+  outline: 2px solid #161d39;
+  outline-offset: 3px;
+}
+
+.ink-btn-outline {
+  border: 1px solid rgba(22, 29, 57, 0.45);
+  color: #161d39;
+  border-radius: 12px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ink-btn-outline:hover {
+  border-color: #161d39;
+  background: rgba(22, 29, 57, 0.06);
+}
+
+.ink-btn-outline:focus-visible {
+  outline: 2px solid #161d39;
+  outline-offset: 3px;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

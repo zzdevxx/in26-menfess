@@ -12,19 +12,21 @@ Dokumen ini mencatat arah desain yang hidup di kode, supaya keputusan visual pun
 
 Editorial cetak, bukan langit malam yang disimulasikan. Tidak ada bintang berkelip, orb glow, kaca buram, atau gradient dekoratif. Identitas datang dari logo UKK, tipografi Cinzel, bidang navy yang lapang, dan satu aksen emas.
 
+Halaman publik memakai logika poster: navy sebagai bingkai, kartu krem sebagai kanvas isi, tinta navy di atasnya. Ini memberi lompatan nilai terang-gelap yang tidak dimiliki bidang navy serba gelap. Admin tetap memakai permukaan gelap karena kepadatan kerja lebih penting daripada drama.
+
 ## Palet
 
 Sumber: `D:\ANDREAS\COLOR.jpg`, diukur dengan sampling piksel dominan.
 
 | Token | Nilai | Peran |
 |---|---|---|
-| midnight-deep | `#161d39` | Latar utama |
+| midnight-deep | `#161d39` | Latar utama, bingkai publik, dan tinta di atas krem |
 | midnight | `#24315e` | Permukaan aktif dan panel |
 | royal | `#4154a0` | Aksen sekunder dan fokus |
 | periwinkle | `#7084da` | Border redup |
 | ice | `#d6e6e6` | Teks sekunder terang |
-| gold | `#d8cf74` | Satu aksen: QR, label sesi, tombol utama |
-| starlight | `#f6f1ad` | Teks utama dan judul |
+| gold | `#d8cf74` | Satu aksen di atas navy: busur, segel, QR, label sesi, footer |
+| starlight | `#f6f1ad` | Teks utama, dan permukaan kartu publik |
 
 Kartu memakai `#1c2450` dengan border 1px `rgba(214,230,230,0.14)`. Tidak ada bayangan, blur, atau glow. Teks redup memakai ice pada opacity 0.65 ke atas di atas navy, dan pasangan kritis dihitung dengan rumus kontras WCAG.
 
@@ -41,6 +43,12 @@ Kartu memakai `#1c2450` dengan border 1px `rgba(214,230,230,0.14)`. Tidak ada ba
 - **Kartu (`rounded-2xl`, 16px)**: panel, dialog, kartu form.
 - Tidak ada tombol pil. Chip status memakai radius kecil, bukan pil dekoratif.
 - Permukaan solid. Overlay dialog memakai scrim gelap tanpa blur.
+
+## Bentuk
+
+Bahasa bentuk publik hanya empat: kartu membulat, lingkaran (segel, medali logo, ikon sukses), busur seperempat lingkaran emas yang terpotong tepi, dan hairline. Bentuk digabung dengan tumpang tindih, bukan ditambah ornamen: segel menimpa tepi kartu, busur berada di belakang kartu, hairline memisahkan intro dari form.
+
+Field publik memakai garis bawah, bukan kotak, dengan border navy 50% agar tetap memenuhi kontras non-teks 3:1. Tombol utama publik adalah bidang navy solid dengan teks krem; emas tidak dipakai sebagai teks di atas krem karena kontrasnya rendah.
 
 ## Gerak
 

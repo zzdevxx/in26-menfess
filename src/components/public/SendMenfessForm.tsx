@@ -37,8 +37,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
 
   const remaining = maxLength - message.length;
   const nearLimit = remaining <= Math.max(30, Math.floor(maxLength * 0.12));
-  const inputClass =
-    "min-h-14 w-full rounded-xl border border-[#7084da]/35 bg-[#161d39]/80 px-4 py-4 text-base text-[#d6e6e6] placeholder:text-[#d6e6e6]/55 focus:border-[#d8cf74] focus:outline-none focus:ring-2 focus:ring-[#d8cf74]/25";
+  const inputClass = "ink-field";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -100,7 +99,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-7" noValidate>
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website-hp">Website</label>
         <input
@@ -117,7 +116,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-400/45 bg-rose-950/50 px-4 py-3 text-sm text-rose-100"
+          className="rounded-xl border border-[#9b2c2c]/40 bg-[#9b2c2c]/10 px-4 py-3 text-sm text-[#7a1f1f]"
         >
           {errorMsg}
         </div>
@@ -127,11 +126,13 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="senderName"
-            className="flex items-center gap-2 text-base font-semibold tracking-wide text-[#f6f1ad]"
+            className="text-[15px] font-semibold text-[#161d39]"
           >
             <span>Dari siapa</span>
           </label>
-          <span className="text-xs text-[#d6e6e6]/65">Wajib</span>
+          <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#161d39]/70">
+            Wajib
+          </span>
         </div>
         <input
           id="senderName"
@@ -151,11 +152,13 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="recipientName"
-            className="flex items-center gap-2 text-base font-semibold tracking-wide text-[#f6f1ad]"
+            className="text-[15px] font-semibold text-[#161d39]"
           >
             <span>Untuk siapa</span>
           </label>
-          <span className="text-xs text-[#d6e6e6]/65">Wajib</span>
+          <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#161d39]/70">
+            Wajib
+          </span>
         </div>
         <input
           id="recipientName"
@@ -174,17 +177,17 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="message"
-            className="flex items-center gap-2 text-base font-semibold tracking-wide text-[#f6f1ad]"
+            className="text-[15px] font-semibold text-[#161d39]"
           >
             <span>Pesanmu</span>
           </label>
           <span
             className={`text-xs font-medium tabular-nums ${
               remaining < 0
-                ? "text-rose-300"
+                ? "text-[#9b2c2c]"
                 : nearLimit
-                ? "text-[#f6f1ad]"
-                : "text-[#d6e6e6]/60"
+                ? "text-[#161d39]"
+                : "text-[#161d39]/60"
             }`}
           >
             {message.length} / {maxLength}
@@ -206,7 +209,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
       <button
         type="submit"
         disabled={submitting}
-        className="gold-glow-btn inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-7 py-4 text-base font-semibold disabled:opacity-60"
+        className="ink-btn inline-flex min-h-14 w-full items-center justify-center gap-2 px-7 py-4 text-base font-semibold"
       >
         {submitting ? (
           <>
@@ -218,7 +221,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
         )}
       </button>
 
-      <p className="text-center text-xs text-[#d6e6e6]/60">
+      <p className="text-center text-xs text-[#161d39]/70">
         Bisa kirim lebih dari satu pesan.
       </p>
     </form>

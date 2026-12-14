@@ -6,7 +6,7 @@ export function PublicHeader({ eventName }: { eventName: string }) {
     <header className="w-full border-b border-[#d8cf74]/20 bg-[#161d39]">
       <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex min-h-11 items-center gap-3">
-          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#d6e6e6] p-1.5">
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#d8cf74]/50 bg-[#f6f1ad] p-1.5">
             <img
               src={withBasePath("/ukk-logo.png")}
               alt=""
