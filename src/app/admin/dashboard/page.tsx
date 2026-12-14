@@ -237,63 +237,70 @@ export default async function AdminDashboardPage({
 
       {/* Priority Operational Highlights */}
       <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="glass-card flex items-end justify-between gap-6 p-6">
+        <div className="glass-card flex items-center justify-between rounded-2xl p-5">
           <div>
-            <p className="text-xs font-semibold tracking-wider text-[#D8CE73] uppercase">
-              Belum dimoderasi
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#D8CE73]">
+              Belum Dimoderasi (Pending + Flagged)
             </p>
-            <p className="mt-2 font-display text-5xl leading-none font-bold text-[#F5F1AD] tabular-nums">
+            <p className="mt-1 font-display text-3xl font-bold text-[#F5F1AD] tabular-nums">
               {unmoderatedCount}
             </p>
-            <p className="mt-3 text-sm text-[#D6E5E5]/75">
-              Pending dan flagged menunggu pemeriksaan moderator.
+            <p className="mt-1 text-xs text-[#D6E5E5]/70">
+              Pesan yang menunggu pemeriksaan moderator
             </p>
           </div>
           {hasPermission(admin.role, "view_messages") && (
             <Link
               href="/admin/pending"
-              className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold text-[#F5F1AD] underline-offset-4 transition hover:text-white hover:underline hover:decoration-[#D8CE73]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
             >
-              Periksa antrean
+              <span>Periksa</span>
             </Link>
           )}
         </div>
 
-        <div className="glass-card flex items-end justify-between gap-6 p-6">
+        <div className="glass-card flex items-center justify-between rounded-2xl p-5">
           <div>
-            <p className="text-xs font-semibold tracking-wider text-emerald-300 uppercase">
-              Siap diundi
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+              Siap Diundi (Approved)
             </p>
-            <p className="mt-2 font-display text-5xl leading-none font-bold text-emerald-200 tabular-nums">
+            <p className="mt-1 font-display text-3xl font-bold text-emerald-200 tabular-nums">
               {readyToDrawCount}
             </p>
-            <p className="mt-3 text-sm text-[#D6E5E5]/75">
-              Pesan lolos moderasi yang siap masuk ruang undian.
+            <p className="mt-1 text-xs text-[#D6E5E5]/70">
+              Pesan lolos moderasi yang siap masuk Random Draw
             </p>
           </div>
           {hasPermission(admin.role, "run_draw") && (
             <Link
               href="/admin/draw"
-              className="gold-glow-btn inline-flex min-h-11 shrink-0 items-center px-5 py-2.5 text-sm font-bold"
+              className="gold-glow-btn inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider"
             >
-              Buka ruang undian
+              <span>Buka Draw</span>
             </Link>
           )}
         </div>
       </div>
 
-      {/* Stat strip: one panel, hairline cells */}
-      <div className="mb-8 grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-white/10 bg-white/5 sm:grid-cols-4 xl:grid-cols-7">
-        {statCards.map((card) => (
-          <div key={card.label} className="bg-[#1B244B] px-4 py-5">
-            <p className="text-[11px] font-semibold tracking-wider text-[#D6E5E5]/65 uppercase">
-              {card.label}
-            </p>
-            <p className={`mt-2 text-2xl font-bold tabular-nums ${card.accent}`}>
-              {card.value}
-            </p>
-          </div>
-        ))}
+      {/* 7 Stat Cards */}
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+        {statCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.label}
+              className={`glass-card rounded-2xl border p-4 ${card.accent}`}
+            >
+              <div className="flex items-center">
+                <Icon className="h-4 w-4 opacity-85" />
+              </div>
+              <p className="mt-3 font-display text-2xl font-bold tabular-nums">
+                {card.value}
+              </p>
+              <p className="mt-1 text-xs text-[#D6E5E5]/80">{card.label}</p>
+            </div>
+          );
+        })}
       </div>
 
       {/* Chart + Recent Activity */}
@@ -301,7 +308,7 @@ export default async function AdminDashboardPage({
         <section className="glass-card rounded-2xl p-5 lg:col-span-3">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-[#F5F1AD]">
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#F5F1AD]">
                 Grafik Pesan per Tanggal
               </h2>
               <p className="text-xs text-[#D6E5E5]/65">
@@ -315,7 +322,7 @@ export default async function AdminDashboardPage({
         <section className="glass-card rounded-2xl p-5 lg:col-span-2">
           <div className="mb-4 flex items-center gap-2">
             <Activity className="h-4 w-4 text-[#D8CE73]" />
-            <h2 className="text-base font-semibold text-[#F5F1AD]">
+            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#F5F1AD]">
               Aktivitas Terbaru
             </h2>
           </div>

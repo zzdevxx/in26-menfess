@@ -253,7 +253,7 @@ export function AdminShell({
                 <Menu className="h-5 w-5" />
               </button>
               <div>
-                <h1 className="text-xl font-semibold tracking-tight text-[#F5F1AD] sm:text-2xl">
+                <h1 className="font-display text-lg font-bold tracking-wider text-[#F5F1AD] sm:text-xl">
                   {title}
                 </h1>
                 {subtitle && (

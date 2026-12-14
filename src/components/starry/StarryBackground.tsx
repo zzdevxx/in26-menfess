@@ -46,7 +46,22 @@ export function StarryBackground({
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 overflow-hidden z-0"
       >
-        {/* Flat pinpoint starfield (no blurred orbs, no glow halos) */}
+        <div
+          className="absolute -top-32 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full blur-[120px]"
+          style={{
+            background: subtle
+              ? "radial-gradient(circle, rgba(112,132,217,0.16), transparent 70%)"
+              : "radial-gradient(circle, rgba(112,132,217,0.24), transparent 70%)",
+          }}
+        />
+        <div
+          className="absolute bottom-[-120px] right-[-80px] w-[460px] h-[460px] rounded-full blur-[130px]"
+          style={{
+            background: "radial-gradient(circle, rgba(216,206,115,0.10), transparent 70%)",
+          }}
+        />
+
+        {/* Twinkling starfield */}
         {STARS.map((star, idx) => (
           <span
             key={idx}
@@ -58,6 +73,9 @@ export function StarryBackground({
                 width: `${star.size}px`,
                 height: `${star.size}px`,
                 backgroundColor: star.gold ? "#F5F1AD" : "#D6E5E5",
+                boxShadow: star.gold
+                  ? "0 0 8px rgba(245,241,173,0.75)"
+                  : "0 0 6px rgba(214,229,229,0.55)",
                 "--twinkle-delay": star.delay,
                 "--twinkle-duration": star.duration,
               } as React.CSSProperties
