@@ -81,8 +81,8 @@ function AdminLoginFormInner() {
     <div className="mx-auto w-full max-w-md animate-reveal">
       <div className="mb-6 text-center">
         <BrandCrest size="md" eventName="NATAL UKK UNNES 2026" />
-        <h1 className="mt-4 font-display text-2xl font-bold tracking-[0.12em] text-[#F5F1AD]">
-          MULTIMEDIA PORTAL
+        <h1 className="mt-4 font-display text-2xl font-bold text-[#f6f1ad]">
+          Portal Multimedia
         </h1>
         <p className="mt-1.5 text-xs text-[#D6E5E5]/75">
           Akses terbatas untuk Tim Multimedia dan Moderator
@@ -165,7 +165,7 @@ function AdminLoginFormInner() {
             <button
               type="submit"
               disabled={loading}
-              className="gold-glow-btn inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-base font-bold tracking-wider uppercase"
+              className="gold-glow-btn inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-base font-semibold"
             >
               {loading ? (
                 <>
@@ -211,7 +211,7 @@ function AdminLoginFormInner() {
             <button
               type="submit"
               disabled={loading}
-              className="gold-glow-btn inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-base font-bold tracking-wider uppercase"
+              className="gold-glow-btn inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-base font-semibold"
             >
               {loading ? (
                 <>
@@ -252,7 +252,7 @@ function AdminLoginFormInner() {
 
 export default function AdminLoginPage() {
   return (
-    <StarryBackground subtle>
+    <StarryBackground>
       <main className="flex flex-1 flex-col items-center justify-center px-4 py-12">
         <Suspense fallback={null}>
           <AdminLoginFormInner />

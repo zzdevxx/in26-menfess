@@ -4,56 +4,62 @@ Dokumen ini mencatat arah desain yang hidup di kode, supaya keputusan visual pun
 
 ## Pembacaan desain
 
-- **Publik**: satu form acara untuk jemaat, mayoritas membuka dari ponsel. Bahasa visual malam berbintang yang tenang dan sakral, dial **ENERGY 2 / RHYTHM 1 / MOTION 2**.
-- **Admin**: alat kerja Tim Multimedia dengan empat menu, bahasa visual sama tetapi ditenangkan, dial **ENERGY 1 / RHYTHM 1 / MOTION 1**.
-- **Materi cetak dan videotron**: komposisi poster yang harus terbaca dari jauh, bukan UI.
+- **Publik**: satu form acara untuk jemaat, mayoritas dari ponsel. Tenang, hangat, dan cepat dipakai. Dial **ENERGY 1 / RHYTHM 1 / MOTION 1**.
+- **Admin**: alat kerja Tim Multimedia. Bahasa visual sama, tanpa hiasan. Dial **ENERGY 1 / RHYTHM 1 / MOTION 1**.
+- **Materi cetak dan videotron**: poster navy dengan tipografi krem. Referensi visual: `D:\ANDREAS\PAMFLET.jpg`, rasio 9:16, palet navy pekat, krem, dan slate.
 
-## Identitas dan motif
+## Arah
 
-- Tema acara adalah *Starry Night*, jadi bintang, langit malam, dan aksen emas adalah motif identitas, bukan dekorasi generik.
-- Logo resmi UKK dipakai apa adanya di header, sidebar admin, pamflet, videotron, dan kartu export. Karena logonya indigo di atas putih, logo selalu diletakkan di chip es atau putih agar kontras terjaga.
-- Satu aksen emas untuk momen kunci: CTA utama, QR, penanda sesi, dan angka penting. Warna status (emerald, amber, rose) hanya muncul sebagai status fungsional.
+Editorial cetak, bukan langit malam yang disimulasikan. Tidak ada bintang berkelip, orb glow, kaca buram, atau gradient dekoratif. Identitas datang dari logo UKK, tipografi Cinzel, bidang navy yang lapang, dan satu aksen emas.
 
 ## Palet
 
-Sumber: `D:\ANDREAS\COLOR.jpg`, diukur dengan sampling piksel dominan. Nilai ini menggantikan perkiraan lama yang selisihnya kecil.
+Sumber: `D:\ANDREAS\COLOR.jpg`, diukur dengan sampling piksel dominan.
 
 | Token | Nilai | Peran |
 |---|---|---|
 | midnight-deep | `#161d39` | Latar utama |
-| midnight | `#24315e` | Permukaan kartu dan panel |
-| royal | `#4154a0` | Hover dan aksen sekunder |
-| periwinkle | `#7084da` | Teks/ikon sekunder, border redup |
-| ice | `#d6e6e6` | Teks utama di atas navy |
-| gold | `#d8cf74` | Aksen utama, QR, penanda sesi |
-| starlight | `#f6f1ad` | Aksen terang, angka penting |
+| midnight | `#24315e` | Permukaan aktif dan panel |
+| royal | `#4154a0` | Aksen sekunder dan fokus |
+| periwinkle | `#7084da` | Border redup |
+| ice | `#d6e6e6` | Teks sekunder terang |
+| gold | `#d8cf74` | Satu aksen: QR, label sesi, tombol utama |
+| starlight | `#f6f1ad` | Teks utama dan judul |
 
-Teks kecil redup memakai ice pada opacity 0.70 ke atas di atas midnight. Pasangan teks dan latar diverifikasi dengan rumus kontras WCAG, bukan dikira-kira.
+Kartu memakai `#1c2450` dengan border 1px `rgba(214,230,230,0.14)`. Tidak ada bayangan, blur, atau glow. Teks redup memakai ice pada opacity 0.65 ke atas di atas navy, dan pasangan kritis dihitung dengan rumus kontras WCAG.
 
 ## Tipografi
 
-- **Cinzel** untuk display: huruf kapital klasik yang seremonial, cocok untuk perayaan Natal formal. Dipakai untuk judul, bukan body.
-- **Plus Jakarta Sans** untuk body dan UI: sans humanis berbahasa Indonesia yang terbaca di ponsel.
+- **Cinzel** untuk display: judul, angka besar, dan label acara. Kapital klasik yang seremonial.
+- **Plus Jakarta Sans** untuk body dan UI.
 - Dua keluarga saja. Angka memakai `tabular-nums` di tabel dan metrik.
+- Tidak ada label uppercase dengan letter-spacing ekstrem kecuali nama acara.
 
 ## Radius dan permukaan
 
-- **Penuh (`rounded-full`)**: hanya CTA utama emas, chip status, dan titik bintang.
-- **Kontrol (`rounded-xl`, 12px)**: tombol sekunder, input, dan item nav.
-- **Kartu (`rounded-2xl` ke atas)**: panel konten, dialog, dan kartu form.
-- Permukaan kartu solid dengan border 1px. Blur kaca hanya untuk header publik dan sidebar admin. Bayangan besar hanya untuk CTA utama dan dialog melayang.
+- **Kontrol (`rounded-xl`, 12px)**: tombol, input, item nav.
+- **Kartu (`rounded-2xl`, 16px)**: panel, dialog, kartu form.
+- Tidak ada tombol pil. Chip status memakai radius kecil, bukan pil dekoratif.
+- Permukaan solid. Overlay dialog memakai scrim gelap tanpa blur.
 
 ## Gerak
 
-- Bintang berkelap dengan animasi lambat adalah langit malam yang hidup, dimatikan total pada `prefers-reduced-motion`.
-- Animasi masuk satu kali (`animate-reveal`) untuk konten. Tidak ada animasi berulang di konsol admin.
-- Tidak ada animasi yang menghalangi input atau menggeser fokus.
+- Hanya fade masuk singkat 0.35 detik pada konten (`animate-reveal`), dimatikan pada `prefers-reduced-motion`.
+- Tidak ada animasi berulang. Tidak ada parallax, float, atau twinkle.
+- Fokus keyboard memakai outline emas 2px yang terlihat.
+
+## Materi desain
+
+- **Pamflet 1080 x 1920**: bidang navy datar, frame hairline krem, wordmark di atas, medali logo krem, judul `KIRIM MENFESS`, satu baris sesi, kartu QR krem, URL dan footer.
+- **Videotron 2400 x 720**: komposisi dua kolom. Teks di kiri, kartu QR krem di kanan, garis vertikal emas sebagai pemisah.
+- **Kartu export 2400 x 720**: navy datar, frame hairline, penerima dan pesan sebagai hierarki utama, pengirim di bawah.
+- QR selalu navy di atas krem, koreksi error level H.
 
 ## Keputusan beralasan
 
-- Latar navy berbintang karena tema acara itu sendiri, dibatasi pada latar halaman, bukan setiap komponen.
-- Logo di chip es karena logo indigo tidak akan terbaca di atas navy gelap.
-- QR selalu di kartu putih dengan koreksi error level H agar tetap terbaca saat dicetak kecil atau difoto ulang.
-- Pamflet dan videotron memakai komposisi berbeda karena jarak baca berbeda: pamflet dibaca di tangan, videotron dari jauh.
+- Tema gelap dipertahankan karena acara berlangsung malam dan referensi pamflet sendiri navy pekat, bukan karena tren.
+- Krem dipilih sebagai warna teks utama karena referensi pamflet memakai krem, dan kontrasnya terhadap navy lebih tinggi daripada emas.
+- Emas hanya untuk QR, label sesi, dan aksi utama, supaya tetap menjadi aksen.
+- Logo di medali krem karena logo indigo tidak terbaca di atas navy gelap.
+- Tidak ada ilustrasi buatan sendiri. Logo UKK adalah aset resmi, dan ruang kosong lebih jujur daripada ilustrasi generik.
 - Admin hanya empat menu karena alur acara hanya butuh dashboard, pesan, materi desain, dan pengaturan.
-- Tabel pesan memuat kolom yang dipakai mengambil keputusan: pengirim, penerima, isi, tanggal, status, aksi.

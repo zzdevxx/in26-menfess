@@ -31,12 +31,12 @@ interface MessagesManagerProps {
 }
 
 const STATUS_BADGE: Record<MessageStatus, string> = {
-  PENDING: "border-sky-400/40 bg-sky-950/50 text-sky-200",
-  FLAGGED: "border-amber-400/45 bg-amber-950/50 text-amber-200",
-  APPROVED: "border-emerald-400/40 bg-emerald-950/50 text-emerald-200",
-  REJECTED: "border-rose-400/40 bg-rose-950/50 text-rose-200",
-  DRAWN: "border-[#D8CE73]/50 bg-[#2b2718]/70 text-[#F5F1AD]",
-  READ: "border-indigo-400/45 bg-indigo-950/60 text-indigo-200",
+  PENDING: "border-[#d8cf74]/40 bg-[#d8cf74]/10 text-[#f6f1ad]",
+  FLAGGED: "border-[#d8cf74]/40 bg-[#d8cf74]/10 text-[#f6f1ad]",
+  APPROVED: "border-[#d6e6e6]/25 bg-[#d6e6e6]/10 text-[#d6e6e6]",
+  REJECTED: "border-rose-400/35 bg-rose-950/30 text-rose-200",
+  DRAWN: "border-[#d6e6e6]/25 bg-[#d6e6e6]/10 text-[#d6e6e6]",
+  READ: "border-[#d6e6e6]/25 bg-[#d6e6e6]/10 text-[#d6e6e6]",
 };
 
 export function MessagesManager({
@@ -639,7 +639,7 @@ export function MessagesManager({
 
       {/* Detail Modal */}
       {detailMessage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
           <div className="glass-card max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl p-6">
             <div className="flex items-start justify-between gap-4 border-b border-[#7084D9]/25 pb-4">
               <div>
@@ -760,7 +760,7 @@ export function MessagesManager({
 
       {/* Confirmation Delete Dialog */}
       {confirmDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
           <div className="glass-card w-full max-w-md rounded-3xl p-6">
             <h3 className="font-display text-lg font-bold text-rose-200">
               Konfirmasi Hapus Pesan

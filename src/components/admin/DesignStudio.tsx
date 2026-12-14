@@ -8,13 +8,8 @@ import { useToast } from "@/components/ui/ToastProvider";
 
 const P = {
   deep: "#161d39",
-  navy: "#24315e",
-  royal: "#4154a0",
-  peri: "#7084da",
-  ice: "#d6e6e6",
+  cream: "#f6f1ad",
   gold: "#d8cf74",
-  star: "#f6f1ad",
-  white: "#ffffff",
 };
 
 type SessionKey = "entrance" | "opening" | "session";
@@ -65,45 +60,6 @@ function roundedRect(
   ctx.closePath();
 }
 
-function glow(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number,
-  color: string
-) {
-  const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  grad.addColorStop(0, color);
-  grad.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = grad;
-  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-}
-
-function stars(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  count: number,
-  seed: number
-) {
-  let state = seed;
-  const random = () => {
-    state = (state * 1664525 + 1013904223) % 4294967296;
-    return state / 4294967296;
-  };
-  for (let i = 0; i < count; i += 1) {
-    const x = random() * width;
-    const y = random() * height;
-    const radius = random() * 2.2 + 0.5;
-    ctx.globalAlpha = random() * 0.55 + 0.12;
-    ctx.fillStyle = random() > 0.72 ? P.star : P.ice;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-}
-
 function wrapLines(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -146,10 +102,10 @@ function drawLogo(
   y: number,
   size: number
 ) {
-  ctx.fillStyle = P.ice;
-  roundedRect(ctx, x, y, size, size, size * 0.18);
+  ctx.fillStyle = P.cream;
+  roundedRect(ctx, x, y, size, size, size * 0.16);
   ctx.fill();
-  const pad = size * 0.12;
+  const pad = size * 0.1;
   ctx.drawImage(logo, x + pad, y + pad, size - pad * 2, size - pad * 2);
 }
 
@@ -160,7 +116,6 @@ function drawQr(
   y: number,
   size: number
 ) {
-  ctx.fillStyle = P.white;
   ctx.drawImage(qr, x, y, size, size);
 }
 
@@ -203,82 +158,85 @@ async function drawPamphlet(
   const sans = bodyFont();
   const session = SESSIONS[options.session];
 
-  const background = ctx.createLinearGradient(0, 0, width, height);
-  background.addColorStop(0, P.deep);
-  background.addColorStop(0.55, P.navy);
-  background.addColorStop(1, P.deep);
-  ctx.fillStyle = background;
+  ctx.fillStyle = P.deep;
   ctx.fillRect(0, 0, width, height);
 
-  glow(ctx, width / 2, 180, 520, "rgba(112,132,218,0.32)");
-  glow(ctx, width - 80, 1560, 420, "rgba(216,207,116,0.12)");
-  stars(ctx, width, height, 90, 11);
+  ctx.strokeStyle = "rgba(246,241,173,0.26)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(48, 48, width - 96, height - 96);
 
-  ctx.strokeStyle = "rgba(216,207,116,0.42)";
-  ctx.lineWidth = 3;
-  roundedRect(ctx, 32, 32, width - 64, height - 64, 36);
-  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.fillStyle = P.cream;
+  ctx.font = `700 30px ${display}`;
+  ctx.fillText("UKK UNNES", width / 2, 132);
 
-  drawLogo(ctx, options.logo, 72, 64, 92);
+  ctx.fillStyle = P.gold;
+  ctx.font = `600 19px ${sans}`;
+  ctx.fillText("NATAL 2026", width / 2, 166);
 
-  ctx.textAlign = "left";
-  ctx.fillStyle = P.star;
-  ctx.font = `700 34px ${display}`;
-  ctx.fillText("UKK UNNES", 188, 112);
+  const medal = 330;
+  const medalY = 230;
+  ctx.fillStyle = P.cream;
+  ctx.beginPath();
+  ctx.arc(width / 2, medalY + medal / 2, medal / 2, 0, Math.PI * 2);
+  ctx.fill();
+  const logoSize = 238;
+  ctx.drawImage(
+    options.logo,
+    (width - logoSize) / 2,
+    medalY + (medal - logoSize) / 2,
+    logoSize,
+    logoSize
+  );
+
+  ctx.fillStyle = P.gold;
+  ctx.fillRect(width / 2 - 60, 610, 120, 2);
+
+  ctx.fillStyle = P.cream;
+  ctx.font = `700 88px ${display}`;
+  ctx.fillText("KIRIM", width / 2, 728);
+  ctx.fillStyle = P.gold;
+  ctx.fillText("MENFESS", width / 2, 820);
+
+  ctx.fillStyle = "rgba(214,230,230,0.82)";
+  ctx.font = `400 29px ${sans}`;
+  wrapLines(ctx, session.line, 800)
+    .slice(0, 3)
+    .forEach((line, index) => {
+      ctx.fillText(line, width / 2, 894 + index * 40);
+    });
+
+  ctx.fillStyle = "rgba(214,230,230,0.55)";
+  ctx.font = `500 17px ${sans}`;
+  ctx.fillText(session.chip, width / 2, 1040);
 
   ctx.fillStyle = P.gold;
   ctx.font = `600 21px ${sans}`;
-  ctx.fillText("NATAL 2026 · UNIVERSITAS NEGERI SEMARANG", 188, 146);
+  ctx.fillText("SCAN UNTUK MENGIRIM PESAN", width / 2, 1080);
 
-  ctx.font = `700 21px ${sans}`;
-  const chipWidth = ctx.measureText(session.chip).width + 48;
-  ctx.fillStyle = "rgba(216,207,116,0.12)";
-  roundedRect(ctx, 72, 206, chipWidth, 46, 23);
+  const card = 460;
+  const cardX = (width - card) / 2;
+  const cardY = 1118;
+  ctx.fillStyle = P.cream;
+  roundedRect(ctx, cardX, cardY, card, card, 20);
   ctx.fill();
-  ctx.strokeStyle = "rgba(216,207,116,0.42)";
-  ctx.lineWidth = 1.5;
-  roundedRect(ctx, 72, 206, chipWidth, 46, 23);
-  ctx.stroke();
-  ctx.fillStyle = P.gold;
-  ctx.fillText(session.chip, 96, 236);
+  drawQr(ctx, options.qr, cardX + 38, cardY + 38, card - 76);
 
-  ctx.font = `700 104px ${display}`;
-  ctx.fillStyle = P.star;
-  ctx.fillText("KIRIM", 72, 372);
-  ctx.fillStyle = P.gold;
-  ctx.fillText("MENFESS", 72, 482);
-
-  ctx.font = `400 33px ${sans}`;
-  ctx.fillStyle = "rgba(214,230,230,0.88)";
-  wrapLines(ctx, session.line, 900).forEach((line, index) => {
-    ctx.fillText(line, 72, 566 + index * 46);
-  });
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = P.gold;
-  ctx.font = `700 27px ${sans}`;
-  ctx.fillText("SCAN QR INI", width / 2, 742);
-
-  ctx.fillStyle = P.white;
-  roundedRect(ctx, 170, 790, 740, 760, 40);
-  ctx.fill();
-  drawQr(ctx, options.qr, 220, 840, 640);
-
-  ctx.fillStyle = P.star;
-  ctx.font = `600 30px ${sans}`;
-  ctx.fillText(urlLabel(options.target), width / 2, 1622);
-
-  ctx.fillStyle = "rgba(214,230,230,0.72)";
-  ctx.font = `400 25px ${sans}`;
-  ctx.fillText("Isi: dari siapa, untuk siapa, pesanmu.", width / 2, 1676);
+  ctx.fillStyle = P.cream;
+  ctx.font = `600 27px ${sans}`;
+  ctx.fillText(urlLabel(options.target), width / 2, 1680);
 
   ctx.fillStyle = P.gold;
-  ctx.font = `700 24px ${display}`;
-  ctx.fillText("NATAL UKK UNNES 2026", width / 2, 1806);
+  ctx.font = `700 21px ${display}`;
+  ctx.fillText("NATAL UKK UNNES 2026", width / 2, 1750);
 
-  ctx.fillStyle = "rgba(214,230,230,0.58)";
-  ctx.font = `400 21px ${sans}`;
-  ctx.fillText("Unit Kerohanian Kristen · Universitas Negeri Semarang", width / 2, 1842);
+  ctx.fillStyle = "rgba(214,230,230,0.55)";
+  ctx.font = `400 17px ${sans}`;
+  ctx.fillText(
+    "Unit Kerohanian Kristen · Universitas Negeri Semarang",
+    width / 2,
+    1784
+  );
 }
 
 async function drawVideotron(
@@ -300,73 +258,62 @@ async function drawVideotron(
   const sans = bodyFont();
   const session = SESSIONS[options.session];
 
-  const background = ctx.createLinearGradient(0, 0, width, height);
-  background.addColorStop(0, P.deep);
-  background.addColorStop(0.5, P.navy);
-  background.addColorStop(1, P.deep);
-  ctx.fillStyle = background;
+  ctx.fillStyle = P.deep;
   ctx.fillRect(0, 0, width, height);
 
-  glow(ctx, 420, 120, 620, "rgba(112,132,218,0.28)");
-  glow(ctx, 1960, 620, 420, "rgba(216,207,116,0.12)");
-  stars(ctx, width, height, 130, 23);
+  ctx.strokeStyle = "rgba(246,241,173,0.26)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(36, 36, width - 72, height - 72);
 
-  ctx.strokeStyle = "rgba(216,207,116,0.34)";
-  ctx.lineWidth = 2.5;
-  roundedRect(ctx, 24, 24, width - 48, height - 48, 28);
-  ctx.stroke();
-
-  drawLogo(ctx, options.logo, 80, 56, 88);
+  drawLogo(ctx, options.logo, 96, 76, 72);
 
   ctx.textAlign = "left";
-  ctx.fillStyle = P.star;
-  ctx.font = `700 34px ${display}`;
-  ctx.fillText("UKK UNNES", 194, 102);
+  ctx.fillStyle = P.cream;
+  ctx.font = `700 26px ${display}`;
+  ctx.fillText("UKK UNNES", 188, 110);
 
   ctx.fillStyle = P.gold;
-  ctx.font = `600 20px ${sans}`;
-  ctx.fillText("NATAL 2026 · MENFESS", 194, 132);
+  ctx.font = `600 17px ${sans}`;
+  ctx.fillText("NATAL 2026 · MENFESS", 188, 138);
 
-  ctx.font = `700 20px ${sans}`;
-  const chipWidth = ctx.measureText(session.chip).width + 44;
-  ctx.fillStyle = "rgba(216,207,116,0.12)";
-  roundedRect(ctx, 80, 178, chipWidth, 42, 21);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(216,207,116,0.42)";
-  ctx.lineWidth = 1.5;
-  roundedRect(ctx, 80, 178, chipWidth, 42, 21);
-  ctx.stroke();
-  ctx.fillStyle = P.gold;
-  ctx.fillText(session.chip, 102, 206);
-
-  ctx.font = `700 128px ${display}`;
-  ctx.fillStyle = P.star;
-  ctx.fillText("KIRIM", 80, 350);
+  ctx.fillStyle = P.cream;
+  ctx.font = `700 112px ${display}`;
+  ctx.fillText("KIRIM", 96, 316);
   const kirimWidth = ctx.measureText("KIRIM ").width;
   ctx.fillStyle = P.gold;
-  ctx.fillText("MENFESS", 80 + kirimWidth, 350);
+  ctx.fillText("MENFESS", 96 + kirimWidth, 316);
 
-  ctx.font = `400 36px ${sans}`;
-  ctx.fillStyle = "rgba(214,230,230,0.88)";
-  wrapLines(ctx, session.line, 1420)
+  ctx.fillStyle = "rgba(214,230,230,0.82)";
+  ctx.font = `400 32px ${sans}`;
+  wrapLines(ctx, session.line, 1300)
     .slice(0, 2)
     .forEach((line, index) => {
-      ctx.fillText(line, 80, 430 + index * 50);
+      ctx.fillText(line, 96, 386 + index * 44);
     });
 
-  ctx.fillStyle = P.gold;
-  ctx.font = `600 30px ${sans}`;
-  ctx.fillText(urlLabel(options.target), 80, 632);
+  ctx.fillStyle = "rgba(214,230,230,0.55)";
+  ctx.font = `500 18px ${sans}`;
+  ctx.fillText(session.chip, 96, 520);
+
+  ctx.fillStyle = P.cream;
+  ctx.font = `600 25px ${sans}`;
+  ctx.fillText(urlLabel(options.target), 96, 616);
+
+  ctx.fillStyle = "rgba(246,241,173,0.25)";
+  ctx.fillRect(1580, 96, 1, 528);
 
   ctx.textAlign = "center";
   ctx.fillStyle = P.gold;
-  ctx.font = `700 26px ${sans}`;
-  ctx.fillText("SCAN DI SINI", 2070, 78);
+  ctx.font = `600 19px ${sans}`;
+  ctx.fillText("SCAN DI SINI", 1980, 120);
 
-  ctx.fillStyle = P.white;
-  roundedRect(ctx, 1820, 100, 500, 500, 36);
+  const card = 420;
+  const cardX = 1770;
+  const cardY = 150;
+  ctx.fillStyle = P.cream;
+  roundedRect(ctx, cardX, cardY, card, card, 20);
   ctx.fill();
-  drawQr(ctx, options.qr, 1860, 140, 420);
+  drawQr(ctx, options.qr, cardX + 30, cardY + 30, card - 60);
 }
 
 function download(dataUrl: string, filename: string) {
@@ -407,7 +354,7 @@ export function DesignStudio({
             width: 1400,
             margin: 2,
             errorCorrectionLevel: "H",
-            color: { dark: P.deep, light: P.white },
+            color: { dark: P.deep, light: P.cream },
           }),
         ]);
         const qrImage = await new Promise<HTMLImageElement>(
@@ -456,7 +403,7 @@ export function DesignStudio({
       width: 1024,
       margin: 3,
       errorCorrectionLevel: "H",
-      color: { dark: P.deep, light: P.white },
+      color: { dark: P.deep, light: P.cream },
     });
     download(dataUrl, "qr-menfess-1024.png");
     showToast("QR PNG 1024 diunduh.", "success");
@@ -549,7 +496,7 @@ export function DesignStudio({
             type="button"
             onClick={downloadPamphlet}
             disabled={state !== "ready"}
-            className="gold-glow-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold uppercase tracking-wider disabled:opacity-60"
+            className="gold-glow-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
           >
             <Download className="h-4 w-4" />
             <span>Pamflet PNG</span>
@@ -558,7 +505,7 @@ export function DesignStudio({
             type="button"
             onClick={downloadVideotron}
             disabled={state !== "ready"}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#D8CE73]/45 bg-[#24305D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F5F1AD] hover:bg-[#4154A0] disabled:opacity-60"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#D8CE73]/45 bg-[#24305D] px-4 py-2.5 text-sm font-semibold text-[#F5F1AD] hover:bg-[#4154A0] disabled:opacity-60"
           >
             <ImageDown className="h-4 w-4" />
             <span>Videotron PNG</span>

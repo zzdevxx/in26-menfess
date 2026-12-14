@@ -224,7 +224,7 @@ export function SettingsWorkspace({
           <button
             type="submit"
             disabled={savingSettings}
-            className="gold-glow-btn inline-flex min-h-11 items-center gap-2 rounded-full px-6 py-3 text-xs font-bold uppercase tracking-wider"
+            className="gold-glow-btn inline-flex min-h-12 items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
           >
             {savingSettings ? (
               <Loader2 className="h-4 w-4 animate-spin" />

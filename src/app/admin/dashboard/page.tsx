@@ -156,36 +156,11 @@ export default async function AdminDashboardPage({
   const readyToDrawCount = counts.approved;
 
   const statCards = [
-    {
-      label: "Total Messages",
-      value: counts.total,
-      icon: Mail,
-      accent: "text-[#F5F1AD] border-[#D8CE73]/30",
-    },
-    {
-      label: "Pending Messages",
-      value: counts.pending,
-      icon: Clock,
-      accent: "text-sky-200 border-sky-400/30",
-    },
-    {
-      label: "Approved Messages",
-      value: counts.approved,
-      icon: CheckCircle2,
-      accent: "text-emerald-200 border-emerald-400/30",
-    },
-    {
-      label: "Flagged Messages",
-      value: counts.flagged,
-      icon: AlertTriangle,
-      accent: "text-amber-200 border-amber-400/35",
-    },
-    {
-      label: "Rejected Messages",
-      value: counts.rejected,
-      icon: XCircle,
-      accent: "text-rose-200 border-rose-400/30",
-    },
+    { label: "Total pesan", value: counts.total, icon: Mail },
+    { label: "Menunggu", value: counts.pending, icon: Clock },
+    { label: "Disetujui", value: counts.approved, icon: CheckCircle2 },
+    { label: "Ditandai filter", value: counts.flagged, icon: AlertTriangle },
+    { label: "Ditolak", value: counts.rejected, icon: XCircle },
   ];
 
   return (
@@ -204,9 +179,9 @@ export default async function AdminDashboardPage({
           </Link>
           <Link
             href="/admin/design"
-            className="gold-glow-btn inline-flex min-h-12 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider"
+            className="gold-glow-btn inline-flex min-h-12 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
           >
-            <QrCode className="h-3.5 w-3.5" />
+            <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Design</span>
           </Link>
         </div>
@@ -223,19 +198,19 @@ export default async function AdminDashboardPage({
       <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="glass-card flex items-center justify-between rounded-2xl p-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#D8CE73]">
-              Belum Dimoderasi (Pending + Flagged)
+            <p className="text-xs font-medium text-[#d8cf74]">
+              Belum dimoderasi
             </p>
-            <p className="mt-1 font-display text-3xl font-bold text-[#F5F1AD] tabular-nums">
+            <p className="mt-1 font-display text-3xl font-bold text-[#f6f1ad] tabular-nums">
               {unmoderatedCount}
             </p>
-            <p className="mt-1 text-xs text-[#D6E5E5]/70">
-              Pesan yang menunggu pemeriksaan moderator
+            <p className="mt-1 text-xs text-[#d6e6e6]/65">
+              Pesan yang menunggu pemeriksaan
             </p>
           </div>
           {hasPermission(admin.role, "view_messages") && (
             <Link
-              href="/admin/pending"
+              href="/admin/messages?status=PENDING"
               className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
             >
               <span>Periksa</span>
@@ -245,14 +220,14 @@ export default async function AdminDashboardPage({
 
         <div className="glass-card flex items-center justify-between rounded-2xl p-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-              Disetujui (Approved)
+            <p className="text-xs font-medium text-[#d6e6e6]/70">
+              Disetujui
             </p>
-            <p className="mt-1 font-display text-3xl font-bold text-emerald-200 tabular-nums">
+            <p className="mt-1 font-display text-3xl font-bold text-[#f6f1ad] tabular-nums">
               {readyToDrawCount}
             </p>
-            <p className="mt-1 text-xs text-[#D6E5E5]/70">
-              Pesan lolos moderasi yang siap dipilih untuk videotron
+            <p className="mt-1 text-xs text-[#d6e6e6]/65">
+              Pesan lolos moderasi, siap dipilih untuk videotron
             </p>
           </div>
           {hasPermission(admin.role, "view_messages") && (
@@ -270,17 +245,12 @@ export default async function AdminDashboardPage({
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div
-              key={card.label}
-              className={`glass-card rounded-2xl border p-4 ${card.accent}`}
-            >
-              <div className="flex items-center">
-                <Icon className="h-4 w-4 opacity-85" />
-              </div>
-              <p className="mt-3 font-display text-2xl font-bold tabular-nums">
+            <div key={card.label} className="surface-card rounded-2xl p-4">
+              <Icon className="h-4 w-4 text-[#d8cf74]" aria-hidden="true" />
+              <p className="mt-3 font-display text-2xl font-bold tabular-nums text-[#f6f1ad]">
                 {card.value}
               </p>
-              <p className="mt-1 text-xs text-[#D6E5E5]/80">{card.label}</p>
+              <p className="mt-1 text-xs text-[#d6e6e6]/65">{card.label}</p>
             </div>
           );
         })}

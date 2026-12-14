@@ -96,14 +96,14 @@ export function AdminShell({
       {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-black/70 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#D8CE73]/18 bg-[#121936]/95 backdrop-blur-xl transition-transform duration-200 lg:static lg:translate-x-0 no-print ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#d6e6e6]/15 bg-[#161d39] transition-transform duration-200 lg:static lg:translate-x-0 no-print ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -152,8 +152,8 @@ export function AdminShell({
                 onClick={() => setSidebarOpen(false)}
                 className={`flex min-h-12 items-center gap-3 rounded-xl px-3.5 py-3 text-[15px] font-medium transition ${
                   active
-                    ? "border border-[#D8CE73]/40 bg-[#24305D] font-semibold text-[#F5F1AD]"
-                    : "text-[#D6E5E5]/80 hover:bg-[#24305D]/55 hover:text-[#F5F1AD]"
+                    ? "bg-[#24315e] font-semibold text-[#f6f1ad]"
+                    : "text-[#d6e6e6]/75 hover:bg-[#24315e]/60 hover:text-[#f6f1ad]"
                 }`}
               >
                 <Icon
@@ -168,7 +168,7 @@ export function AdminShell({
         </nav>
 
         <div className="border-t border-[#D8CE73]/15 p-3">
-          <div className="mb-2.5 rounded-xl border border-[#7084D9]/25 bg-[#1b244b]/75 px-3 py-2.5">
+          <div className="mb-2.5 rounded-xl border border-[#d6e6e6]/15 bg-[#1c2450] px-3 py-2.5">
             <p className="truncate text-xs font-semibold text-[#F5F1AD]">
               {admin.full_name || admin.email}
             </p>
@@ -190,7 +190,7 @@ export function AdminShell({
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-[#D8CE73]/15 bg-[#121936]/80 backdrop-blur-md no-print">
+        <header className="sticky top-0 z-30 border-b border-[#d6e6e6]/15 bg-[#161d39] no-print">
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
             <div className="flex items-center gap-3">
               <button

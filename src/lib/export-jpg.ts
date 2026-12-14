@@ -14,11 +14,11 @@ export interface JpgCardInput {
 }
 
 export function resolveMessageFontSize(length: number): number {
-  if (length <= 75) return 52;
-  if (length <= 150) return 42;
-  if (length <= 240) return 35;
-  if (length <= 340) return 29;
-  return 25;
+  if (length <= 75) return 56;
+  if (length <= 150) return 48;
+  if (length <= 240) return 42;
+  if (length <= 340) return 36;
+  return 30;
 }
 
 export function resolveSenderLine(input: JpgCardInput): string | null {
@@ -27,8 +27,8 @@ export function resolveSenderLine(input: JpgCardInput): string | null {
     input.senderMode ?? (input.isAnonymous ? "anonymous" : "sender");
 
   if (mode === "hidden") return null;
-  if (mode === "anonymous") return `From: ${anon}`;
-  return `From: ${input.senderName}`;
+  if (mode === "anonymous") return `Dari: ${anon}`;
+  return `Dari: ${input.senderName}`;
 }
 
 export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement {
@@ -36,18 +36,7 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
   const msgFontSize = resolveMessageFontSize(input.message.length);
   const drawBadge = input.drawNumber
     ? `MENFESS #${String(input.drawNumber).padStart(3, "0")}`
-    : "STARRY NIGHT EDITION";
-
-  const stars = [
-    { left: 95, top: 85, size: 7, color: "#F5F1AD" },
-    { left: 220, top: 580, size: 5, color: "#D6E5E5" },
-    { left: 380, top: 150, size: 6, color: "#F5F1AD" },
-    { left: 540, top: 610, size: 5, color: "#D6E5E5" },
-    { left: 1860, top: 130, size: 7, color: "#F5F1AD" },
-    { left: 2040, top: 570, size: 6, color: "#D6E5E5" },
-    { left: 2230, top: 170, size: 8, color: "#F5F1AD" },
-    { left: 2280, top: 540, size: 5, color: "#F5F1AD" },
-  ];
+    : "MENFESS";
 
   const cardTree = React.createElement(
     "div",
@@ -59,59 +48,24 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        padding: "54px 120px",
         position: "relative",
-        backgroundImage:
-          "linear-gradient(150deg, #111834 0%, #24305D 50%, #151e42 100%)",
-        color: "#D6E5E5",
+        padding: "56px 96px",
+        backgroundColor: "#161d39",
+        color: "#f6f1ad",
         fontFamily: "Plus Jakarta Sans",
       },
     },
-    // Border frame
     React.createElement("div", {
       style: {
         position: "absolute",
-        left: "28px",
-        top: "28px",
-        width: "2344px",
-        height: "664px",
-        borderRadius: "34px",
-        border: "2px solid rgba(216, 206, 115, 0.38)",
+        left: "40px",
+        top: "40px",
+        width: "2320px",
+        height: "640px",
+        border: "2px solid rgba(246, 241, 173, 0.26)",
         display: "flex",
       },
     }),
-    // Soft ambient radial glow top
-    React.createElement("div", {
-      style: {
-        position: "absolute",
-        left: "650px",
-        top: "-140px",
-        width: "1100px",
-        height: "360px",
-        borderRadius: "9999px",
-        background:
-          "radial-gradient(circle, rgba(112,132,217,0.28) 0%, rgba(112,132,217,0) 70%)",
-        display: "flex",
-      },
-    }),
-    // Star dots
-    ...stars.map((s, idx) =>
-      React.createElement("div", {
-        key: `star-${idx}`,
-        style: {
-          position: "absolute",
-          left: `${s.left}px`,
-          top: `${s.top}px`,
-          width: `${s.size}px`,
-          height: `${s.size}px`,
-          borderRadius: "9999px",
-          backgroundColor: s.color,
-          opacity: 0.85,
-          display: "flex",
-        },
-      })
-    ),
-    // Top bar
     React.createElement(
       "div",
       {
@@ -134,67 +88,47 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
         input.logoSrc
           ? React.createElement("img", {
               src: input.logoSrc,
-              width: 56,
-              height: 56,
+              width: 58,
+              height: 58,
               style: {
-                width: "56px",
-                height: "56px",
-                borderRadius: "14px",
-                backgroundColor: "#d6e6e6",
+                width: "58px",
+                height: "58px",
+                borderRadius: "10px",
+                backgroundColor: "#f6f1ad",
                 objectFit: "contain",
+                padding: "4px",
               },
             })
           : null,
-        React.createElement("div", {
-          style: {
-            width: "56px",
-            height: "2px",
-            backgroundColor: "#D8CE73",
-            display: "flex",
-          },
-        }),
         React.createElement(
           "div",
           {
             style: {
+              display: "flex",
               fontFamily: "Cinzel",
               fontWeight: 700,
-              fontSize: "26px",
-              letterSpacing: "0.24em",
-              color: "#D8CE73",
+              fontSize: "24px",
+              color: "#f6f1ad",
             },
           },
           input.eventName
-        ),
-        React.createElement("div", {
-          style: {
-            width: "56px",
-            height: "2px",
-            backgroundColor: "#D8CE73",
-            display: "flex",
-          },
-        })
+        )
       ),
       React.createElement(
         "div",
         {
           style: {
-            borderRadius: "9999px",
-            border: "1.5px solid rgba(216, 206, 115, 0.55)",
-            backgroundColor: "rgba(19, 26, 54, 0.78)",
-            padding: "10px 28px",
-            fontFamily: "Cinzel",
-            fontWeight: 700,
-            fontSize: "22px",
-            letterSpacing: "0.18em",
-            color: "#F5F1AD",
             display: "flex",
+            fontFamily: "Cinzel",
+            fontWeight: 600,
+            fontSize: "18px",
+            letterSpacing: "0.08em",
+            color: "#d8cf74",
           },
         },
         drawBadge
       )
     ),
-    // Center message body
     React.createElement(
       "div",
       {
@@ -204,54 +138,41 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
           alignItems: "center",
           justifyContent: "center",
           textAlign: "center",
-          boxSizing: "border-box",
-          padding: "0 70px",
           width: "100%",
+          padding: "0 120px",
+          boxSizing: "border-box",
         },
       },
       React.createElement(
         "div",
         {
           style: {
+            display: "flex",
             fontFamily: "Cinzel",
             fontWeight: 600,
-            fontSize: "21px",
-            letterSpacing: "0.32em",
-            color: "#7084D9",
+            fontSize: "24px",
+            color: "#d8cf74",
           },
         },
-        "A MESSAGE FOR YOU"
+        `UNTUK: ${input.recipientName}`
       ),
       React.createElement(
         "div",
         {
           style: {
-            marginTop: "8px",
-            fontFamily: "Cinzel",
-            fontWeight: 700,
-            fontSize: "44px",
-            color: "#F5F1AD",
-          },
-        },
-        `To: ${input.recipientName}`
-      ),
-      React.createElement(
-        "div",
-        {
-          style: {
-            marginTop: "22px",
+            display: "flex",
+            marginTop: "18px",
             fontSize: `${msgFontSize}px`,
-            fontWeight: 600,
-            lineHeight: 1.36,
-            color: "#D6E5E5",
-            maxWidth: "1940px",
+            fontWeight: 400,
+            lineHeight: 1.34,
+            color: "#f6f1ad",
+            maxWidth: "1900px",
             textAlign: "center",
           },
         },
         `"${input.message}"`
       )
     ),
-    // Bottom bar
     React.createElement(
       "div",
       {
@@ -266,39 +187,26 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
         "div",
         {
           style: {
-            fontSize: "20px",
-            letterSpacing: "0.16em",
-            color: "rgba(214, 229, 229, 0.68)",
+            display: "flex",
+            fontSize: "22px",
+            color: "#d6e6e6",
           },
         },
-        "MENFESS • UKK UNNES 2026"
+        senderLine ?? ""
       ),
-      senderLine
-        ? React.createElement(
-            "div",
-            {
-              style: {
-                fontFamily: "Cinzel",
-                fontWeight: 700,
-                fontSize: "28px",
-                color: "#F5F1AD",
-              },
-            },
-            senderLine
-          )
-        : React.createElement(
-            "div",
-            {
-              style: {
-                fontFamily: "Cinzel",
-                fontWeight: 600,
-                fontSize: "22px",
-                letterSpacing: "0.2em",
-                color: "#D8CE73",
-              },
-            },
-            "STARRY NIGHT CELEBRATION"
-          )
+      React.createElement(
+        "div",
+        {
+          style: {
+            display: "flex",
+            fontFamily: "Cinzel",
+            fontWeight: 600,
+            fontSize: "18px",
+            color: "#d8cf74",
+          },
+        },
+        "UKK UNNES · NATAL 2026"
+      )
     )
   );
 

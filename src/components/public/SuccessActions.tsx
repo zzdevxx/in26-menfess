@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Send } from "lucide-react";
 
 export function SuccessActions() {
   const [done, setDone] = useState(false);
@@ -19,10 +18,9 @@ export function SuccessActions() {
     <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
       <Link
         href="/send"
-        className="gold-glow-btn inline-flex min-h-14 items-center justify-center gap-2 rounded-xl px-6 py-4 text-sm font-bold uppercase tracking-wider"
+        className="gold-glow-btn inline-flex min-h-14 items-center justify-center rounded-xl px-6 py-4 text-sm font-semibold"
       >
-        <Send className="h-4 w-4" aria-hidden="true" />
-        <span>Kirim pesan lagi</span>
+        Kirim pesan lagi
       </Link>
       <button
         type="button"

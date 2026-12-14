@@ -61,7 +61,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <StarryBackground subtle>
+    <StarryBackground>
       <main className="flex flex-1 flex-col items-center justify-center px-4 py-12">
         <div className="mx-auto w-full max-w-md animate-reveal">
           <div className="mb-6 text-center">
@@ -132,7 +132,7 @@ export default function ResetPasswordPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="gold-glow-btn inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold uppercase tracking-wider"
+                className="gold-glow-btn inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-base font-semibold"
               >
                 {loading ? (
                   <>

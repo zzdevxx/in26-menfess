@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Sampled from D:\ANDREAS\COLOR.jpg: navy, indigo, periwinkle, ice, muted gold. */
+/* Palette sampled from D:\ANDREAS\COLOR.jpg. */
 :root {
   --midnight-deep: #161d39;
   --midnight-blue: #24315e;
@@ -35,18 +35,23 @@ body {
   font-family: var(--font-cinzel), Georgia, serif;
 }
 
-.starry-surface {
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(112, 132, 218, 0.25), transparent 70%),
-    radial-gradient(ellipse 60% 45% at 85% 20%, rgba(65, 84, 160, 0.28), transparent 65%),
-    radial-gradient(ellipse 55% 45% at 15% 85%, rgba(216, 207, 116, 0.08), transparent 60%),
-    linear-gradient(170deg, #161d39 0%, #24315e 48%, #161d39 100%);
+::selection {
+  background: rgba(216, 207, 116, 0.3);
+  color: #f6f1ad;
 }
 
-.glass-card {
+/* Flat stage: the event identity comes from type and the logo, not from a
+   simulated night sky. */
+.starry-surface {
+  background-color: #161d39;
+}
+
+/* Legacy class name, deliberately solid now: cards separate from the page by
+   tone and a hairline border, never by blur or shadow. */
+.glass-card,
+.surface-card {
   background: #1c2450;
-  border: 1px solid rgba(216, 207, 116, 0.18);
-  box-shadow: 0 2px 10px rgba(5, 8, 20, 0.35);
+  border: 1px solid rgba(214, 230, 230, 0.14);
 }
 
 @layer base {
@@ -71,65 +76,35 @@ body {
 }
 
 .gold-glow-btn {
-  background: linear-gradient(135deg, #d8cf74 0%, #f6f1ad 50%, #d8cf74 100%);
+  background: #d8cf74;
   color: #161d39;
-  box-shadow: 0 8px 28px rgba(216, 207, 116, 0.32);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .gold-glow-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 34px rgba(246, 241, 173, 0.42);
-  filter: brightness(1.03);
+  background: #f6f1ad;
+}
+
+.gold-glow-btn:active:not(:disabled) {
+  background: #c9bf62;
 }
 
 .gold-glow-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
-@keyframes twinkle {
-  0%, 100% {
-    opacity: 0.28;
-    transform: scale(0.92);
-  }
-  50% {
-    opacity: 0.95;
-    transform: scale(1.12);
-  }
-}
-
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes shimmerReveal {
-  0% {
+@keyframes fadeIn {
+  from {
     opacity: 0;
-    transform: translateY(12px) scale(0.97);
   }
-  100% {
+  to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
-}
-
-.animate-twinkle {
-  animation: twinkle var(--twinkle-duration, 4s) ease-in-out infinite;
-  animation-delay: var(--twinkle-delay, 0s);
-}
-
-.animate-float-slow {
-  animation: floatSlow 6s ease-in-out infinite;
 }
 
 .animate-reveal {
-  animation: shimmerReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeIn 0.35s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -137,14 +112,19 @@ body {
     scroll-behavior: auto;
   }
 
-  .animate-twinkle,
-  .animate-float-slow,
   .animate-reveal {
     animation: none !important;
   }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

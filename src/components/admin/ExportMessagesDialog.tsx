@@ -129,7 +129,7 @@ export function ExportMessagesDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -243,7 +243,7 @@ export function ExportMessagesDialog({
                 type="button"
                 onClick={downloadZip}
                 disabled={zipping}
-                className="gold-glow-btn inline-flex min-h-12 items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold uppercase tracking-wider disabled:opacity-60"
+                className="gold-glow-btn inline-flex min-h-12 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
               >
                 {zipping ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

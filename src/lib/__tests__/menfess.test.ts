@@ -194,9 +194,9 @@ describe("JPG 2400x720 Export, PDF, CSV, and QR Code", () => {
       isAnonymous: true,
       message: "Selamat Natal!",
     };
-    expect(resolveSenderLine({ ...base, senderMode: "sender" })).toBe("From: Ani");
+    expect(resolveSenderLine({ ...base, senderMode: "sender" })).toBe("Dari: Ani");
     expect(resolveSenderLine({ ...base, senderMode: "anonymous" })).toBe(
-      "From: Anonymous"
+      "Dari: Anonymous"
     );
     expect(resolveSenderLine({ ...base, senderMode: "hidden" })).toBeNull();
   });

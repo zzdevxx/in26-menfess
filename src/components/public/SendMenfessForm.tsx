@@ -2,13 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Send,
-  User,
-  HeartHandshake,
-  MessageSquareHeart,
-  Loader2,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
 import { apiFetch } from "@/lib/api";
 
@@ -135,7 +129,6 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
             htmlFor="senderName"
             className="flex items-center gap-2 text-base font-semibold tracking-wide text-[#f6f1ad]"
           >
-            <User className="h-4 w-4 text-[#d8cf74]" aria-hidden="true" />
             <span>Dari siapa</span>
           </label>
           <span className="text-xs text-[#d6e6e6]/65">Wajib</span>
@@ -160,10 +153,6 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
             htmlFor="recipientName"
             className="flex items-center gap-2 text-base font-semibold tracking-wide text-[#f6f1ad]"
           >
-            <HeartHandshake
-              className="h-4 w-4 text-[#d8cf74]"
-              aria-hidden="true"
-            />
             <span>Untuk siapa</span>
           </label>
           <span className="text-xs text-[#d6e6e6]/65">Wajib</span>
@@ -187,10 +176,6 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
             htmlFor="message"
             className="flex items-center gap-2 text-base font-semibold tracking-wide text-[#f6f1ad]"
           >
-            <MessageSquareHeart
-              className="h-4 w-4 text-[#d8cf74]"
-              aria-hidden="true"
-            />
             <span>Pesanmu</span>
           </label>
           <span
@@ -221,7 +206,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
       <button
         type="submit"
         disabled={submitting}
-        className="gold-glow-btn inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-xl px-7 py-4 text-base font-bold uppercase tracking-[0.12em] disabled:opacity-60"
+        className="gold-glow-btn inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-7 py-4 text-base font-semibold disabled:opacity-60"
       >
         {submitting ? (
           <>
@@ -229,10 +214,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
             <span>Mengirim...</span>
           </>
         ) : (
-          <>
-            <Send className="h-4 w-4" aria-hidden="true" />
-            <span>Kirim pesan</span>
-          </>
+          <span>Kirim pesan</span>
         )}
       </button>
 
