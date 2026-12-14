@@ -29,23 +29,9 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     return {
       ...DEFAULT_SITE_SETTINGS,
       ...raw,
-      // The 2026 event runs without anonymous menfess: every message carries
-      // the sender's name so nobody can hide behind an alias.
-      allow_anonymous: false,
       updated_at: data.updated_at || DEFAULT_SITE_SETTINGS.updated_at,
     };
   } catch {
     return DEFAULT_SITE_SETTINGS;
   }
-}
-
-export function getPublicSiteSettings(settings: SiteSettings) {
-  return {
-    event_name: settings.event_name,
-    menfess_title: settings.menfess_title,
-    menfess_subtitle: settings.menfess_subtitle,
-    allow_anonymous: settings.allow_anonymous,
-    anonymous_label: settings.anonymous_label,
-    max_message_length: settings.max_message_length,
-  };
 }

@@ -62,8 +62,6 @@ export function ExportMessagesDialog({
             drawNumber: null,
             recipientName: message.recipient_name,
             senderName: message.sender_name,
-            isAnonymous: false,
-            senderMode: "sender",
             message: message.message,
           });
           if (cancelled) return;

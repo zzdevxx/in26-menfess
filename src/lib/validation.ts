@@ -2,7 +2,6 @@ import crypto from "node:crypto";
 
 export interface SanitizedMenfessInput {
   senderName: string;
-  isAnonymous: boolean;
   recipientName: string;
   message: string;
 }
@@ -19,7 +18,7 @@ export function sanitizePlainText(value: string): string {
 
 export function validateMenfessPayload(
   raw: unknown,
-  options: { maxMessageLength: number; allowAnonymous: boolean; anonymousLabel: string }
+  options: { maxMessageLength: number }
 ): { ok: true; data: SanitizedMenfessInput } | { ok: false; error: string } {
   if (!raw || typeof raw !== "object") {
     return { ok: false, error: "Format payload tidak valid." };
@@ -32,11 +31,6 @@ export function validateMenfessPayload(
     return { ok: false, error: "Permintaan ditolak oleh sistem anti-spam." };
   }
 
-  const isAnonymous =
-    options.allowAnonymous && typeof body.isAnonymous === "boolean"
-      ? body.isAnonymous
-      : false;
-
   const rawSender =
     typeof body.senderName === "string" ? sanitizePlainText(body.senderName) : "";
   const rawRecipient =
@@ -46,23 +40,14 @@ export function validateMenfessPayload(
   const rawMessage =
     typeof body.message === "string" ? sanitizePlainText(body.message) : "";
 
-  const effectiveSender =
-    rawSender.length > 0
-      ? rawSender
-      : isAnonymous
-      ? options.anonymousLabel || "Anonymous"
-      : "";
-
-  if (!effectiveSender || effectiveSender.length < 1) {
+  if (rawSender.length < 1) {
     return {
       ok: false,
-      error: options.allowAnonymous
-        ? "Nama pengirim wajib diisi atau pilih opsi anonim."
-        : "Nama pengirim wajib diisi.",
+      error: "Nama pengirim wajib diisi.",
     };
   }
 
-  if (effectiveSender.length > 80) {
+  if (rawSender.length > 80) {
     return {
       ok: false,
       error: "Nama pengirim maksimal 80 karakter.",
@@ -100,8 +85,7 @@ export function validateMenfessPayload(
   return {
     ok: true,
     data: {
-      senderName: effectiveSender,
-      isAnonymous,
+      senderName: rawSender,
       recipientName: rawRecipient,
       message: rawMessage,
     },
@@ -113,9 +97,4 @@ export function hashForRateLimit(value: string): string {
   return crypto.createHmac("sha256", salt).update(value).digest("hex");
 }
 
-export function sanitizeCsvCell(value: string | null | undefined): string {
-  const text = String(value ?? "").replace(/\r?\n/g, " ");
-  // Neutralize CSV formula injection (=, +, -, @, tab, CR)
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-  return `"${safe.replace(/"/g, '""')}"`;
-}
+

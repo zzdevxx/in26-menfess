@@ -1,40 +1,71 @@
-# PANDUAN BACKUP & PEMULIHAN (BACKUP & RECOVERY)
+# BACKUP DAN PEMULIHAN
 
-## 1. Strategi Backup Berlapis
+## 1. Lapisan backup
 
-Jangan mengandalkan satu perangkat saja. Terapkan 3 lapisan backup sebelum dan selama acara:
+Jangan mengandalkan satu perangkat.
 
-1. **Backup Database Neon (Cloud)**:
-   - Aktifkan backup harian otomatis pada dashboard Neon (atau lakukan `pg_dump` berkala sebelum acara).
-   - Simpan snapshot SQL sebelum acara dimulai dan setelah acara selesai.
-2. **Backup Data CSV & Laporan PDF (Penyimpanan Terpisah)**:
-   - Setiap 1–2 jam sebelum acara dan sesudah sesi acara, Super Admin membuka `/admin/export` dan mengunduh **Backup CSV (Semua Pesan)** serta **Laporan PDF**.
-   - Unggah file hasil ekspor ke Google Drive panitia / USB Flashdisk cadangan (jangan hanya di laptop operator).
-3. **Backup Riwayat Draw & File JPG Offline**:
-   - Setelah sesi Random Draw atau secara berkala saat jeda acara, unduh file JPG 2400 × 720 (`menfess-001.jpg`, dst.) untuk pesan terpilih dan simpan ke folder lokal PC Videotron agar tetap siap tampil walau koneksi internet terputus.
+1. **Database Neon**: aktifkan backup harian di dashboard Neon dan ambil `pg_dump` sebelum serta sesudah acara.
+2. **File offline**: simpan dump SQL, daftar pesan, dan JPG pilihan di dua tempat (laptop operator dan USB atau cloud drive panitia).
+3. **Gambar videotron**: dari menu Messages, pilih pesan lalu Export JPG 2400 x 720. Simpan hasilnya di folder khusus acara.
 
-## 2. Prosedur Pemulihan (Disaster Recovery)
+Contoh dump dengan PowerShell:
 
-### Skenario A: Website Tidak Dapat Diakses / Error Deployment Cloudflare
-1. Buka **Cloudflare Dashboard -> Workers & Pages -> `in26-menfess`** (dan `zzdree-web` bila proxy yang bermasalah).
-2. Deploy ulang versi stabil terakhir (`npx wrangler rollback` atau deploy commit sebelumnya).
-3. Jika Cloudflare mengalami gangguan global, buka file JPG offline yang sudah diekspor di PC Videotron menggunakan image viewer / software presentasi (Resolusi & Proclaim / vMix / PowerPoint) dalam mode fullscreen 10:3.
+```powershell
+pg_dump $env:NEON_DATABASE_URL -Fc -f "D:\ANDREAS\TEMP\natal2026\menfess.dump"
+```
 
-### Skenario B: Database Neon Mengalami Gangguan / Koneksi Lambat
-1. Periksa status layanan di `neonstatus.com` dan dashboard project Neon.
-2. Untuk kebutuhan layar LED saat acara berlangsung, tampilkan file JPG `menfess-xxx.jpg` yang sudah diunduh secara offline, sementara MC tetap membacakan dari daftar PDF/CSV backup terakhir.
+Untuk membaca data tanpa restore penuh, buka Neon SQL Editor dan jalankan:
 
-### Skenario C: Internet Putus di Lokasi Acara
-1. Alihkan laptop Operator & PC Videotron ke jaringan cadangan (tethering 4G/5G hotspot khusus tim Multimedia, siapkan minimal 2 provider berbeda).
-2. Jika internet putus total di venue, layar `/presentation` yang sudah terbuka akan tetap menampilkan pesan terakhir di layar tanpa blank; untuk pesan berikutnya, tampilkan file JPG `menfess-xxx.jpg` yang telah diekspor sebelumnya secara offline.
+```sql
+SELECT id, sender_name, recipient_name, message, status, created_at
+FROM public.messages
+ORDER BY created_at;
+```
 
-### Skenario D: Operator / Moderator Salah Menghapus Pesan
-1. Karena sistem menggunakan **Soft Delete** (`deleted_at`), data pesan tidak langsung hilang.
-2. Minta **Super Admin** membuka `/admin/messages`.
-3. Centang opsi **Tampilkan Pesan Terhapus (Restore)**.
-4. Cari pesan yang terhapus dan klik tombol **Pulihkan Pesan** (atau gunakan aksi massal *Pulihkan Terpilih*).
+Tidak ada lagi menu export PDF atau CSV di aplikasi. Backup tabular dilakukan lewat `pg_dump` atau query di atas.
 
-### Skenario E: Pemulihan Penuh Database dari Backup SQL/CSV
-1. Buat database Neon baru atau reset database target.
-2. Jalankan migrasi `db/migrations/001_initial_schema.sql`.
-3. Pulihkan data dari dump `pg_dump` Neon (`psql` restore) atau impor ulang tabel `messages` dan `draw_history` dari file backup CSV melalui Neon SQL Editor / skrip import.
+## 2. Pemulihan
+
+### A. Website error atau deploy bermasalah
+
+1. Buka Cloudflare Dashboard, pilih Worker `in26-menfess` atau `ukkunnes-web` jika proxy yang bermasalah.
+2. Rollback ke versi stabil terakhir dengan `npx wrangler rollback` atau deploy ulang commit sebelumnya.
+3. Selama menunggu, tampilkan JPG offline di Resolume atau laptop videotron.
+
+### B. Database Neon bermasalah
+
+1. Cek status di dashboard Neon.
+2. Tampilkan JPG yang sudah diekspor dan bacakan pesan dari salinan yang tersimpan.
+3. Setelah pulih, lanjutkan tanpa perlu mengubah aplikasi.
+
+### C. Internet putus di venue
+
+1. Pindah ke tethering 4G atau 5G cadangan, siapkan minimal dua provider.
+2. Jika total putus, gunakan JPG offline. Resolume tidak butuh koneksi internet.
+
+### D. Pesan salah terhapus
+
+1. Super Admin membuka Messages.
+2. Centang **Tampilkan Pesan Terhapus (Restore)**.
+3. Cari pesan, lalu klik **Pulihkan** atau gunakan aksi massal Pulihkan Terpilih.
+
+Soft delete hanya mengisi `deleted_at`, jadi isi pesan masih utuh.
+
+### E. Restore penuh database
+
+1. Buat database Neon baru atau kosongkan yang ada.
+2. Jalankan `db/migrations/001_initial_schema.sql` lalu `002_no_anonymous.sql`.
+3. Restore dump:
+
+   ```powershell
+   pg_restore --clean --no-owner -d $env:NEON_DATABASE_URL "D:\ANDREAS\TEMP\natal2026\menfess.dump"
+   ```
+
+4. Pastikan Worker secrets `NEON_DATABASE_URL`, `SESSION_SECRET`, dan `RATE_LIMIT_SALT` tetap benar.
+5. Uji login admin, kirim satu pesan, dan buka Design.
+
+## 3. Aturan penting
+
+- Jangan menyimpan `NEON_DATABASE_URL`, `SESSION_SECRET`, atau `RATE_LIMIT_SALT` di dalam file backup yang dibagikan.
+- Enkripsi dump bila disimpan di cloud drive bersama.
+- Uji restore di database percobaan sebelum acara, bukan pertama kali saat panik.

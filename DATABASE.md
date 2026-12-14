@@ -1,65 +1,63 @@
-# DOKUMENTASI DATABASE — MENFESS NATAL UKK UNNES 2026
+# DATABASE
 
-Database menggunakan **Neon PostgreSQL** dengan migrasi di [`db/migrations/001_initial_schema.sql`](db/migrations/001_initial_schema.sql). Aplikasi berbicara SQL langsung melalui driver `@neondatabase/serverless`; tidak ada lapisan PostgREST/RLS.
+Database: **Neon PostgreSQL**, project `in26_menfess`, diakses lewat `@neondatabase/serverless` dengan SQL langsung. Tidak ada PostgREST dan tidak ada RLS. Migrasi ada di `db/migrations/`.
 
-## 1. Struktur Tabel
+- `001_initial_schema.sql`: skema awal, indeks, trigger, seed `site_config`, dan fungsi atomik.
+- `002_no_anonymous.sql`: menyelaraskan `allow_anonymous` menjadi `false` pada JSON pengaturan. Aplikasi sendiri sudah tidak membaca opsi anonim.
 
-### A. `messages`
-Menyimpan seluruh pesan Menfess dari jemaat.
-- `id` (`UUID`, PK)
-- `sender_name` (`TEXT`) — Nama pengirim internal
-- `is_anonymous` (`BOOLEAN`) — Jika `true`, tampilan publik & videotron menampilkan `Anonymous`
-- `recipient_name` (`TEXT`) — Nama penerima pesan
-- `message` (`TEXT`) — Isi pesan
-- `status` (`TEXT`) — `PENDING | FLAGGED | APPROVED | REJECTED | DRAWN | READ`
-- `moderation_reason` (`TEXT`) — Alasan penandaan filter otomatis / penolakan
-- `moderation_metadata` (`JSONB`) — Skor risiko, kategori, dan kata pemicu
-- `created_at`, `updated_at`, `drawn_at`, `read_at`, `deleted_at` (`TIMESTAMPTZ`)
+## Tabel yang dipakai aplikasi
 
-### B. `admin_users`
-Daftar akun Tim Multimedia yang diizinkan mengakses portal admin.
-- `id` (`UUID`, PK)
-- `password_hash` (`TEXT`) — Hash PBKDF2-SHA256 (100.000 iterasi, salt per akun)
-- `email` (`TEXT`, UNIQUE)
-- `full_name` (`TEXT`)
-- `role` (`TEXT`) — `super_admin | moderator | operator`
-- `is_active` (`BOOLEAN`)
-- `created_at` (`TIMESTAMPTZ`)
+### `messages`
 
-### C. `draw_history`
-Riwayat pengundian dan mekanisme penguncian atomik.
-- `id` (`UUID`, PK)
-- `message_id` (`UUID`, FK -> `messages.id` `ON DELETE RESTRICT`)
-- `drawn_by` (`UUID`, FK -> `admin_users.id`)
-- `draw_number` (`INTEGER`) — Nomor urut Draw (`1, 2, 3, ...`), unik per Draw terkonfirmasi
-- `drawn_at`, `confirmed_at`, `read_at`, `cancelled_at`, `expires_at` (`TIMESTAMPTZ`)
-- **Partial Unique Indexes**:
-  - `uq_draw_history_draw_number`: Menjamin nomor urut Draw tidak pernah ganda.
-  - `uq_draw_history_active_message`: Menjamin satu pesan tidak dapat direservasi atau dikonfirmasi dua kali secara bersamaan.
+Satu baris per pesan Menfess.
 
-### D. `activity_logs`
-Audit trail seluruh aktivitas moderasi, Draw, presentasi, ekspor, dan perubahan pengaturan.
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | UUID PK | |
+| `sender_name` | TEXT | Wajib, nama pengirim |
+| `is_anonymous` | BOOLEAN | Kolom lama, selalu `false` untuk pesan baru |
+| `recipient_name` | TEXT | Wajib |
+| `message` | TEXT | Isi pesan, maksimum dari pengaturan |
+| `status` | TEXT | `PENDING`, `FLAGGED`, `APPROVED`, `REJECTED`, `DRAWN`, `READ` |
+| `moderation_reason` | TEXT | Alasan filter atau penolakan |
+| `moderation_metadata` | JSONB | Skor, kategori, dan kata pemicu |
+| `created_at`, `updated_at` | TIMESTAMPTZ | |
+| `drawn_at`, `read_at` | TIMESTAMPTZ | Warisan alur undian, hanya untuk riwayat |
+| `deleted_at` | TIMESTAMPTZ | Soft delete, dapat dipulihkan Super Admin |
 
-### E. `app_settings`
-Menyimpan konfigurasi sistem (`setting_key = 'site_config'`, `setting_value` JSONB).
+`DRAWN` dan `READ` dipertahankan agar data lama tetap terbaca. Alur acara 2026 tidak memakai undian; pemilihan 5 pesan terbaik dilakukan manual di menu Messages.
 
-### F. `presentation_state`
-Satu baris (`id = 1`) yang dibaca layar Videotron `/presentation` lewat **polling endpoint `/api/presentation/current` setiap 5 detik**. Hanya menyimpan data pesan yang secara eksplisit ditayangkan operator (`sender_display` sudah dimask sebagai `Anonymous` bila anonim).
+### `admin_users`
 
-### G. `submission_rate_limits`
-Menyimpan counter rate-limit berdasarkan hash IP (`HMAC-SHA256` dengan `RATE_LIMIT_SALT`) dan hash pesan terakhir untuk mencegah spam beruntun.
+Akun Tim Multimedia.
 
-## 2. Fungsi Atomik (RPC)
+- `id` UUID PK, `email` unik, `full_name`, `role` (`super_admin`, `moderator`, `operator`), `is_active`, `created_at`.
+- `password_hash` memakai PBKDF2-SHA256 100.000 iterasi dengan salt per akun.
 
-- `reserve_random_draw(p_admin_id)` — Mengambil 1 pesan `APPROVED` yang belum terundi secara acak menggunakan `FOR UPDATE OF m SKIP LOCKED` agar dua operator tidak pernah mendapat pesan yang sama.
-- `confirm_random_draw(p_draw_id, p_admin_id)` — Menggunakan `pg_advisory_xact_lock` untuk menetapkan `draw_number` berurutan dan mengubah status pesan menjadi `DRAWN`.
-- `cancel_random_draw(p_draw_id, p_admin_id)` — Melepaskan reservasi tanpa menghapus pesan; pesan tetap berstatus `APPROVED`.
-- `mark_draw_as_read(p_message_id, p_admin_id)` — Mengubah status pesan menjadi `READ` dan mencatat `read_at`.
-- `check_and_increment_rate_limit(...)` — Rate limit dan deteksi duplikasi pesan atomik di sisi database.
+### `activity_logs`
 
-## 3. Model Otorisasi
+Jejak audit aksi admin: moderasi, penghapusan, pemulihan, perubahan pengaturan, pembuatan akun, dan ekspor.
 
-Tidak ada RLS: aplikasi terhubung sebagai owner database dan menegakkan otorisasi di lapisan aplikasi (`src/lib/auth.ts`, `src/lib/permissions.ts`):
-- Publik **tidak memiliki kredensial database** dan hanya dapat menulis pesan lewat endpoint server `/api/messages` yang menjalankan validasi, rate limiting, dan filter otomatis.
-- Seluruh endpoint `/api/admin/*` dan halaman `/admin/*` mewajibkan cookie sesi admin aktif dengan role yang sesuai.
-- Layar `/presentation` hanya menerima data `presentation_state` ketika `is_published = true`.
+### `app_settings`
+
+Satu baris `setting_key = 'site_config'` berisi JSON `SiteSettings`: nama acara, URL QR, batas karakter, filter otomatis, kata blokir tambahan, dan prefix nama file export.
+
+### `submission_rate_limits`
+
+Counter pengiriman. Kunci dihitung dari HMAC `IP + id perangkat` (id dibuat browser dan disimpan di localStorage), sehingga banyak ponsel di satu Wi-Fi venue tidak saling memblokir. Tanpa localStorage, batas per IP lebih longgar. Kolom `last_message_hash` mencegah pesan identik beruntun.
+
+## Tabel warisan
+
+Tabel `draw_history` dan `presentation_state` masih ada di database karena dibuat migrasi 001, tetapi tidak lagi dibaca atau ditulis aplikasi. Jangan menambah fitur baru di atasnya. Fungsi `reserve_random_draw`, `confirm_random_draw`, `cancel_random_draw`, dan `mark_draw_as_read` juga warisan.
+
+Satu-satunya fungsi database yang masih dipakai: `check_and_increment_rate_limit(p_key, p_message_hash, p_max, p_window_seconds)`.
+
+## Model otorisasi
+
+- Publik tidak memegang kredensial database. Satu-satunya jalur tulis publik adalah `POST /api/messages`, yang menjalankan validasi, honeypot, rate limit, dan filter moderasi.
+- Semua `/api/admin/*` dan `/admin/*` mewajibkan cookie sesi admin aktif dengan role yang sesuai (`src/lib/auth.ts`, `src/lib/permissions.ts`).
+- Tidak ada endpoint publik yang membaca isi pesan.
+
+## Backup
+
+Gunakan snapshot Neon dan `pg_dump` sebelum acara. Panduan lengkap ada di [BACKUP-RESTORE.md](BACKUP-RESTORE.md).

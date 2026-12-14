@@ -56,6 +56,6 @@ Jangan nyatakan siap produksi sebelum poin inti di bawah lulus di environment pr
 - [ ] Halaman `/menfess`, `/menfess/send`, dan `/menfess/admin/login` membalas 200 dari domain publik.
 - [ ] Simulasi 5 sampai 10 ponsel mengirim bersamaan tanpa error 500.
 - [ ] Rate limit per perangkat berfungsi dan pesan duplikat dibatasi.
-- [ ] Backup CSV atau PDF awal tersimpan di cloud drive terpisah.
+- [ ] Backup database (`pg_dump`) atau salinan JPG awal tersimpan di cloud drive terpisah.
 - [ ] Internet cadangan (tethering) tersedia di meja operator.
 - [ ] Password Super Admin default sudah diganti.

@@ -17,7 +17,6 @@ Tiga sesi QR tersedia di menu Design: **Sesi 1 · Pintu masuk**, **Sesi 2 · Awa
 
 - `/` dan `/send`: form Menfess. Nama pengirim, nama penerima, dan isi pesan wajib diisi.
 - `/success`: konfirmasi setelah mengirim, dengan pilihan kirim lagi atau selesai.
-- `/presentation`: layar presentation lama, tidak dipakai dalam alur Resolume.
 
 ## Portal admin
 
@@ -45,7 +44,7 @@ Logo resmi UKK dari pemilik acara. Palet diambil dari `D:\ANDREAS\COLOR.jpg`: na
 - **Backend**: Next.js Route Handlers dan Server Components, validasi server-side
 - **Database dan auth**: Neon PostgreSQL via `@neondatabase/serverless`, sesi cookie HMAC-SHA256, password PBKDF2
 - **Hosting**: Cloudflare Workers via OpenNext, di balik proxy `ukkunnes.my.id/menfess`
-- **Export dan QR**: `satori`, `@resvg/resvg-js`, `sharp`, `qrcode`, `fflate` untuk ZIP
+- **Export dan QR**: `satori`, `qrcode`, dan `fflate` untuk ZIP
 - **Testing**: Vitest dan ESLint
 
 ## Menjalankan lokal
@@ -66,7 +65,7 @@ npm install
 npm run dev
 ```
 
-Buka `http://localhost:3000` untuk form dan `http://localhost:3000/admin/login` untuk portal.
+Buka `http://localhost:3000` untuk form dan `http://localhost:3000/admin` untuk portal.
 
 ## Environment variables
 
@@ -76,7 +75,7 @@ Lihat [`.env.example`](.env.example):
 - `SESSION_SECRET`: secret penandatangan cookie sesi admin, minimal 32 karakter
 - `NEXT_PUBLIC_SITE_URL`: URL production, dipakai sebagai dasar QR
 - `NEXT_PUBLIC_BASE_PATH`: `/menfess` untuk build production di balik proxy, kosongkan untuk dev lokal
-- `RATE_LIMIT_SALT`: salt acak untuk hashing IP pada rate limit
+- `RATE_LIMIT_SALT`: salt acak untuk hashing kunci rate limit (IP dan perangkat)
 
 ## Pengujian dan build
 
@@ -89,7 +88,7 @@ npm run build
 ## Dokumentasi lanjutan
 
 - [DEPLOYMENT.md](DEPLOYMENT.md): deployment Cloudflare Workers, Neon, dan proxy
-- [DATABASE.md](DATABASE.md): skema database dan fungsi atomik
+- [DATABASE.md](DATABASE.md): skema database dan fungsi yang masih dipakai
 - [SECURITY.md](SECURITY.md): arsitektur keamanan dan peran akses
 - [BACKUP-RESTORE.md](BACKUP-RESTORE.md): prosedur backup dan pemulihan
 - [OPERATOR-GUIDE.md](OPERATOR-GUIDE.md): panduan saat acara

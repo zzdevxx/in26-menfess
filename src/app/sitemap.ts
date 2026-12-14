@@ -17,11 +17,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     },
-    {
-      url: `${BASE_URL}/presentation`,
-      lastModified,
-      changeFrequency: "hourly",
-      priority: 0.3,
-    },
   ];
 }

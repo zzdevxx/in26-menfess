@@ -1,15 +1,11 @@
 import React from "react";
-import type { ExportSenderMode } from "@/types/database";
 
 export interface JpgCardInput {
   eventName: string;
   drawNumber?: number | null;
   recipientName: string;
   senderName: string;
-  isAnonymous: boolean;
   message: string;
-  senderMode?: ExportSenderMode;
-  anonymousLabel?: string;
   logoSrc?: string;
 }
 
@@ -21,13 +17,7 @@ export function resolveMessageFontSize(length: number): number {
   return 30;
 }
 
-export function resolveSenderLine(input: JpgCardInput): string | null {
-  const anon = input.anonymousLabel || "Anonymous";
-  const mode =
-    input.senderMode ?? (input.isAnonymous ? "anonymous" : "sender");
-
-  if (mode === "hidden") return null;
-  if (mode === "anonymous") return `Dari: ${anon}`;
+export function resolveSenderLine(input: JpgCardInput): string {
   return `Dari: ${input.senderName}`;
 }
 
@@ -192,7 +182,7 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
             color: "#d6e6e6",
           },
         },
-        senderLine ?? ""
+        senderLine
       ),
       React.createElement(
         "div",

@@ -7,12 +7,7 @@ export type AdminPermission =
   | "soft_delete_messages"
   | "restore_messages"
   | "permanent_delete_messages"
-  | "run_draw"
-  | "view_draw_history"
-  | "manage_presentation"
   | "export_jpg"
-  | "export_pdf"
-  | "export_csv"
   | "view_qr"
   | "manage_settings"
   | "manage_admins";
@@ -25,12 +20,7 @@ const ROLE_PERMISSIONS: Record<AdminRole, Set<AdminPermission>> = {
     "soft_delete_messages",
     "restore_messages",
     "permanent_delete_messages",
-    "run_draw",
-    "view_draw_history",
-    "manage_presentation",
     "export_jpg",
-    "export_pdf",
-    "export_csv",
     "view_qr",
     "manage_settings",
     "manage_admins",
@@ -45,9 +35,6 @@ const ROLE_PERMISSIONS: Record<AdminRole, Set<AdminPermission>> = {
   ]),
   operator: new Set<AdminPermission>([
     "view_dashboard",
-    "run_draw",
-    "view_draw_history",
-    "manage_presentation",
     "export_jpg",
     "view_qr",
   ]),

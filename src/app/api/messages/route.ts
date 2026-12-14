@@ -52,15 +52,13 @@ export async function POST(req: NextRequest) {
 
     const validated = validateMenfessPayload(body, {
       maxMessageLength: settings.max_message_length,
-      allowAnonymous: false,
-      anonymousLabel: settings.anonymous_label,
     });
 
     if (!validated.ok) {
       return NextResponse.json({ error: validated.error }, { status: 400 });
     }
 
-    const { senderName, isAnonymous, recipientName, message } = validated.data;
+    const { senderName, recipientName, message } = validated.data;
 
     // Rate limit per device, not per IP: a venue Wi-Fi puts every phone behind
     // one public address, and an IP-only bucket would lock the whole crowd out.
@@ -117,7 +115,7 @@ export async function POST(req: NextRequest) {
        RETURNING id, status, created_at`,
       [
         senderName,
-        isAnonymous,
+        false,
         recipientName,
         message,
         moderation.initialStatus,

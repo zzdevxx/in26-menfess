@@ -47,11 +47,6 @@ export async function PUT(req: NextRequest) {
     site_url: String(body.site_url || current.site_url)
       .trim()
       .replace(/\/+$/, ""),
-    anonymous_label:
-      String(body.anonymous_label || current.anonymous_label)
-        .trim()
-        .slice(0, 40) || "Anonymous",
-    allow_anonymous: false,
     max_message_length: maxLen,
     auto_moderation_enabled:
       typeof body.auto_moderation_enabled === "boolean"
@@ -62,10 +57,6 @@ export async function PUT(req: NextRequest) {
       String(body.export_prefix || current.export_prefix)
         .trim()
         .replace(/[^a-zA-Z0-9_-]/g, "") || "menfess-",
-    presentation_show_draw_number:
-      typeof body.presentation_show_draw_number === "boolean"
-        ? body.presentation_show_draw_number
-        : current.presentation_show_draw_number,
     updated_at: new Date().toISOString(),
   };
 
