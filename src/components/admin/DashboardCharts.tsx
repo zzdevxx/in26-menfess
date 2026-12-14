@@ -13,7 +13,7 @@ export function DashboardCharts({ data }: { data: DailyCountPoint[] }) {
 
   if (data.length === 0) {
     return (
-      <div className="flex h-48 items-center justify-center rounded-2xl border border-[#7084D9]/20 bg-[#131a36]/55 text-xs text-[#D6E5E5]/60">
+      <div className="flex h-48 items-center justify-center rounded-2xl border border-[#7084D9]/20 bg-[#131a36]/55 text-xs text-[#D6E5E5]/70">
         Belum ada data pesan masuk untuk ditampilkan pada grafik.
       </div>
     );

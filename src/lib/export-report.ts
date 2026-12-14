@@ -202,7 +202,7 @@ export function generateMessagesPdfBuffer(params: {
   doc.setTextColor(245, 241, 173);
   doc.setFont("times", "bold");
   doc.setFontSize(15);
-  doc.text(`DAFTAR PESAN MENFESS — ${params.eventName}`, 40, 34);
+  doc.text(`DAFTAR PESAN MENFESS: ${params.eventName}`, 40, 34);
 
   const tableRows = params.messages.map((m, index) => [
     String(index + 1),

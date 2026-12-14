@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles, Send, Clock, ShieldCheck, Stars } from "lucide-react";
+import { Send, Clock, ShieldCheck, Stars } from "lucide-react";
 import { StarryBackground } from "@/components/starry/StarryBackground";
 import { BrandCrest } from "@/components/starry/BrandCrest";
 
@@ -10,11 +10,11 @@ export default function HomePage() {
       <header className="w-full border-b border-[#D8CE73]/15 bg-[#131a36]/55 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#D8CE73]/40 bg-[#24305D] text-[#F5F1AD] shadow-[0_0_16px_rgba(245,241,173,0.2)]">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#D8CE73]/40 bg-[#24305D] text-[#F5F1AD]">
               <Stars className="h-4 w-4" />
             </span>
             <div className="leading-tight">
-              <p className="font-display text-xs sm:text-sm font-semibold tracking-[0.18em] text-[#F5F1AD]">
+              <p className="whitespace-nowrap font-display text-[11px] sm:text-sm font-semibold tracking-[0.18em] text-[#F5F1AD]">
                 NATAL UKK UNNES 2026
               </p>
               <p className="text-[11px] text-[#D6E5E5]/70">
@@ -25,7 +25,7 @@ export default function HomePage() {
 
           <Link
             href="/send"
-            className="inline-flex items-center gap-2 rounded-full border border-[#D8CE73]/40 bg-[#24305D]/80 px-4 py-2 text-xs sm:text-sm font-semibold text-[#F5F1AD] transition hover:border-[#F5F1AD] hover:bg-[#4154A0]/60"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-[#D8CE73]/40 bg-[#24305D]/80 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#F5F1AD] transition hover:border-[#F5F1AD] hover:bg-[#4154A0]/60"
           >
             <Send className="h-3.5 w-3.5" />
             <span>Kirim Pesan</span>
@@ -38,11 +38,6 @@ export default function HomePage() {
         <div className="mx-auto flex w-full max-w-3xl flex-col items-center text-center animate-reveal">
           <div className="mb-6 animate-float-slow">
             <BrandCrest size="lg" eventName="NATAL UKK UNNES 2026" />
-          </div>
-
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#7084D9]/35 bg-[#24305D]/70 px-4 py-1.5 text-xs font-medium tracking-wider text-[#D6E5E5]">
-            <Sparkles className="h-3.5 w-3.5 text-[#F5F1AD]" />
-            <span>THEME: STARRY NIGHT</span>
           </div>
 
           <h1 className="font-display text-4xl font-bold tracking-[0.12em] text-[#F5F1AD] drop-shadow-[0_0_24px_rgba(245,241,173,0.28)] sm:text-6xl">
@@ -104,9 +99,9 @@ export default function HomePage() {
       <footer className="border-t border-[#D8CE73]/15 bg-[#131a36]/70 py-6 text-center">
         <div className="mx-auto max-w-5xl px-4">
           <p className="font-display text-xs tracking-[0.2em] text-[#D8CE73]">
-            MENFESS — NATAL UKK UNNES 2026
+            MENFESS: Natal UKK UNNES 2026
           </p>
-          <p className="mt-1.5 text-xs text-[#D6E5E5]/60">
+          <p className="mt-1.5 text-xs text-[#D6E5E5]/70">
             Unit Kegiatan Kerohanian Universitas Negeri Semarang &bull; Starry
             Night Celebration
           </p>

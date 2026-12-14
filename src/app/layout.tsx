@@ -16,7 +16,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "MENFESS — NATAL UKK UNNES 2026",
+  title: "MENFESS: Natal UKK UNNES 2026",
   description:
     "Kirim pesan hangat, doa, dan ucapan kasih untuk orang-orang terkasih di perayaan Natal UKK UNNES 2026 bertema Starry Night.",
 };

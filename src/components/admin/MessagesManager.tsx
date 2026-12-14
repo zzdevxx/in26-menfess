@@ -226,7 +226,7 @@ export function MessagesManager({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari pengirim, penerima, atau isi pesan..."
-              className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 py-2.5 pl-10 pr-4 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/45 focus:border-[#D8CE73] focus:outline-none"
+              className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 py-2.5 pl-10 pr-4 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none"
             />
           </div>
 
@@ -329,7 +329,7 @@ export function MessagesManager({
                   type="button"
                   disabled={actionLoading}
                   onClick={() => handleBulkAction("approve")}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600/80 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-emerald-600/80 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   <span>Approve Terpilih</span>
@@ -338,7 +338,7 @@ export function MessagesManager({
                   type="button"
                   disabled={actionLoading}
                   onClick={() => handleBulkAction("reject")}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-500"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-amber-600/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-500"
                 >
                   <XCircle className="h-3.5 w-3.5" />
                   <span>Reject Terpilih</span>
@@ -348,7 +348,7 @@ export function MessagesManager({
                     type="button"
                     disabled={actionLoading}
                     onClick={() => handleBulkAction("soft_delete")}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-rose-700/80 px-3 py-1.5 font-semibold text-white hover:bg-rose-600"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-rose-700/80 px-3 py-1.5 font-semibold text-white hover:bg-rose-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Hapus Terpilih</span>
@@ -361,7 +361,7 @@ export function MessagesManager({
                   type="button"
                   disabled={actionLoading}
                   onClick={() => handleBulkAction("restore")}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#4154A0] px-3 py-1.5 font-semibold text-[#F5F1AD] hover:bg-[#7084D9]"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#4154A0] px-3 py-1.5 font-semibold text-[#F5F1AD] hover:bg-[#7084D9]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Pulihkan Terpilih</span>
@@ -416,7 +416,7 @@ export function MessagesManager({
                 <tr>
                   <td
                     colSpan={canModerate ? 8 : 7}
-                    className="px-4 py-12 text-center text-sm text-[#D6E5E5]/60"
+                    className="px-4 py-12 text-center text-sm text-[#D6E5E5]/70"
                   >
                     Tidak ada pesan yang cocok dengan filter saat ini.
                   </td>
@@ -575,7 +575,7 @@ export function MessagesManager({
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#7084D9]/35 bg-[#1b244b] px-3 py-1.5 disabled:opacity-40"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[#7084D9]/35 bg-[#1b244b] px-3 py-1.5 disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               <span>Sebelumnya</span>
@@ -584,7 +584,7 @@ export function MessagesManager({
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#7084D9]/35 bg-[#1b244b] px-3 py-1.5 disabled:opacity-40"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[#7084D9]/35 bg-[#1b244b] px-3 py-1.5 disabled:opacity-40"
             >
               <span>Berikutnya</span>
               <ChevronRight className="h-3.5 w-3.5" />
@@ -599,7 +599,7 @@ export function MessagesManager({
           <div className="glass-card max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl p-6">
             <div className="flex items-start justify-between gap-4 border-b border-[#7084D9]/25 pb-4">
               <div>
-                <p className="font-mono text-xs text-[#D6E5E5]/60">
+                <p className="font-mono text-xs text-[#D6E5E5]/70">
                   ID: {detailMessage.id}
                 </p>
                 <h3 className="mt-1 font-display text-lg font-bold text-[#F5F1AD]">
@@ -689,7 +689,7 @@ export function MessagesManager({
                       onClick={() =>
                         handleSingleAction(detailMessage.id, "approve")
                       }
-                      className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
                     >
                       <CheckCircle2 className="h-4 w-4" />
                       <span>Approve</span>
@@ -700,7 +700,7 @@ export function MessagesManager({
                       onClick={() =>
                         handleSingleAction(detailMessage.id, "reject")
                       }
-                      className="inline-flex items-center gap-1.5 rounded-full bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-500"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-500"
                     >
                       <XCircle className="h-4 w-4" />
                       <span>Reject</span>
@@ -710,7 +710,7 @@ export function MessagesManager({
               <button
                 type="button"
                 onClick={() => setDetailMessage(null)}
-                className="rounded-full border border-[#7084D9]/45 px-4 py-2 text-xs font-semibold text-[#D6E5E5] hover:border-[#F5F1AD]"
+                className="inline-flex min-h-11 items-center rounded-xl border border-[#7084D9]/45 px-4 py-2 text-xs font-semibold text-[#D6E5E5] hover:border-[#F5F1AD]"
               >
                 Tutup
               </button>
@@ -738,7 +738,7 @@ export function MessagesManager({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="rounded-full border border-[#7084D9]/45 px-4 py-2 text-xs font-semibold text-[#D6E5E5]"
+                className="inline-flex min-h-11 items-center rounded-xl border border-[#7084D9]/45 px-4 py-2 text-xs font-semibold text-[#D6E5E5]"
               >
                 Batal
               </button>
@@ -746,7 +746,7 @@ export function MessagesManager({
                 type="button"
                 disabled={actionLoading}
                 onClick={() => handleDeleteConfirmed(confirmDelete)}
-                className="rounded-full bg-rose-600 px-5 py-2 text-xs font-semibold text-white hover:bg-rose-500"
+                className="inline-flex min-h-11 items-center rounded-xl bg-rose-600 px-5 py-2 text-xs font-semibold text-white hover:bg-rose-500"
               >
                 {actionLoading ? "Menghapus..." : "Ya, Hapus Pesan"}
               </button>

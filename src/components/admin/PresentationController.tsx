@@ -134,7 +134,7 @@ export function PresentationController({
                 className={`h-4 w-4 ${
                   liveState?.is_published
                     ? "animate-pulse text-emerald-400"
-                    : "text-[#D6E5E5]/50"
+                    : "text-[#D6E5E5]/70"
                 }`}
               />
               <div>
@@ -156,7 +156,7 @@ export function PresentationController({
                 href="/presentation"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#D8CE73]/45 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
+                className="inline-flex items-center gap-1.5 min-h-11 rounded-xl border border-[#D8CE73]/45 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 <span>Buka /presentation</span>
@@ -167,7 +167,7 @@ export function PresentationController({
                   type="button"
                   disabled={busy}
                   onClick={handleClearVideotron}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-950/50 px-4 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-800/60"
+                  className="inline-flex items-center gap-1.5 min-h-11 rounded-xl border border-rose-400/40 bg-rose-950/50 px-4 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-800/60"
                 >
                   <PowerOff className="h-3.5 w-3.5" />
                   <span>Mode Standby</span>
@@ -235,7 +235,7 @@ export function PresentationController({
                   type="button"
                   disabled={busy}
                   onClick={() => handlePublish(operatorPreview)}
-                  className="gold-glow-btn inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold uppercase tracking-wider"
+                  className="gold-glow-btn inline-flex min-h-11 items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold uppercase tracking-wider"
                 >
                   {busy ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -247,7 +247,7 @@ export function PresentationController({
               </div>
             </div>
           ) : (
-            <p className="py-10 text-center text-xs text-[#D6E5E5]/60">
+            <p className="py-10 text-center text-xs text-[#D6E5E5]/70">
               Pilih pesan dari daftar sebelah kanan untuk preview di layar
               operator.
             </p>
@@ -281,7 +281,7 @@ export function PresentationController({
             Memuat pesan terundi...
           </div>
         ) : candidates.length === 0 ? (
-          <p className="py-12 text-center text-xs text-[#D6E5E5]/60">
+          <p className="py-12 text-center text-xs text-[#D6E5E5]/70">
             Belum ada pesan yang dikonfirmasi dari Random Draw.
           </p>
         ) : (

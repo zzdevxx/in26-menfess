@@ -139,9 +139,9 @@ export function SendMenfessForm({
             className="flex items-center gap-2 text-sm font-semibold tracking-wide text-[#F5F1AD]"
           >
             <User className="h-4 w-4 text-[#D8CE73]" />
-            <span>From Who?</span>
+            <span>Nama kamu</span>
           </label>
-          <span className="text-[11px] text-[#D6E5E5]/60">
+          <span className="text-[11px] text-[#D6E5E5]/70">
             {isAnonymous ? "Opsional jika anonim" : "Wajib diisi"}
           </span>
         </div>
@@ -153,12 +153,12 @@ export function SendMenfessForm({
           maxLength={80}
           placeholder={
             isAnonymous
-              ? `Nama internal (tetap tampil sebagai ${anonymousLabel})`
-              : "Contoh: Daniel / Kakak Tingkat / Sahabatmu"
+              ? "Nama asli (hanya untuk moderator)"
+              : "Contoh: Daniel / Kak Ester"
           }
           value={senderName}
           onChange={(e) => setSenderName(e.target.value)}
-          className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-4 py-3.5 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/40 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+          className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-4 py-3.5 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
         />
 
         {allowAnonymous && (
@@ -167,7 +167,7 @@ export function SendMenfessForm({
               type="checkbox"
               checked={isAnonymous}
               onChange={(e) => setIsAnonymous(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-[#7084D9] bg-[#131a36] text-[#D8CE73] focus:ring-[#D8CE73]"
+              className="mt-0 h-5 w-5 shrink-0 rounded border-[#7084D9] bg-[#131a36] text-[#D8CE73] focus:ring-[#D8CE73]"
             />
             <div className="text-xs leading-relaxed text-[#D6E5E5]/85">
               <span className="flex items-center gap-1.5 font-semibold text-[#F5F1AD]">
@@ -192,9 +192,9 @@ export function SendMenfessForm({
             className="flex items-center gap-2 text-sm font-semibold tracking-wide text-[#F5F1AD]"
           >
             <HeartHandshake className="h-4 w-4 text-[#D8CE73]" />
-            <span>To Someone</span>
+            <span>Nama penerima</span>
           </label>
-          <span className="text-[11px] text-[#D6E5E5]/60">Wajib diisi</span>
+          <span className="text-[11px] text-[#D6E5E5]/70">Wajib diisi</span>
         </div>
 
         <input
@@ -203,10 +203,10 @@ export function SendMenfessForm({
           type="text"
           required
           maxLength={80}
-          placeholder="Contoh: Semua Panitia Natal / Kak Ester / Teman KTB"
+          placeholder="Contoh: Panitia Natal / Kak Ester"
           value={recipientName}
           onChange={(e) => setRecipientName(e.target.value)}
-          className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-4 py-3.5 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/40 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+          className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-4 py-3.5 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
         />
       </div>
 
@@ -218,7 +218,7 @@ export function SendMenfessForm({
             className="flex items-center gap-2 text-sm font-semibold tracking-wide text-[#F5F1AD]"
           >
             <MessageSquareHeart className="h-4 w-4 text-[#D8CE73]" />
-            <span>Your Message</span>
+            <span>Pesanmu</span>
           </label>
           <span
             className={`text-xs font-medium tabular-nums ${
@@ -242,7 +242,7 @@ export function SendMenfessForm({
           placeholder="Tulis ucapan kasih, doa, apresiasi, atau sukacita Natalmu di sini..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="w-full resize-y rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-4 py-3.5 text-sm leading-relaxed text-[#D6E5E5] placeholder:text-[#D6E5E5]/40 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+          className="w-full resize-y rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-4 py-3.5 text-sm leading-relaxed text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
         />
 
         <p className="flex items-center gap-1.5 text-[11px] text-[#D6E5E5]/65">
@@ -258,7 +258,7 @@ export function SendMenfessForm({
       <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/"
-          className="inline-flex items-center justify-center gap-2 rounded-full border border-[#7084D9]/40 px-5 py-3 text-xs font-semibold text-[#D6E5E5]/85 transition hover:border-[#D6E5E5]/70 hover:text-white sm:order-1"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#7084D9]/40 px-5 py-3 text-xs font-semibold text-[#D6E5E5]/85 transition hover:border-[#D6E5E5]/70 hover:text-white sm:order-1"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Kembali</span>

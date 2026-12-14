@@ -124,7 +124,7 @@ function AdminLoginFormInner() {
                 placeholder="multimedia@ukk-unnes.org"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/40 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
               />
             </div>
 
@@ -144,7 +144,7 @@ function AdminLoginFormInner() {
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/40 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
               />
             </div>
 
@@ -197,7 +197,7 @@ function AdminLoginFormInner() {
                 placeholder="multimedia@ukk-unnes.org"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/40 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
               />
             </div>
 

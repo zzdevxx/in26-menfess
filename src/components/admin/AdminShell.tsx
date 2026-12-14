@@ -165,7 +165,7 @@ export function AdminShell({
       >
         <div className="flex items-center justify-between border-b border-[#D8CE73]/15 px-5 py-4">
           <Link href="/admin/dashboard" className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D8CE73]/40 bg-[#24305D] text-[#F5F1AD] shadow-[0_0_15px_rgba(245,241,173,0.18)]">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D8CE73]/40 bg-[#24305D] text-[#F5F1AD]">
               <Stars className="h-4 w-4" />
             </span>
             <div>
@@ -180,7 +180,7 @@ export function AdminShell({
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1.5 text-[#D6E5E5]/70 hover:bg-[#24305D] lg:hidden"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-[#D6E5E5]/70 hover:bg-[#24305D] lg:hidden"
             aria-label="Tutup menu"
           >
             <X className="h-5 w-5" />
@@ -198,10 +198,11 @@ export function AdminShell({
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
                   active
-                    ? "border border-[#D8CE73]/40 bg-[#24305D] text-[#F5F1AD] shadow-[0_0_16px_rgba(216,206,115,0.15)]"
+                    ? "border border-[#D8CE73]/40 bg-[#24305D] font-semibold text-[#F5F1AD]"
                     : "text-[#D6E5E5]/80 hover:bg-[#24305D]/55 hover:text-[#F5F1AD]"
                 }`}
               >
@@ -229,7 +230,7 @@ export function AdminShell({
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/30 bg-rose-950/35 px-3 py-2.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-900/50 disabled:opacity-50"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-rose-400/30 bg-rose-950/35 px-3 py-2.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-900/50 disabled:opacity-50"
           >
             <LogOut className="h-4 w-4" />
             <span>{loggingOut ? "Keluar..." : "Logout"}</span>
@@ -245,8 +246,9 @@ export function AdminShell({
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="rounded-xl border border-[#7084D9]/35 bg-[#24305D]/70 p-2 text-[#D6E5E5] lg:hidden"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[#7084D9]/35 bg-[#24305D]/70 p-2 text-[#D6E5E5] lg:hidden"
                 aria-label="Buka menu"
+                aria-expanded={sidebarOpen}
               >
                 <Menu className="h-5 w-5" />
               </button>

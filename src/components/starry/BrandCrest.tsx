@@ -12,9 +12,10 @@ export function BrandCrest({
   return (
     <div className="inline-flex flex-col items-center gap-2 select-none">
       <div
-        className={`${iconSize} relative flex items-center justify-center rounded-full border border-[#D8CE73]/40 bg-[#24305D]/80 shadow-[0_0_24px_rgba(245,241,173,0.22)]`}
+        className={`${iconSize} relative flex items-center justify-center rounded-full border border-[#D8CE73]/40 bg-[#24305D]/80`}
       >
         <svg
+          aria-hidden="true"
           viewBox="0 0 48 48"
           className="w-3/4 h-3/4 text-[#F5F1AD]"
           fill="none"

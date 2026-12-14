@@ -91,7 +91,7 @@ export default function ResetPasswordPage() {
                   required
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
+                  className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 placeholder:text-[#D6E5E5]/60 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
                   placeholder="Password aktif Anda"
                   autoComplete="current-password"
                 />
@@ -107,7 +107,7 @@ export default function ResetPasswordPage() {
                   minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
+                  className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 placeholder:text-[#D6E5E5]/60 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
                   placeholder="Minimal 8 karakter"
                   autoComplete="new-password"
                 />
@@ -123,7 +123,7 @@ export default function ResetPasswordPage() {
                   minLength={8}
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
-                  className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
+                  className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 placeholder:text-[#D6E5E5]/60 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
                   placeholder="Ulangi password baru"
                   autoComplete="new-password"
                 />

@@ -212,7 +212,7 @@ export function QrCodeStudio({
               <button
                 type="button"
                 onClick={() => downloadRawQrPng(1024)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2.5 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2.5 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>QR PNG 1024px</span>
@@ -220,7 +220,7 @@ export function QrCodeStudio({
               <button
                 type="button"
                 onClick={() => downloadRawQrPng(2048)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2.5 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2.5 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>QR PNG 2048px</span>

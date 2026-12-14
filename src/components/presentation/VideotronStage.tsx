@@ -123,7 +123,7 @@ export function VideotronStage({
       <button
         type="button"
         onClick={toggleFullscreen}
-        className={`fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full border border-[#D8CE73]/40 bg-[#182246]/90 px-4 py-2 text-xs font-semibold text-[#F5F1AD] shadow-lg backdrop-blur-md transition-opacity duration-300 ${
+        className={`fixed right-4 bottom-4 z-50 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#D8CE73]/40 bg-[#182246]/90 px-4 py-2 text-xs font-semibold text-[#F5F1AD] shadow-lg backdrop-blur-md transition-opacity duration-300 ${
           showControls ? "opacity-90 hover:opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >

@@ -118,7 +118,7 @@ export function DrawHistoryTable({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nomor draw, pengirim, penerima, atau pesan..."
-              className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 py-2.5 pl-10 pr-4 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/45 focus:border-[#D8CE73] focus:outline-none"
+              className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 py-2.5 pl-10 pr-4 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none"
             />
           </div>
 
@@ -185,7 +185,7 @@ export function DrawHistoryTable({
                 <tr>
                   <td
                     colSpan={8}
-                    className="px-4 py-12 text-center text-[#D6E5E5]/60"
+                    className="px-4 py-12 text-center text-[#D6E5E5]/70"
                   >
                     Belum ada riwayat pengundian yang tercatat.
                   </td>

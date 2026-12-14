@@ -192,7 +192,7 @@ export function ExportWorkspace({
         </div>
 
         {messages.length === 0 ? (
-          <p className="py-10 text-center text-sm text-[#D6E5E5]/60">
+          <p className="py-10 text-center text-sm text-[#D6E5E5]/70">
             Belum ada pesan berstatus APPROVED, DRAWN, atau READ yang dapat
             diekspor.
           </p>
@@ -211,7 +211,7 @@ export function ExportWorkspace({
                   {messages.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.draw_number
-                        ? `#${String(m.draw_number).padStart(3, "0")} — `
+                        ? `#${String(m.draw_number).padStart(3, "0")}, `
                         : `[${m.status}] `}
                       To: {m.recipient_name} (
                       {m.is_anonymous ? "Anonim" : m.sender_name})
@@ -281,7 +281,7 @@ export function ExportWorkspace({
                     setPreviewLoading(true);
                     setPreviewNonce((n) => n + 1);
                   }}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#7084D9]/45 bg-[#1b244b] px-4 py-2.5 text-xs font-semibold text-[#D6E5E5] hover:border-[#D8CE73]"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#7084D9]/45 bg-[#1b244b] px-4 py-2.5 text-xs font-semibold text-[#D6E5E5] hover:border-[#D8CE73]"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   <span>Refresh Preview</span>
@@ -291,7 +291,7 @@ export function ExportWorkspace({
                   type="button"
                   onClick={handleDownloadJpg}
                   disabled={downloadingJpg || !selectedMessage}
-                  className="gold-glow-btn inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider disabled:opacity-60"
+                  className="gold-glow-btn inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider disabled:opacity-60"
                 >
                   {downloadingJpg ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -403,7 +403,7 @@ export function ExportWorkspace({
             {canCsv && (
               <a
                 href={buildReportUrl("csv")}
-                className="inline-flex items-center gap-2 rounded-full border border-[#D8CE73]/45 bg-[#24305D] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#F5F1AD] hover:bg-[#4154A0]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#D8CE73]/45 bg-[#24305D] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#F5F1AD] hover:bg-[#4154A0]"
               >
                 <FileSpreadsheet className="h-4 w-4" />
                 <span>Download Backup CSV</span>

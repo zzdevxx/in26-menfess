@@ -6,7 +6,6 @@ import {
   Sparkles,
   CheckCircle2,
   XCircle,
-  ArrowRight,
   BookOpenCheck,
   ImageDown,
   MonitorPlay,
@@ -286,7 +285,7 @@ export function RandomDrawConsole({
               </div>
             </div>
 
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#7084D9]/35 bg-[#131a36]/75 px-3.5 py-1.5 text-xs text-[#D6E5E5]">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#7084D9]/35 bg-[#131a36]/75 px-3.5 py-1.5 text-xs text-[#D6E5E5]">
               <input
                 type="checkbox"
                 checked={enableAnimation}
@@ -300,7 +299,7 @@ export function RandomDrawConsole({
           {/* Draw Stage Body */}
           {drawPhase === "idle" && (
             <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#D8CE73]/30 bg-[#131a36]/55 p-8 text-center">
-              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-[#D8CE73]/45 bg-[#24305D] text-[#F5F1AD] shadow-[0_0_28px_rgba(245,241,173,0.22)]">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-[#D8CE73]/45 bg-[#24305D] text-[#F5F1AD]">
                 <Stars className="h-8 w-8" />
               </div>
               <h2 className="font-display text-2xl font-bold tracking-wider text-[#F5F1AD]">
@@ -383,7 +382,7 @@ export function RandomDrawConsole({
                       <strong className="text-[#F5F1AD]">{displaySender}</strong>
                     </p>
                     {candidate.is_anonymous && (
-                      <span className="text-xs text-[#D6E5E5]/60">
+                      <span className="text-xs text-[#D6E5E5]/70">
                         (Pengirim asli: {candidate.sender_name})
                       </span>
                     )}
@@ -397,7 +396,7 @@ export function RandomDrawConsole({
                       type="button"
                       disabled={busy}
                       onClick={handleConfirmDraw}
-                      className="gold-glow-btn inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs font-bold uppercase tracking-wider sm:text-sm"
+                      className="gold-glow-btn inline-flex min-h-11 items-center gap-2 rounded-full px-6 py-3 text-xs font-bold uppercase tracking-wider sm:text-sm"
                     >
                       <CheckCircle2 className="h-4 w-4" />
                       <span>CONFIRM DRAW</span>
@@ -407,7 +406,7 @@ export function RandomDrawConsole({
                       type="button"
                       disabled={busy}
                       onClick={handleCancelSelection}
-                      className="inline-flex items-center gap-2 rounded-full border border-rose-400/45 bg-rose-950/40 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-rose-200 hover:bg-rose-900/50 sm:text-sm"
+                      className="inline-flex items-center gap-2 min-h-11 rounded-xl border border-rose-400/45 bg-rose-950/40 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-rose-200 hover:bg-rose-900/50 sm:text-sm"
                     >
                       <XCircle className="h-4 w-4" />
                       <span>CANCEL SELECTION</span>
@@ -422,7 +421,7 @@ export function RandomDrawConsole({
                         type="button"
                         disabled={busy}
                         onClick={handleMarkAsRead}
-                        className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-indigo-500"
+                        className="inline-flex items-center gap-2 min-h-11 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-indigo-500"
                       >
                         <BookOpenCheck className="h-4 w-4" />
                         <span>MARK AS READ</span>
@@ -433,7 +432,7 @@ export function RandomDrawConsole({
                       type="button"
                       disabled={busy}
                       onClick={handlePublishToVideotron}
-                      className="inline-flex items-center gap-2 rounded-full border border-[#D8CE73]/50 bg-[#24305D] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F5F1AD] hover:bg-[#4154A0]"
+                      className="inline-flex items-center gap-2 min-h-11 rounded-xl border border-[#D8CE73]/50 bg-[#24305D] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F5F1AD] hover:bg-[#4154A0]"
                     >
                       <MonitorPlay className="h-4 w-4" />
                       <span>VIEW PRESENTATION</span>
@@ -444,7 +443,7 @@ export function RandomDrawConsole({
                       onClick={() =>
                         router.push(`/admin/export?messageId=${candidate.id}`)
                       }
-                      className="inline-flex items-center gap-2 rounded-full border border-[#7084D9]/45 bg-[#131a36]/80 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
+                      className="inline-flex items-center gap-2 min-h-11 rounded-xl border border-[#7084D9]/45 bg-[#131a36]/80 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
                     >
                       <ImageDown className="h-4 w-4" />
                       <span>EXPORT JPG</span>
@@ -453,10 +452,9 @@ export function RandomDrawConsole({
                     <button
                       type="button"
                       onClick={handleNextDraw}
-                      className="gold-glow-btn inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold uppercase tracking-wider"
+                      className="gold-glow-btn inline-flex min-h-11 items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold uppercase tracking-wider"
                     >
                       <span>NEXT DRAW</span>
-                      <ArrowRight className="h-4 w-4" />
                     </button>
                   </div>
                 )}
@@ -477,7 +475,7 @@ export function RandomDrawConsole({
         </div>
 
         {recentDraws.length === 0 ? (
-          <p className="text-xs text-[#D6E5E5]/60">
+          <p className="text-xs text-[#D6E5E5]/70">
             Belum ada pesan yang dikonfirmasi pada sesi undian.
           </p>
         ) : (
