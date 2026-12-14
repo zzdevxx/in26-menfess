@@ -16,9 +16,36 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://zzdree.my.id"),
   title: "MENFESS: Natal UKK UNNES 2026",
   description:
     "Kirim pesan hangat, doa, dan ucapan kasih untuk orang-orang terkasih di perayaan Natal UKK UNNES 2026 bertema Starry Night.",
+  alternates: {
+    canonical: "/menfess",
+  },
+  openGraph: {
+    title: "MENFESS: Natal UKK UNNES 2026",
+    description:
+      "Kirim pesan hangat, doa, dan ucapan kasih untuk orang-orang terkasih di perayaan Natal UKK UNNES 2026 bertema Starry Night.",
+    url: "https://zzdree.my.id/menfess",
+    siteName: "Menfess Natal UKK Unnes 2026",
+    type: "website",
+    images: [
+      {
+        url: "/menfess/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Menfess Natal UKK Unnes 2026, tema Starry Night",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MENFESS: Natal UKK UNNES 2026",
+    description:
+      "Kirim pesan hangat, doa, dan ucapan kasih untuk orang-orang terkasih di perayaan Natal UKK UNNES 2026 bertema Starry Night.",
+    images: ["/menfess/og.png"],
+  },
 };
 
 export default function RootLayout({

@@ -3,16 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  Send,
-  User,
-  HeartHandshake,
-  MessageSquareHeart,
-  EyeOff,
-  Loader2,
-  ArrowLeft,
-  Sparkles,
-} from "lucide-react";
+import { Send, EyeOff, Loader2, ArrowLeft } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
 import { apiFetch } from "@/lib/api";
 
@@ -138,7 +129,6 @@ export function SendMenfessForm({
             htmlFor="senderName"
             className="flex items-center gap-2 text-sm font-semibold tracking-wide text-[#F5F1AD]"
           >
-            <User className="h-4 w-4 text-[#D8CE73]" />
             <span>Nama kamu</span>
           </label>
           <span className="text-[11px] text-[#D6E5E5]/70">
@@ -158,11 +148,11 @@ export function SendMenfessForm({
           }
           value={senderName}
           onChange={(e) => setSenderName(e.target.value)}
-          className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-4 py-3.5 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+          className="w-full rounded-lg border border-[#7084D9]/40 bg-[#0F1730] px-4 py-3.5 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
         />
 
         {allowAnonymous && (
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#7084D9]/25 bg-[#1b244b]/60 p-3.5 transition hover:border-[#D8CE73]/40">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-white/10 bg-[#101736] p-4 transition hover:border-[#D8CE73]/40">
             <input
               type="checkbox"
               checked={isAnonymous}
@@ -191,7 +181,6 @@ export function SendMenfessForm({
             htmlFor="recipientName"
             className="flex items-center gap-2 text-sm font-semibold tracking-wide text-[#F5F1AD]"
           >
-            <HeartHandshake className="h-4 w-4 text-[#D8CE73]" />
             <span>Nama penerima</span>
           </label>
           <span className="text-[11px] text-[#D6E5E5]/70">Wajib diisi</span>
@@ -206,7 +195,7 @@ export function SendMenfessForm({
           placeholder="Contoh: Panitia Natal / Kak Ester"
           value={recipientName}
           onChange={(e) => setRecipientName(e.target.value)}
-          className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-4 py-3.5 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+          className="w-full rounded-lg border border-[#7084D9]/40 bg-[#0F1730] px-4 py-3.5 text-sm text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
         />
       </div>
 
@@ -217,7 +206,6 @@ export function SendMenfessForm({
             htmlFor="message"
             className="flex items-center gap-2 text-sm font-semibold tracking-wide text-[#F5F1AD]"
           >
-            <MessageSquareHeart className="h-4 w-4 text-[#D8CE73]" />
             <span>Pesanmu</span>
           </label>
           <span
@@ -242,11 +230,10 @@ export function SendMenfessForm({
           placeholder="Tulis ucapan kasih, doa, apresiasi, atau sukacita Natalmu di sini..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="w-full resize-y rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-4 py-3.5 text-sm leading-relaxed text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+          className="w-full resize-y rounded-lg border border-[#7084D9]/40 bg-[#0F1730] px-4 py-3.5 text-sm leading-relaxed text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
         />
 
-        <p className="flex items-center gap-1.5 text-[11px] text-[#D6E5E5]/65">
-          <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#D8CE73]" />
+        <p className="text-[11px] leading-relaxed text-[#D6E5E5]/70">
           <span>
             Pesan akan melewati pemeriksaan tim Multimedia sebelum dapat diundi
             dan ditampilkan.
@@ -267,7 +254,7 @@ export function SendMenfessForm({
         <button
           type="submit"
           disabled={submitting}
-          className="gold-glow-btn inline-flex w-full items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-bold tracking-[0.14em] uppercase sm:order-2 sm:w-auto"
+          className="gold-glow-btn inline-flex min-h-12 w-full items-center justify-center gap-2.5 px-7 py-3.5 text-sm font-bold sm:order-2 sm:w-auto"
         >
           {submitting ? (
             <>
@@ -277,7 +264,7 @@ export function SendMenfessForm({
           ) : (
             <>
               <Send className="h-4 w-4" />
-              <span>SEND MESSAGE</span>
+              <span>Kirim pesan</span>
             </>
           )}
         </button>

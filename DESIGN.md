@@ -1,57 +1,52 @@
-# DESIGN.md: Arah Desain Menfess Natal UKK UNNES 2026
+# DESIGN.md: Arah Desain Menfess Natal UKK UNNES 2026 (v2, rombak editorial)
 
-Dokumen ini mencatat arah desain yang sudah hidup di kode, supaya keputusan visual punya alasan tertulis (antislop R-31) dan konsisten antar sesi.
+Dokumen ini mencatat arah desain produk. Palet dan pasangan font **tidak berubah** dari v1; yang dirombak adalah komposisi, permukaan, dan suara tipografi.
 
 ## Pembacaan Desain
 
-- **Publik**: microsite acara satu halaman untuk jemaat (mayoritas membuka dari ponsel), bahasa visual *Starry Night* yang sinematik dan sakral, dial ENERGY 2 / RHYTHM 2 / MOTION 2.
-- **Konsol admin**: alat operator Tim Multimedia untuk moderasi, undian, dan kontrol layar LED, bahasa visual yang sama tetapi ditenangkan, dial ENERGY 1 / RHYTHM 1 / MOTION 1.
+- **Publik**: microsite acara satu halaman untuk jemaat (mayoritas membuka dari ponsel), bahasa visual *editorial liturgi*: program Natal cetak yang diterjemahkan ke web. Tinta midnight, serif seremonial hanya untuk judul-judul besar, garis emas tipis sebagai pemisah, komposisi rata kiri yang asimetris. Dial ENERGY 2 / RHYTHM 3 / MOTION 1.
+- **Konsol admin**: alat operator Tim Multimedia. Bahasa yang sama tetapi utilitarian: panel tinta datar, hierarki dengan bobot dan ukuran, judul sentence case. Dial ENERGY 1 / RHYTHM 2 / MOTION 1.
+- **Layar videotron**: panggung editorial 2400×720. Pesan rata kiri di bawah garis emas, nomor draw sebagai numeral hantu berukuran raksasa di kanan bawah.
 
-## Identitas dan Motif
-
-- Tema acara resmi adalah *Starry Night*, jadi bintang, langit malam, dan aksen emas adalah motif identitas produk, bukan dekorasi generik. Bintang kecil yang berkelap adalah pola langit malam yang berulang di semua permukaan.
-- Latar gradien biru malam dipertahankan karena nama tema acara itu sendiri adalah langit berbintang; porsinya dibatasi pada latar halaman, bukan pada setiap komponen.
-- Satu aksen emas (`#D8CE73` / `#F5F1AD`) hanya untuk momen kunci: CTA utama, penanda aktif, dan angka penting. Warna lain (periwinkle `#7084D9`, emerald/amber/rose untuk status) hanya muncul sebagai status fungsional.
-
-## Palet (token di `globals.css`)
+## Palet (tetap, token di `globals.css`)
 
 | Token | Nilai | Peran |
 |---|---|---|
 | midnight-deep | `#131A36` | Latar utama |
-| midnight | `#24305D` | Permukaan kartu dan panel |
+| ink | `#101736` | Latar halaman v2 (sedikit lebih gelap dari midnight-deep) |
+| midnight | `#24305D` | Permukaan panel terang |
+| panel | `#1B244B` | Permukaan kartu datar |
 | royal | `#4154A0` | Hover dan aksen sekunder |
 | periwinkle | `#7084D9` | Teks/ikon sekunder, border redup |
 | ice | `#D6E5E5` | Teks utama di atas navy |
-| gold | `#D8CE73` | Aksen utama, CTA, penanda aktif |
+| gold | `#D8CE73` | Aksen utama, CTA, garis pemisah |
 | starlight | `#F5F1AD` | Aksen terang, angka penting |
 
-Teks kecil redup memakai ice pada opacity 0.70 ke atas di atas midnight (terukur 7.02:1) dan tidak memakai opacity 0.50.
+Teks kecil redup memakai ice pada opacity 0.70 ke atas di atas midnight (terukur 7.02:1).
 
 ## Tipografi
 
-- **Cinzel** untuk display: huruf kapital klasik yang terasa seremonial, cocok untuk perayaan Natal formal. Dipakai untuk judul, bukan untuk body.
-- **Plus Jakarta Sans** untuk body dan UI: sans humanis berbahasa Indonesia yang terbaca baik di layar ponsel.
-- Dua keluarga saja. Angka memakai `tabular-nums`.
+- **Cinzel** hanya untuk display besar: judul publik, judul layar videotron, numeral hantu. Tidak dipakai untuk judul konsol admin.
+- **Plus Jakarta Sans** untuk semua judul konsol, label, body, dan angka data (sentence case, tabular untuk angka).
+- Judul tidak selalu kapital: Cinzel memang berglifa kapital, tetapi teks judul ditulis sebagai kalimat ("Kirim pesanmu", "Share your message") bukan SHOUTING.
+- Warna aksen pada kata tunggal di judul tidak dipakai; penekanan lewat ukuran dan bobot.
 
-## Radius dan Permukaan
+## Permukaan, Radius, dan Bentuk
 
-Skala radius yang disengaja:
-
-- **Penuh (`rounded-full`)**: hanya CTA utama emas (`gold-glow-btn`) sebagai satu-satunya gesture aksen yang disengaja, lingkaran ikon/logo, titik bintang, dan chip status pesan (label status fungsional).
-- **Kontrol (`rounded-xl`, 12px)**: semua tombol sekunder, input, dan nav item.
-- **Kartu (`rounded-2xl` ke atas)**: panel konten dan modal.
-
-Permukaan kartu solid (`#1B244B` sampai `#24305D`) dengan border 1px; blur kaca hanya untuk header lengket konsol admin. Bayangan besar hanya untuk CTA utama dan panel melayang (preview ekspor), bukan untuk semua kartu.
+- Permukaan datar: panel solid `#1B244B` dengan border 1px putih 10 persen. Tanpa blur kaca, tanpa gradien permukaan, tanpa bayangan besar. Blur hanya pada header lengket.
+- Latar halaman: midnight datar dengan satu radial sangat halus di atas dan bidang bintang titik datar. Tanpa orb blur berwarna.
+- Radius satu sistem: kontrol 10px (didefinisikan `.gold-glow-btn` dan `rounded-xl` di tombol sekunder), panel 18px (`.glass-card`), input 12px (`rounded-xl`).
+- CTA utama persegi emas datar `#D8CE73` dengan teks tinta `#161F42`. Bentuk pil tidak dipakai lagi di tombol; lingkaran hanya untuk wadah ikon, titik bintang, dan chip status pesan yang fungsional.
 
 ## Gerak
 
-- Bintang berkelap dengan animasi lambat adalah langit malam yang hidup (MOTION 2 di halaman publik), dimatikan total pada `prefers-reduced-motion`.
-- Animasi masuk satu kali (`animate-reveal`) untuk konten; tidak ada animasi berulang lain di konsol admin (MOTION 1).
+- Bintang berkelap lambat adalah satu-satunya gerak berulang (langit malam), dimatikan total pada `prefers-reduced-motion`.
+- Satu animasi masuk singkat di halaman publik. Konsol admin tanpa animasi masuk.
 
 ## Keputusan yang Dicat dan Alasannya (R-31)
 
-- CTA utama berbentuk pil emas: satu-satunya tombol pil, menandai aksi terpenting di layar (kirim pesan, undi, ekspor).
-- Chip status pesan berbentuk pil: label status fungsional, bukan dekorasi.
-- Ikon bintang di logo: motif tema Starry Night, bukan ikon AI generik.
-- Latar gradien navy + glow bintang: nama tema acara; dibatasi pada latar.
-- Kartu statistik dashboard seragam: operator memindai delapan angka dengan bobot sama; dua kartu sorotan di atasnya membawa hierarki.
+- Halaman publik rata kiri dengan garis emas: terasa seperti program acara cetak, bukan template hero tengah.
+- Informasi acara sebagai baris editorial bernomor dengan hairline: isinya memang dua fakta berurutan (waktu dan anonimitas), bukan kartu fitur.
+- Statistik dashboard sebagai satu strip bersekat, bukan tujuh kartu identik: delapan angka dibaca sebagai satu tabel ringkas oleh operator; dua panel sorotan di atasnya tetap membawa keputusan (periksa antrean, buka undian).
+- Numeral hantu di videotron dan kartu JPG: nomor draw adalah informasi terpenting bagi jemaat yang mencari gilirannya, diberi ukuran panggung tanpa bersaing dengan teks pesan.
+- Bintang titik datar tanpa glow: motif tema Starry Night tetap terbaca sebagai langit malam, tanpa efek neon.

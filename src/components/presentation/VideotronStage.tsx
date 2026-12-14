@@ -118,7 +118,12 @@ export function VideotronStage({
   const msgFontSize = getMessageFontSize(msgText.length);
 
   return (
-    <div className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#0a0f24] select-none">
+    <main className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#0a0f24] select-none">
+      <p className="sr-only">
+        Layar presentasi videotron untuk acara Natal UKK Unnes 2026. Pesan
+        terbaru yang ditayangkan operator tampil di layar ini dan diperbarui
+        setiap lima detik.
+      </p>
       {/* Subtle Fullscreen Toggle (auto-hides) */}
       <button
         type="button"
@@ -205,7 +210,7 @@ export function VideotronStage({
             </div>
 
             {state.is_published && state.show_draw_number && state.draw_number ? (
-              <div className="rounded-full border border-[#D8CE73]/50 bg-[#131a36]/75 px-7 py-2 font-display text-[22px] font-bold tracking-[0.18em] text-[#F5F1AD]">
+              <div className="rounded-lg border border-[#D8CE73]/50 bg-[#131a36]/75 px-7 py-2 font-display text-[22px] font-bold tracking-[0.18em] text-[#F5F1AD]">
                 MENFESS #{String(state.draw_number).padStart(3, "0")}
               </div>
             ) : (
@@ -219,13 +224,14 @@ export function VideotronStage({
           {state.is_published && state.message_text ? (
             <div
               key={state.updated_at || state.message_text}
-              className="relative z-10 my-auto flex flex-col items-center justify-center px-12 text-center animate-reveal"
+              className="relative z-10 my-auto flex max-w-[1900px] flex-col items-start animate-reveal"
             >
+              <span aria-hidden="true" className="mb-8 h-[3px] w-16 bg-[#D8CE73]" />
               <p className="font-display text-[22px] font-semibold tracking-[0.34em] text-[#7084D9]">
                 A MESSAGE FOR YOU
               </p>
 
-              <h1 className="mt-2 font-display text-[46px] font-bold tracking-wide text-[#F5F1AD] drop-shadow-[0_0_20px_rgba(245,241,173,0.3)]">
+              <h1 className="mt-4 font-display text-[46px] font-bold tracking-wide text-[#F5F1AD]">
                 To: {state.recipient_name}
               </h1>
 
@@ -235,21 +241,31 @@ export function VideotronStage({
                   lineHeight: 1.38,
                   overflowWrap: "anywhere",
                 }}
-                className="mt-6 max-w-[1960px] font-medium text-[#D6E5E5]"
+                className="mt-8 max-w-[1700px] font-medium text-[#D6E5E5]"
               >
                 &ldquo;{msgText}&rdquo;
               </p>
             </div>
           ) : (
-            <div className="relative z-10 my-auto flex flex-col items-center justify-center text-center">
-              <h1 className="font-display text-[68px] font-bold tracking-[0.18em] text-[#F5F1AD] drop-shadow-[0_0_32px_rgba(245,241,173,0.35)]">
-                SHARE YOUR MESSAGE
+            <div className="relative z-10 my-auto flex flex-col items-start">
+              <span aria-hidden="true" className="mb-8 h-[3px] w-16 bg-[#D8CE73]" />
+              <h1 className="font-display text-[76px] leading-[1.05] font-bold text-[#F5F1AD]">
+                Share your message
               </h1>
-              <p className="mt-4 font-display text-[32px] italic tracking-wider text-[#D8CE73]">
+              <p className="mt-6 text-[30px] text-[#D6E5E5]/85 italic">
                 &ldquo;A little message can bring a lot of joy.&rdquo;
               </p>
             </div>
           )}
+
+          {state.is_published && state.show_draw_number && state.draw_number ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-[70px] bottom-[110px] font-display text-[330px] leading-none font-bold text-white/[0.045]"
+            >
+              {String(state.draw_number).padStart(3, "0")}
+            </div>
+          ) : null}
 
           {/* Bottom Footer */}
           <div className="relative z-10 flex items-center justify-between">
@@ -270,6 +286,6 @@ export function VideotronStage({
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

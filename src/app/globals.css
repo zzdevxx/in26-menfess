@@ -36,16 +36,21 @@ body {
 
 .starry-surface {
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(112, 132, 217, 0.25), transparent 70%),
-    radial-gradient(ellipse 60% 45% at 85% 20%, rgba(65, 84, 160, 0.28), transparent 65%),
-    radial-gradient(ellipse 55% 45% at 15% 85%, rgba(216, 206, 115, 0.08), transparent 60%),
-    linear-gradient(170deg, #121936 0%, #24305D 48%, #182246 100%);
+    radial-gradient(ellipse 90% 42% at 50% -8%, rgba(65, 84, 160, 0.28), transparent 70%),
+    #101736;
 }
 
+/*
+ * Flat editorial panel. The class name is kept for compatibility with
+ * existing call sites; visually this is a solid ink panel with a hairline
+ * border (DESIGN.md v2). border-radius here intentionally wins over the
+ * rounded-* utilities at call sites so every panel shares one radius.
+ */
 .glass-card {
   background: #1b244b;
-  border: 1px solid rgba(216, 206, 115, 0.18);
-  box-shadow: 0 2px 10px rgba(5, 8, 20, 0.35);
+  border: 1px solid rgba(214, 229, 229, 0.1);
+  border-radius: 18px;
+  box-shadow: none;
 }
 
 @layer base {
@@ -69,21 +74,30 @@ body {
   }
 }
 
+/*
+ * Primary action. Flat gold rectangle; border-radius here intentionally
+ * wins over rounded-full utilities at call sites (one radius system).
+ */
 .gold-glow-btn {
-  background: linear-gradient(135deg, #D8CE73 0%, #F5F1AD 50%, #D8CE73 100%);
-  color: #161F42;
-  box-shadow: 0 8px 28px rgba(216, 206, 115, 0.32);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  background: #d8ce73;
+  color: #161f42;
+  border-radius: 10px;
+  box-shadow: none;
+  transition: transform 0.15s ease, filter 0.15s ease, background-color 0.15s ease;
 }
 
 .gold-glow-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 12px 34px rgba(245, 241, 173, 0.42);
-  filter: brightness(1.03);
+  filter: brightness(1.06);
+}
+
+.gold-glow-btn:active:not(:disabled) {
+  transform: translateY(0);
+  filter: brightness(0.97);
 }
 
 .gold-glow-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 

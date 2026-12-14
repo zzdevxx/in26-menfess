@@ -79,20 +79,6 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
         display: "flex",
       },
     }),
-    // Soft ambient radial glow top
-    React.createElement("div", {
-      style: {
-        position: "absolute",
-        left: "650px",
-        top: "-140px",
-        width: "1100px",
-        height: "360px",
-        borderRadius: "9999px",
-        background:
-          "radial-gradient(circle, rgba(112,132,217,0.28) 0%, rgba(112,132,217,0) 70%)",
-        display: "flex",
-      },
-    }),
     // Star dots
     ...stars.map((s, idx) =>
       React.createElement("div", {
@@ -164,7 +150,7 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
         "div",
         {
           style: {
-            borderRadius: "9999px",
+            borderRadius: "10px",
             border: "1.5px solid rgba(216, 206, 115, 0.55)",
             backgroundColor: "rgba(19, 26, 54, 0.78)",
             padding: "10px 28px",
@@ -186,14 +172,23 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
         style: {
           display: "flex",
           flexDirection: "column",
-          alignItems: "center",
+          alignItems: "flex-start",
           justifyContent: "center",
-          textAlign: "center",
+          textAlign: "left",
           boxSizing: "border-box",
           padding: "0 70px",
           width: "100%",
         },
       },
+      React.createElement("div", {
+        style: {
+          width: "64px",
+          height: "3px",
+          backgroundColor: "#D8CE73",
+          marginBottom: "26px",
+          display: "flex",
+        },
+      }),
       React.createElement(
         "div",
         {
@@ -211,7 +206,7 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
         "div",
         {
           style: {
-            marginTop: "8px",
+            marginTop: "14px",
             fontFamily: "Cinzel",
             fontWeight: 700,
             fontSize: "44px",
@@ -224,18 +219,41 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
         "div",
         {
           style: {
-            marginTop: "22px",
+            marginTop: "26px",
             fontSize: `${msgFontSize}px`,
             fontWeight: 600,
             lineHeight: 1.36,
             color: "#D6E5E5",
-            maxWidth: "1940px",
-            textAlign: "center",
+            maxWidth: "1700px",
+            textAlign: "left",
           },
         },
         `"${input.message}"`
       )
     ),
+    // Ghost draw number
+    ...(input.drawNumber
+      ? [
+          React.createElement(
+            "div",
+            {
+              key: "ghost-draw-number",
+              style: {
+                position: "absolute",
+                right: "70px",
+                bottom: "96px",
+                fontFamily: "Cinzel",
+                fontWeight: 700,
+                fontSize: "320px",
+                lineHeight: 1,
+                color: "rgba(245, 241, 173, 0.05)",
+                display: "flex",
+              },
+            },
+            String(input.drawNumber).padStart(3, "0")
+          ),
+        ]
+      : []),
     // Bottom bar
     React.createElement(
       "div",
