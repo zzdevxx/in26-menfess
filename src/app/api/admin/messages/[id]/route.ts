@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi, logAdminActivity } from "@/lib/auth";
 import { dbOne, dbQuery } from "@/lib/db";
 import { hasPermission } from "@/lib/permissions";
+import { isSameVersion } from "@/lib/message-state";
 import type { MessageRecord } from "@/types/database";
 
 export async function PATCH(
@@ -18,6 +19,8 @@ export async function PATCH(
   const action = String(body?.action || "");
   const reason =
     typeof body?.reason === "string" ? body.reason.trim().slice(0, 300) : null;
+  const expectedUpdatedAt =
+    typeof body?.expectedUpdatedAt === "string" ? body.expectedUpdatedAt : null;
 
   const existing = await dbOne<MessageRecord>(
     `SELECT * FROM public.messages WHERE id = $1`,
@@ -28,6 +31,16 @@ export async function PATCH(
     return NextResponse.json(
       { error: "Pesan tidak ditemukan." },
       { status: 404 }
+    );
+  }
+
+  if (expectedUpdatedAt && !isSameVersion(expectedUpdatedAt, existing.updated_at)) {
+    return NextResponse.json(
+      {
+        error: "Pesan sudah diubah admin lain. Data terbaru ditampilkan.",
+        message: existing,
+      },
+      { status: 409 }
     );
   }
 

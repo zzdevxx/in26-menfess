@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Search,
   Eye,
@@ -27,6 +27,7 @@ import type {
 import { hasPermission } from "@/lib/permissions";
 import { useToast } from "@/components/ui/ToastProvider";
 import { apiFetch } from "@/lib/api";
+import { applyMessageUpdate } from "@/lib/message-state";
 import { ExportMessagesDialog } from "@/components/admin/ExportMessagesDialog";
 
 interface MessagesManagerProps {
@@ -77,6 +78,9 @@ export function MessagesManager({
   const [detailMessage, setDetailMessage] = useState<MessageRecord | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<MessageRecord | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const channelRef = useRef<BroadcastChannel | null>(null);
+  const pendingRef = useRef<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [detailReplies, setDetailReplies] = useState<MessageReplyRecord[]>([]);
   const [repliesLoading, setRepliesLoading] = useState(false);
@@ -101,8 +105,8 @@ export function MessagesManager({
     return () => clearTimeout(timer);
   }, [search]);
 
-  const fetchMessages = useCallback(async () => {
-    setLoading(true);
+  const fetchMessages = useCallback(async (options?: { silent?: boolean }) => {
+    if (!options?.silent) setLoading(true);
     try {
       const qs = new URLSearchParams({
         page: String(page),
@@ -119,7 +123,6 @@ export function MessagesManager({
       const data = await res.json();
       if (!res.ok) {
         showToast(data.error || "Gagal memuat daftar pesan.", "error");
-        setLoading(false);
         return;
       }
 
@@ -129,7 +132,7 @@ export function MessagesManager({
     } catch {
       showToast("Gagal terhubung ke server.", "error");
     } finally {
-      setLoading(false);
+      if (!options?.silent) setLoading(false);
     }
   }, [page, statusFilter, debouncedSearch, dateFrom, dateTo, showDeleted, curatedOnly, showToast]);
 
@@ -138,6 +141,84 @@ export function MessagesManager({
       void fetchMessages();
     }, 0);
     return () => clearTimeout(t);
+  }, [fetchMessages]);
+
+  // Mirror of the server-side list filters, so a patched row disappears from
+  // the view exactly when a refetch would have dropped it.
+  const keepInCurrentView = useCallback(
+    (message: MessageRecord) => {
+      if (showDeleted ? !message.deleted_at : message.deleted_at) return false;
+      if (statusFilter !== "ALL" && message.status !== statusFilter) return false;
+      if (curatedOnly && !message.curated_at) return false;
+      if (dateFrom && message.created_at.slice(0, 10) < dateFrom) return false;
+      if (dateTo && message.created_at.slice(0, 10) > dateTo) return false;
+
+      const needle = debouncedSearch.trim().toLowerCase();
+      if (needle) {
+        const haystack =
+          `${message.sender_name} ${message.recipient_name} ${message.message}`.toLowerCase();
+        if (!haystack.includes(needle)) return false;
+      }
+      return true;
+    },
+    [showDeleted, statusFilter, curatedOnly, dateFrom, dateTo, debouncedSearch]
+  );
+
+  const patchLocalMessage = useCallback(
+    (updated: MessageRecord) => {
+      setMessages((prev) => applyMessageUpdate(prev, updated, keepInCurrentView));
+      setDetailMessage((prev) => (prev && prev.id === updated.id ? updated : prev));
+      setSelectedById((prev) =>
+        prev[updated.id] ? { ...prev, [updated.id]: updated } : prev
+      );
+    },
+    [keepInCurrentView]
+  );
+
+  const patchRef = useRef(patchLocalMessage);
+  useEffect(() => {
+    patchRef.current = patchLocalMessage;
+  }, [patchLocalMessage]);
+
+  // Same-browser tabs: the acting tab patches its own row and broadcasts the
+  // canonical record, so other tabs patch that row without a full refresh.
+  useEffect(() => {
+    if (typeof window === "undefined" || !("BroadcastChannel" in window)) return;
+
+    const channel = new BroadcastChannel("menfess-admin-messages");
+    channel.onmessage = (event: MessageEvent) => {
+      const payload = event.data as {
+        type?: string;
+        message?: MessageRecord;
+      } | null;
+      if (payload?.type !== "message-updated" || !payload.message) return;
+      if (pendingRef.current === payload.message.id) return;
+      patchRef.current(payload.message);
+    };
+    channelRef.current = channel;
+
+    return () => {
+      channel.close();
+      channelRef.current = null;
+    };
+  }, []);
+
+  // Returning to a hidden tab is the only moment we re-check the server, so a
+  // stale tab heals without polling in the background.
+  useEffect(() => {
+    let hiddenAt: number | null = null;
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        hiddenAt = Date.now();
+        return;
+      }
+      if (hiddenAt && Date.now() - hiddenAt > 5000) {
+        void fetchMessages({ silent: true });
+      }
+      hiddenAt = null;
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [fetchMessages]);
 
   async function handleSingleAction(
@@ -232,32 +313,60 @@ export function MessagesManager({
 
   async function handleCurate(msg: MessageRecord) {
     const curate = !msg.curated_at;
-    setActionLoading(true);
+    const optimistic: MessageRecord = {
+      ...msg,
+      curated_at: curate ? new Date().toISOString() : null,
+    };
+
+    // Trust the click: paint immediately, then reconcile with the PATCH response.
+    patchLocalMessage(optimistic);
+    setPendingId(msg.id);
+    pendingRef.current = msg.id;
+
     try {
       const res = await apiFetch(`/api/admin/messages/${msg.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: curate ? "curate" : "uncurate" }),
+        body: JSON.stringify({
+          action: curate ? "curate" : "uncurate",
+          expectedUpdatedAt: msg.updated_at,
+        }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        showToast(data.error || "Gagal memperbarui Pilihan Tayang.", "error");
+
+      if (res.status === 409 && data.message) {
+        patchLocalMessage(data.message as MessageRecord);
+        showToast(
+          "Pesan baru saja diubah admin lain. Tampilan sudah diperbarui.",
+          "info"
+        );
         return;
       }
+
+      if (!res.ok) {
+        patchLocalMessage(msg);
+        showToast(data.error || "Gagal memperbarui Pilihan Tayang.", "error");
+        void fetchMessages({ silent: true });
+        return;
+      }
+
+      const updated = data.message as MessageRecord;
+      patchLocalMessage(updated);
+      channelRef.current?.postMessage({
+        type: "message-updated",
+        message: updated,
+      });
       showToast(
-        curate
-          ? "Pesan ditandai untuk tayang."
-          : "Tanda tayang dibatalkan.",
+        curate ? "Pesan ditandai untuk tayang." : "Tanda tayang dibatalkan.",
         "success"
       );
-      if (detailMessage?.id === msg.id) {
-        setDetailMessage(data.message ?? null);
-      }
-      await fetchMessages();
     } catch {
-      showToast("Terjadi kesalahan jaringan.", "error");
+      patchLocalMessage(msg);
+      showToast("Terjadi kesalahan jaringan. Data dimuat ulang.", "error");
+      void fetchMessages({ silent: true });
     } finally {
-      setActionLoading(false);
+      pendingRef.current = null;
+      setPendingId(null);
     }
   }
 
@@ -431,7 +540,7 @@ export function MessagesManager({
           <div className="flex items-center justify-end gap-2 md:col-span-1">
             <button
               type="button"
-              onClick={fetchMessages}
+              onClick={() => void fetchMessages()}
               title="Muat ulang"
               className="inline-flex h-12 w-12 items-center justify-center rounded-lg border border-[#85878E]/35 bg-[#26272B]/70 text-[#F5F5F6] hover:border-[#C9CACF]"
             >
@@ -709,7 +818,7 @@ export function MessagesManager({
                             msg.status === "APPROVED" && (
                               <button
                                 type="button"
-                                disabled={actionLoading}
+                                disabled={actionLoading || pendingId === msg.id}
                                 onClick={() => handleCurate(msg)}
                                 title={
                                   msg.curated_at
@@ -722,11 +831,15 @@ export function MessagesManager({
                                     : "border-[#85878E]/35 bg-[#1E1F22] text-[#E7E7E9] hover:border-[#C9CACF] hover:text-[#F5F5F6]"
                                 }`}
                               >
-                                <Star
-                                  className={`h-3.5 w-3.5 ${
-                                    msg.curated_at ? "fill-current" : ""
-                                  }`}
-                                />
+                                {pendingId === msg.id ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <Star
+                                    className={`h-3.5 w-3.5 ${
+                                      msg.curated_at ? "fill-current" : ""
+                                    }`}
+                                  />
+                                )}
                               </button>
                             )}
                           <button
@@ -1016,15 +1129,19 @@ export function MessagesManager({
                 detailMessage.status === "APPROVED" && (
                   <button
                     type="button"
-                    disabled={actionLoading}
+                    disabled={actionLoading || pendingId === detailMessage.id}
                     onClick={() => handleCurate(detailMessage)}
                     className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#C9CACF]/45 bg-[#26272B] px-4 py-2 text-xs font-semibold text-[#F5F5F6] hover:bg-[#33343A]"
                   >
-                    <Star
-                      className={`h-4 w-4 ${
-                        detailMessage.curated_at ? "fill-current" : ""
-                      }`}
-                    />
+                    {pendingId === detailMessage.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Star
+                        className={`h-4 w-4 ${
+                          detailMessage.curated_at ? "fill-current" : ""
+                        }`}
+                      />
+                    )}
                     <span>
                       {detailMessage.curated_at
                         ? "Batalkan Tayang"
