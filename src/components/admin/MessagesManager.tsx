@@ -10,6 +10,7 @@ import {
   RotateCcw,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   AlertTriangle,
   Loader2,
   RefreshCw,
@@ -29,6 +30,11 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { apiFetch } from "@/lib/api";
 import { applyMessageUpdate } from "@/lib/message-state";
 import { ExportMessagesDialog } from "@/components/admin/ExportMessagesDialog";
+import { MessageCard, STATUS_BADGE } from "@/components/admin/MessageCard";
+import {
+  BulkActionBar,
+  type BulkAction,
+} from "@/components/admin/BulkActionBar";
 
 interface MessagesManagerProps {
   role: AdminRole;
@@ -39,13 +45,6 @@ interface MessagesManagerProps {
   exportPrefix: string;
 }
 
-const STATUS_BADGE: Record<MessageStatus, string> = {
-  FLAGGED: "border-[#C9CACF]/40 bg-[#C9CACF]/10 text-[#F5F5F6]",
-  APPROVED: "border-[#E7E7E9]/25 bg-[#E7E7E9]/10 text-[#E7E7E9]",
-  REJECTED: "border-rose-400/35 bg-rose-950/30 text-rose-200",
-  DRAWN: "border-[#E7E7E9]/25 bg-[#E7E7E9]/10 text-[#E7E7E9]",
-  READ: "border-[#E7E7E9]/25 bg-[#E7E7E9]/10 text-[#E7E7E9]",
-};
 
 export function MessagesManager({
   role,
@@ -79,6 +78,8 @@ export function MessagesManager({
   const [confirmDelete, setConfirmDelete] = useState<MessageRecord | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [actionMenuId, setActionMenuId] = useState<string | null>(null);
   const channelRef = useRef<BroadcastChannel | null>(null);
   const pendingRef = useRef<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
@@ -96,6 +97,12 @@ export function MessagesManager({
     () => Object.values(selectedById),
     [selectedById]
   );
+  const activeFilterCount =
+    (statusFilter !== "ALL" ? 1 : 0) +
+    (dateFrom ? 1 : 0) +
+    (dateTo ? 1 : 0) +
+    (curatedOnly ? 1 : 0) +
+    (showDeleted ? 1 : 0);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -473,9 +480,31 @@ export function MessagesManager({
   }
 
   return (
-    <div className="space-y-5">
+    <div className={`space-y-5 ${selectedIds.length > 0 ? "pb-32" : ""} md:pb-0`}>
       {/* Filter & Search Bar */}
       <div className="glass-card rounded-2xl p-4">
+        <button
+          type="button"
+          onClick={() => setFiltersOpen((open) => !open)}
+          aria-expanded={filtersOpen}
+          className="mb-3 flex min-h-11 w-full items-center justify-between rounded-lg border border-[#85878E]/35 bg-[#101113]/80 px-3 text-xs font-semibold text-[#E7E7E9] md:hidden"
+        >
+          <span className="inline-flex items-center gap-2">
+            <Filter className="h-3.5 w-3.5" />
+            Filter &amp; opsi
+            {activeFilterCount > 0 && (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C9CACF] px-1.5 text-[10px] font-bold text-[#17181A]">
+                {activeFilterCount}
+              </span>
+            )}
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 transition-transform ${
+              filtersOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="relative md:col-span-5">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#85878E]" />
@@ -489,7 +518,9 @@ export function MessagesManager({
           </div>
 
           {!lockStatusFilter && (
-            <div className="md:col-span-2">
+            <div
+              className={`${filtersOpen ? "" : "hidden"} md:col-span-2 md:block`}
+            >
               <div className="relative">
                 <Filter className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#85878E]" />
                 <select
@@ -511,7 +542,9 @@ export function MessagesManager({
             </div>
           )}
 
-          <div className="md:col-span-2">
+          <div
+            className={`${filtersOpen ? "" : "hidden"} md:col-span-2 md:block`}
+          >
             <input
               type="date"
               value={dateFrom}
@@ -524,7 +557,9 @@ export function MessagesManager({
             />
           </div>
 
-          <div className="md:col-span-2">
+          <div
+            className={`${filtersOpen ? "" : "hidden"} md:col-span-2 md:block`}
+          >
             <input
               type="date"
               value={dateTo}
@@ -549,7 +584,11 @@ export function MessagesManager({
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#E7E7E9]/70">
+        <div
+          className={`mt-3 ${
+            filtersOpen ? "flex" : "hidden"
+          } flex-wrap items-center justify-between gap-3 text-xs text-[#E7E7E9]/70 md:flex`}
+        >
           <span>
             Menampilkan{" "}
             <strong className="text-[#F5F5F6]">{messages.length}</strong> dari{" "}
@@ -602,7 +641,7 @@ export function MessagesManager({
 
       {/* Bulk Action Bar */}
       {selectedIds.length > 0 && (canModerate || canExport) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C9CACF]/40 bg-[#26272B]/90 px-4 py-3 text-xs">
+        <div className="hidden flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C9CACF]/40 bg-[#26272B]/90 px-4 py-3 text-xs md:flex">
           <span className="font-semibold text-[#F5F5F6]">
             {selectedIds.length} pesan dipilih
             {canExport && selectedIds.length > 5 && (
@@ -696,8 +735,91 @@ export function MessagesManager({
         </div>
       )}
 
+      {/* Mobile cards */}
+      <div className="space-y-3 md:hidden">
+        {showSelection && messages.length > 0 && (
+          <div className="flex items-center justify-between rounded-xl border border-[#85878E]/25 bg-[#101113]/60 px-3 py-2 text-xs text-[#E7E7E9]/75">
+            <label htmlFor="select-all-mobile" className="font-semibold">
+              Pilih semua di halaman ini
+            </label>
+            <input
+              id="select-all-mobile"
+              type="checkbox"
+              checked={
+                messages.length > 0 &&
+                messages.every((m) => Boolean(selectedById[m.id]))
+              }
+              onChange={(e) => toggleAll(e.target.checked)}
+              className="h-5 w-5 rounded border-[#85878E] bg-[#101113]"
+            />
+          </div>
+        )}
+
+        {loading ? (
+          <div className="glass-card rounded-2xl px-4 py-10 text-center text-sm text-[#E7E7E9]/65">
+            <Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin text-[#C9CACF]" />
+            Memuat data pesan...
+          </div>
+        ) : messages.length === 0 ? (
+          <div className="glass-card rounded-2xl px-4 py-10 text-center text-sm text-[#E7E7E9]/70">
+            Tidak ada pesan yang cocok dengan filter saat ini.
+          </div>
+        ) : (
+          messages.map((msg) => (
+            <MessageCard
+              key={msg.id}
+              msg={msg}
+              role={role}
+              actionLoading={actionLoading}
+              pending={pendingId === msg.id}
+              menuOpen={actionMenuId === msg.id}
+              selected={Boolean(selectedById[msg.id])}
+              showDeleted={showDeleted}
+              showSelection={showSelection}
+              canModerate={canModerate}
+              canDelete={canDelete}
+              canRestore={canRestore}
+              onSelect={toggleOne}
+              onOpenDetail={openDetail}
+              onCurate={handleCurate}
+              onSingleAction={handleSingleAction}
+              onDelete={setConfirmDelete}
+              onToggleMenu={(id) =>
+                setActionMenuId((prev) => (prev === id ? null : id))
+              }
+            />
+          ))
+        )}
+
+        <div className="flex items-center justify-between gap-2 text-xs text-[#E7E7E9]/75">
+          <span>
+            Halaman {page} dari {totalPages}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[#85878E]/35 bg-[#1E1F22] px-3 py-1.5 disabled:opacity-40"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              <span>Sebelumnya</span>
+            </button>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[#85878E]/35 bg-[#1E1F22] px-3 py-1.5 disabled:opacity-40"
+            >
+              <span>Berikutnya</span>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* Table */}
-      <div className="glass-card overflow-hidden rounded-2xl">
+      <div className="glass-card hidden overflow-hidden rounded-2xl md:block">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-xs sm:text-sm">
             <thead className="border-b border-[#C9CACF]/15 bg-[#101113]/80 text-[11px] uppercase tracking-wider text-[#C9CACF]">
@@ -946,6 +1068,21 @@ export function MessagesManager({
           </div>
         </div>
       </div>
+
+      {selectedIds.length > 0 && (
+        <BulkActionBar
+          count={selectedIds.length}
+          canModerate={canModerate}
+          canDelete={canDelete}
+          canExport={canExport}
+          canRestore={canRestore}
+          showDeleted={showDeleted}
+          actionLoading={actionLoading}
+          onClear={() => setSelectedById({})}
+          onExport={() => setExportOpen(true)}
+          onAction={(action: BulkAction) => handleBulkAction(action)}
+        />
+      )}
 
       {/* Detail Modal */}
       {detailMessage && (
