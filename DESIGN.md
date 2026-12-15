@@ -50,6 +50,8 @@ Bahasa bentuk publik hanya empat: kartu membulat, lingkaran (segel, medali logo,
 
 Field publik memakai garis bawah, bukan kotak, dengan border navy 50% agar tetap memenuhi kontras non-teks 3:1. Tombol utama publik adalah bidang navy solid dengan teks krem; emas tidak dipakai sebagai teks di atas krem karena kontrasnya rendah.
 
+Dinding pesan memakai kartu yang sama, tanpa bentuk baru: pesan utama, maksimal 3 reply dengan garis vertikal tipis, lalu tautan teks ke thread. Halaman thread memakai satu kartu panjang dengan form balasan di dalamnya.
+
 ## Gerak
 
 - Hanya fade masuk singkat 0.35 detik pada konten (`animate-reveal`), dimatikan pada `prefers-reduced-motion`.

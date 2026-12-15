@@ -9,7 +9,8 @@ Sistem Menfess untuk perayaan Natal UKK UNNES 2026. Jemaat mengirim pesan lewat 
 3. Saat sesi Menfess berlangsung, QR ditampilkan lagi dengan salinan sesi Menfess.
 4. Jemaat scan QR, mengisi **dari siapa**, **untuk siapa**, dan **pesan**, lalu menekan **Kirim pesan**.
 5. Setelah terkirim, jemaat dapat memilih **Kirim pesan lagi** atau **Selesai**. Tidak ada opsi anonim, setiap pesan membawa nama pengirim.
-6. Tim Multimedia membuka menu **Messages**, memilih maksimal 5 pesan terbaik, menekan **Export JPG**, lalu mengunduh gambar 2400 x 720 px satu per satu atau sebagai ZIP. Hasilnya langsung bisa dimasukkan ke Resolume.
+6. Pesan yang lolos filter langsung tayang di dinding `/wall`. Jemaat dapat membalas pesan utama; maksimal 3 reply pertama tampil di kartu, sisanya di halaman thread.
+7. Tim acara menandai pesan pilihannya sebagai **Pilihan Tayang** di menu Messages. Tim Multimedia membuka admin yang sama, memfilter Pilihan Tayang, mengekspor maksimal 5 pesan sebagai JPG 2400 x 720, lalu memasukkannya ke Resolume tanpa perlu bertukar file manual.
 
 Tiga sesi QR tersedia di menu Design: **Sesi 1 · Pintu masuk**, **Sesi 2 · Awal acara**, dan **Sesi 3 · Sesi Menfess**. QR-nya sama, teks dan konteks penayangannya yang berbeda.
 
@@ -17,13 +18,17 @@ Tiga sesi QR tersedia di menu Design: **Sesi 1 · Pintu masuk**, **Sesi 2 · Awa
 
 - `/` dan `/send`: form Menfess. Nama pengirim, nama penerima, dan isi pesan wajib diisi.
 - `/success`: konfirmasi setelah mengirim, dengan pilihan kirim lagi atau selesai.
+- `/wall`: dinding pesan yang sudah tayang, 20 pesan per halaman. Tiap kartu menampilkan maksimal 3 reply pertama.
+- `/wall/[id]`: thread satu pesan dengan seluruh reply dan form balasan.
+
+Pesan yang lolos filter otomatis berstatus `APPROVED` dan langsung tampil. Hanya pesan yang ditandai filter yang disembunyikan sampai ditinjau admin.
 
 ## Portal admin
 
 Buka `/admin`. Jika sudah login, halaman langsung masuk ke dashboard. Jika belum, diarahkan ke halaman login. Menu yang tersedia:
 
-- **Dashboard**: ringkasan jumlah pesan dan aktivitas terbaru.
-- **Messages**: semua pesan, filter status, pencarian, moderasi, dan export JPG 2400 x 720 untuk maksimal 5 pesan sekaligus.
+- **Dashboard**: ringkasan jumlah pesan, Pilihan Tayang, dan aktivitas terbaru.
+- **Messages**: semua pesan, filter status dan Pilihan Tayang, pencarian, moderasi, panel reply, serta export JPG 2400 x 720 untuk maksimal 5 pesan sekaligus.
 - **Design**: QR utama, pamflet cetak 1080 x 1920, dan videotron 2400 x 720 untuk tiga sesi.
 - **Settings**: hanya untuk Super Admin. Berisi nama acara, URL QR, batas karakter, filter kata, dan manajemen akun Tim Multimedia.
 
@@ -57,7 +62,7 @@ npm install
 
 2. Salin `.env.example` menjadi `.env.local` dan lengkapi kredensial Neon PostgreSQL.
 
-3. Jalankan migrasi SQL di `db/migrations/001_initial_schema.sql` dan `db/migrations/002_no_anonymous.sql`.
+3. Jalankan migrasi SQL berurutan di `db/migrations/001_initial_schema.sql`, `002_no_anonymous.sql`, dan `003_public_wall_replies_curation.sql`.
 
 4. Jalankan development server:
 

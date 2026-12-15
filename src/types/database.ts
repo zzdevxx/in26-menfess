@@ -1,10 +1,11 @@
 export type MessageStatus =
-  | "PENDING"
   | "FLAGGED"
   | "APPROVED"
   | "REJECTED"
   | "DRAWN"
   | "READ";
+
+export type ReplyStatus = "APPROVED" | "FLAGGED" | "REJECTED";
 
 export type AdminRole = "super_admin" | "moderator" | "operator";
 
@@ -30,6 +31,42 @@ export interface MessageRecord {
   drawn_at: string | null;
   read_at: string | null;
   deleted_at: string | null;
+  curated_at: string | null;
+  curated_by: string | null;
+  report_count: number;
+  last_reported_at: string | null;
+}
+
+export interface MessageReplyRecord {
+  id: string;
+  message_id: string;
+  sender_name: string;
+  message: string;
+  status: ReplyStatus;
+  moderation_reason: string | null;
+  moderation_metadata: ModerationMetadata | null;
+  report_count: number;
+  last_reported_at: string | null;
+  created_at: string;
+  deleted_at: string | null;
+}
+
+/** Proyeksi aman untuk dinding publik. Tidak pernah memuat status atau metadata moderasi. */
+export interface PublicReply {
+  id: string;
+  sender_name: string;
+  message: string;
+  created_at: string;
+}
+
+export interface PublicMessage {
+  id: string;
+  sender_name: string;
+  recipient_name: string;
+  message: string;
+  created_at: string;
+  reply_count: number;
+  replies: PublicReply[];
 }
 
 export interface AdminUserRecord {

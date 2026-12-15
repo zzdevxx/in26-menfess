@@ -4,12 +4,13 @@ import {
   evaluateMessageModeration,
   normalizeModerationText,
 } from "@/lib/moderation";
-import { validateMenfessPayload } from "@/lib/validation";
+import { validateMenfessPayload, validateReplyPayload, REPLY_MAX_LENGTH } from "@/lib/validation";
 import { hasPermission } from "@/lib/permissions";
 import { resolveSenderLine } from "@/lib/export-jpg";
+import { decodeCursor, encodeCursor } from "@/lib/public-messages";
 
 describe("Moderation Engine & Normalization", () => {
-  it("approves clean warm Christmas messages as PENDING (not FLAGGED)", () => {
+  it("approves clean warm Christmas messages (not FLAGGED)", () => {
     const res = evaluateMessageModeration({
       senderName: "Daniel",
       recipientName: "Tim Pelayanan UKK UNNES",
@@ -18,7 +19,7 @@ describe("Moderation Engine & Normalization", () => {
     });
 
     expect(res.flagged).toBe(false);
-    expect(res.initialStatus).toBe("PENDING");
+    expect(res.initialStatus).toBe("APPROVED");
     expect(res.reasons).toHaveLength(0);
   });
 
@@ -126,6 +127,44 @@ describe("Input Validation & Sanitization", () => {
     expect(tooLong.ok).toBe(false);
   });
 
+});
+
+describe("Reply validation & cursors", () => {
+  it("accepts a valid reply and rejects bad input", () => {
+    const ok = validateReplyPayload({
+      senderName: "Daniel",
+      message: "Selamat Natal, kiranya berkat menyertaimu.",
+    });
+    expect(ok.ok).toBe(true);
+
+    expect(
+      validateReplyPayload({ senderName: "   ", message: "Halo" }).ok
+    ).toBe(false);
+    expect(
+      validateReplyPayload({
+        senderName: "Daniel",
+        message: "A".repeat(REPLY_MAX_LENGTH + 1),
+      }).ok
+    ).toBe(false);
+    expect(
+      validateReplyPayload({
+        senderName: "Daniel",
+        message: "Halo",
+        website: "https://bot.example",
+      }).ok
+    ).toBe(false);
+  });
+
+  it("round-trips wall cursors and rejects malformed ones", () => {
+    const id = "ec661a76-f13c-4885-aeff-fbece0b64935";
+    const createdAt = "2026-12-15T00:00:00.000Z";
+    expect(decodeCursor(encodeCursor(createdAt, id))).toEqual({
+      createdAt,
+      id,
+    });
+    expect(decodeCursor("bukan-cursor")).toBeNull();
+    expect(decodeCursor(null)).toBeNull();
+  });
 });
 
 describe("Role-Based Access Matrix", () => {

@@ -25,6 +25,7 @@ export async function GET(req: NextRequest) {
   const dateTo = sp.get("dateTo") || "";
   const showDeleted =
     sp.get("deleted") === "true" && auth.admin.role === "super_admin";
+  const curatedOnly = sp.get("curated") === "true";
 
   const conditions: string[] = [];
   const params: unknown[] = [];
@@ -34,6 +35,9 @@ export async function GET(req: NextRequest) {
   if (status && status !== "ALL") {
     params.push(status);
     conditions.push(`status = $${params.length}`);
+  }
+  if (curatedOnly) {
+    conditions.push("curated_at IS NOT NULL");
   }
   if (dateFrom) {
     params.push(`${dateFrom}T00:00:00.000Z`);
@@ -105,6 +109,34 @@ export async function PATCH(req: NextRequest) {
       { error: "Pilih minimal satu pesan untuk aksi massal." },
       { status: 400 }
     );
+  }
+
+  if (action === "curate" || action === "uncurate") {
+    const curate = action === "curate";
+    const placeholders = idPlaceholders(ids, 3);
+    const updated = await dbQuery<{ id: string }>(
+      `UPDATE public.messages
+          SET curated_at = $1::timestamptz,
+              curated_by = $2::uuid
+        WHERE id IN (${placeholders})
+          AND status = 'APPROVED'
+          AND deleted_at IS NULL
+        RETURNING id`,
+      [
+        curate ? new Date().toISOString() : null,
+        curate ? auth.admin.id : null,
+        ...ids,
+      ]
+    );
+
+    await logAdminActivity({
+      adminId: auth.admin.id,
+      action: curate ? "BULK_CURATE" : "BULK_UNCURATE",
+      description: `${curate ? "Menandai" : "Membatalkan"} ${updated.length} pesan sebagai Pilihan Tayang`,
+      metadata: { ids: updated.map((r) => r.id) },
+    });
+
+    return NextResponse.json({ updatedCount: updated.length });
   }
 
   if (action === "approve" || action === "reject") {

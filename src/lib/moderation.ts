@@ -2,7 +2,7 @@ import type { ModerationMetadata } from "@/types/database";
 
 export interface ModerationResult {
   flagged: boolean;
-  initialStatus: "PENDING" | "FLAGGED";
+  initialStatus: "APPROVED" | "FLAGGED";
   reasons: string[];
   metadata: ModerationMetadata;
   normalizedText: string;
@@ -172,7 +172,7 @@ export function evaluateMessageModeration(params: {
   if (params.autoModerationEnabled === false) {
     return {
       flagged: false,
-      initialStatus: "PENDING",
+      initialStatus: "APPROVED",
       reasons: [],
       normalizedText: normalized,
       metadata: {
@@ -292,7 +292,7 @@ export function evaluateMessageModeration(params: {
 
   return {
     flagged,
-    initialStatus: flagged ? "FLAGGED" : "PENDING",
+    initialStatus: flagged ? "FLAGGED" : "APPROVED",
     reasons,
     normalizedText: normalized,
     metadata: {

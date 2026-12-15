@@ -5,24 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
 import { apiFetch } from "@/lib/api";
-
-// A stable per-device id keeps the rate limit fair when hundreds of phones
-// share the venue Wi-Fi and therefore one public IP address.
-function getDeviceId(): string {
-  const key = "ukk-device-id";
-  try {
-    const existing = window.localStorage.getItem(key);
-    if (existing) return existing;
-    const next =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `dev-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    window.localStorage.setItem(key, next);
-    return next;
-  } catch {
-    return "";
-  }
-}
+import { getDeviceId } from "@/lib/device";
 
 export function SendMenfessForm({ maxLength }: { maxLength: number }) {
   const router = useRouter();
@@ -37,7 +20,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
 
   const remaining = maxLength - message.length;
   const nearLimit = remaining <= Math.max(30, Math.floor(maxLength * 0.12));
-  const inputClass = "ink-field";
+  const inputClass = "ink-field placeholder:text-sm";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -99,7 +82,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-7" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website-hp">Website</label>
         <input
@@ -122,55 +105,57 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
         </div>
       )}
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <label
-            htmlFor="senderName"
-            className="text-[15px] font-semibold text-[#161d39]"
-          >
-            <span>Dari siapa</span>
-          </label>
-          <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#161d39]/70">
-            Wajib
-          </span>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="senderName"
+              className="text-sm font-semibold text-[#161d39]"
+            >
+              <span>Dari siapa</span>
+            </label>
+            <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#161d39]/70">
+              Wajib
+            </span>
+          </div>
+          <input
+            id="senderName"
+            name="senderName"
+            type="text"
+            required
+            maxLength={80}
+            autoComplete="name"
+            placeholder="Jemaat Natal atau anggota UKK"
+            value={senderName}
+            onChange={(e) => setSenderName(e.target.value)}
+            className={inputClass}
+          />
         </div>
-        <input
-          id="senderName"
-          name="senderName"
-          type="text"
-          required
-          maxLength={80}
-          autoComplete="name"
-          placeholder="Contoh: Daniel atau Kak Ester"
-          value={senderName}
-          onChange={(e) => setSenderName(e.target.value)}
-          className={inputClass}
-        />
-      </div>
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <label
-            htmlFor="recipientName"
-            className="text-[15px] font-semibold text-[#161d39]"
-          >
-            <span>Untuk siapa</span>
-          </label>
-          <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#161d39]/70">
-            Wajib
-          </span>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="recipientName"
+              className="text-sm font-semibold text-[#161d39]"
+            >
+              <span>Untuk siapa</span>
+            </label>
+            <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#161d39]/70">
+              Wajib
+            </span>
+          </div>
+          <input
+            id="recipientName"
+            name="recipientName"
+            type="text"
+            required
+            maxLength={80}
+            placeholder="Panitia Natal atau nama yang dituju"
+            value={recipientName}
+            onChange={(e) => setRecipientName(e.target.value)}
+            className={inputClass}
+          />
         </div>
-        <input
-          id="recipientName"
-          name="recipientName"
-          type="text"
-          required
-          maxLength={80}
-          placeholder="Contoh: Panitia Natal atau Kak Ester"
-          value={recipientName}
-          onChange={(e) => setRecipientName(e.target.value)}
-          className={inputClass}
-        />
       </div>
 
       <div className="space-y-2">
@@ -197,12 +182,12 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
           id="message"
           name="message"
           required
-          rows={5}
+          rows={4}
           maxLength={maxLength}
           placeholder="Tulis ucapan kasih, doa, apresiasi, atau sukacita Natalmu di sini..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className={`${inputClass} min-h-40 resize-y leading-relaxed`}
+          className={`${inputClass} min-h-28 resize-y leading-relaxed`}
         />
       </div>
 

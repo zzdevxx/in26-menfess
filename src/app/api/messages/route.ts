@@ -6,13 +6,21 @@ import {
   validateMenfessPayload,
 } from "@/lib/validation";
 import { evaluateMessageModeration } from "@/lib/moderation";
+import { getDeviceId, getClientIp } from "@/lib/request";
+import { getWallPage } from "@/lib/public-messages";
 
-function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
+export async function GET(req: NextRequest) {
+  try {
+    const page = await getWallPage(req.nextUrl.searchParams.get("cursor"));
+    return NextResponse.json(page, {
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Gagal memuat dinding pesan." },
+      { status: 500 }
+    );
   }
-  return req.headers.get("x-real-ip") || "unknown";
 }
 
 interface RateLimitRow {
@@ -62,11 +70,7 @@ export async function POST(req: NextRequest) {
 
     // Rate limit per device, not per IP: a venue Wi-Fi puts every phone behind
     // one public address, and an IP-only bucket would lock the whole crowd out.
-    const rawDeviceId = (body as Record<string, unknown> | null)?.deviceId;
-    const deviceId =
-      typeof rawDeviceId === "string"
-        ? rawDeviceId.replace(/[^a-zA-Z0-9-]/g, "").slice(0, 64)
-        : "";
+    const deviceId = getDeviceId(body);
     const limiterKey = hashForRateLimit(
       `${getClientIp(req)}:${deviceId || "no-device"}`
     );

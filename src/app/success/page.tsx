@@ -29,8 +29,8 @@ export default function SuccessPage() {
               Terima kasih sudah berbagi kasih dan sukacita di Natal ini.
             </p>
             <p className="mt-2 text-[13px] leading-relaxed text-[#161d39]/70">
-              Tim Multimedia akan memeriksa pesanmu sebelum dibacakan atau
-              ditampilkan di videotron.
+              Pesanmu langsung masuk ke dinding. Tim Multimedia dapat
+              menyembunyikan pesan yang melanggar aturan.
             </p>
 
             <SuccessActions />

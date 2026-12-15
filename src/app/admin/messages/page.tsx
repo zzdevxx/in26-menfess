@@ -7,7 +7,6 @@ import type { MessageStatus } from "@/types/database";
 export const dynamic = "force-dynamic";
 
 const STATUSES: MessageStatus[] = [
-  "PENDING",
   "FLAGGED",
   "APPROVED",
   "REJECTED",
@@ -18,7 +17,7 @@ const STATUSES: MessageStatus[] = [
 export default async function AllMessagesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; curated?: string }>;
 }) {
   const [admin, settings, params] = await Promise.all([
     requireAdminPage("view_messages"),
@@ -42,6 +41,7 @@ export default async function AllMessagesPage({
       <MessagesManager
         role={admin.role}
         defaultStatus={status}
+        defaultCurated={params.curated === "1"}
         eventName={settings.event_name}
         exportPrefix={settings.export_prefix}
       />

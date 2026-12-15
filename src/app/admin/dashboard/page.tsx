@@ -1,12 +1,12 @@
 import Link from "next/link";
 import {
   Mail,
-  Clock,
   CheckCircle2,
   AlertTriangle,
   XCircle,
   Activity,
   QrCode,
+  Star,
 } from "lucide-react";
 import { requireAdminPage } from "@/lib/auth";
 import { dbQuery, isDbConfigured } from "@/lib/db";
@@ -51,7 +51,7 @@ function actionLabel(action: string): string {
 
 interface DashboardCountRow {
   total: number;
-  pending: number;
+  curated: number;
   approved: number;
   flagged: number;
   rejected: number;
@@ -70,7 +70,7 @@ async function loadDashboardData() {
   const empty = {
     counts: {
       total: 0,
-      pending: 0,
+      curated: 0,
       approved: 0,
       flagged: 0,
       rejected: 0,
@@ -88,7 +88,7 @@ async function loadDashboardData() {
       dbQuery<DashboardCountRow>(
         `SELECT
            count(*)::int AS total,
-           count(*) FILTER (WHERE status = 'PENDING')::int AS pending,
+           count(*) FILTER (WHERE curated_at IS NOT NULL)::int AS curated,
            count(*) FILTER (WHERE status = 'APPROVED')::int AS approved,
            count(*) FILTER (WHERE status = 'FLAGGED')::int AS flagged,
            count(*) FILTER (WHERE status = 'REJECTED')::int AS rejected,
@@ -152,12 +152,12 @@ export default async function AdminDashboardPage({
   const { counts, dailyPoints, recentLogs } = await loadDashboardData();
   const resolvedParams = await searchParams;
 
-  const unmoderatedCount = counts.pending + counts.flagged;
-  const readyToDrawCount = counts.approved;
+  const unmoderatedCount = counts.flagged;
+  const curatedCount = counts.curated;
 
   const statCards = [
     { label: "Total pesan", value: counts.total, icon: Mail },
-    { label: "Menunggu", value: counts.pending, icon: Clock },
+    { label: "Pilihan Tayang", value: counts.curated, icon: Star },
     { label: "Disetujui", value: counts.approved, icon: CheckCircle2 },
     { label: "Ditandai filter", value: counts.flagged, icon: AlertTriangle },
     { label: "Ditolak", value: counts.rejected, icon: XCircle },
@@ -199,18 +199,18 @@ export default async function AdminDashboardPage({
         <div className="glass-card flex items-center justify-between rounded-2xl p-5">
           <div>
             <p className="text-xs font-medium text-[#d8cf74]">
-              Belum dimoderasi
+              Ditandai filter
             </p>
             <p className="mt-1 font-display text-3xl font-bold text-[#f6f1ad] tabular-nums">
               {unmoderatedCount}
             </p>
             <p className="mt-1 text-xs text-[#d6e6e6]/65">
-              Pesan yang menunggu pemeriksaan
+              Pesan yang disembunyikan sampai ditinjau
             </p>
           </div>
           {hasPermission(admin.role, "view_messages") && (
             <Link
-              href="/admin/messages?status=PENDING"
+              href="/admin/messages?status=FLAGGED"
               className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
             >
               <span>Periksa</span>
@@ -221,18 +221,18 @@ export default async function AdminDashboardPage({
         <div className="glass-card flex items-center justify-between rounded-2xl p-5">
           <div>
             <p className="text-xs font-medium text-[#d6e6e6]/70">
-              Disetujui
+              Pilihan Tayang
             </p>
             <p className="mt-1 font-display text-3xl font-bold text-[#f6f1ad] tabular-nums">
-              {readyToDrawCount}
+              {curatedCount}
             </p>
             <p className="mt-1 text-xs text-[#d6e6e6]/65">
-              Pesan lolos moderasi, siap dipilih untuk videotron
+              Dipilih tim acara untuk videotron
             </p>
           </div>
           {hasPermission(admin.role, "view_messages") && (
             <Link
-              href="/admin/messages?status=APPROVED"
+              href="/admin/messages?curated=1"
               className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
             >
               <span>Lihat pesan</span>

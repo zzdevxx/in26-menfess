@@ -97,4 +97,58 @@ export function hashForRateLimit(value: string): string {
   return crypto.createHmac("sha256", salt).update(value).digest("hex");
 }
 
+export const REPLY_MAX_LENGTH = 300;
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: string): boolean {
+  return UUID_PATTERN.test(value);
+}
+
+export interface SanitizedReplyInput {
+  senderName: string;
+  message: string;
+}
+
+export function validateReplyPayload(
+  raw: unknown,
+  options: { maxLength: number } = { maxLength: REPLY_MAX_LENGTH }
+): { ok: true; data: SanitizedReplyInput } | { ok: false; error: string } {
+  if (!raw || typeof raw !== "object") {
+    return { ok: false, error: "Format payload tidak valid." };
+  }
+
+  const body = raw as Record<string, unknown>;
+
+  if (typeof body.website === "string" && body.website.trim().length > 0) {
+    return { ok: false, error: "Permintaan ditolak oleh sistem anti-spam." };
+  }
+
+  const senderName =
+    typeof body.senderName === "string"
+      ? sanitizePlainText(body.senderName)
+      : "";
+  const message =
+    typeof body.message === "string" ? sanitizePlainText(body.message) : "";
+
+  if (senderName.length < 1) {
+    return { ok: false, error: "Nama pengirim wajib diisi." };
+  }
+  if (senderName.length > 80) {
+    return { ok: false, error: "Nama pengirim maksimal 80 karakter." };
+  }
+  if (message.length < 2) {
+    return { ok: false, error: "Isi reply terlalu singkat (minimal 2 karakter)." };
+  }
+  if (message.length > options.maxLength) {
+    return {
+      ok: false,
+      error: `Isi reply melebihi batas ${options.maxLength} karakter.`,
+    };
+  }
+
+  return { ok: true, data: { senderName, message } };
+}
+
 

@@ -71,6 +71,36 @@ export async function PATCH(
     );
   }
 
+  if (action === "curate" || action === "uncurate") {
+    const curate = action === "curate";
+    const updated = await dbOne<MessageRecord>(
+      `UPDATE public.messages
+          SET curated_at = $1::timestamptz,
+              curated_by = $2::uuid
+        WHERE id = $3 AND status = 'APPROVED' AND deleted_at IS NULL
+        RETURNING *`,
+      [curate ? new Date().toISOString() : null, curate ? auth.admin.id : null, id]
+    );
+
+    if (!updated) {
+      return NextResponse.json(
+        { error: "Hanya pesan APPROVED yang dapat ditandai tayang." },
+        { status: 400 }
+      );
+    }
+
+    await logAdminActivity({
+      adminId: auth.admin.id,
+      action: curate ? "MESSAGE_CURATED" : "MESSAGE_UNCURATED",
+      targetId: id,
+      description: `${
+        curate ? "Menandai" : "Membatalkan"
+      } pesan untuk ${existing.recipient_name} sebagai Pilihan Tayang`,
+    });
+
+    return NextResponse.json({ message: updated });
+  }
+
   if (action === "approve" || action === "reject") {
     const nextStatus = action === "approve" ? "APPROVED" : "REJECTED";
     const updated = await dbOne<MessageRecord>(

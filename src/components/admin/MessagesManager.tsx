@@ -15,8 +15,15 @@ import {
   RefreshCw,
   Filter,
   Download,
+  Star,
+  MessageSquare,
 } from "lucide-react";
-import type { AdminRole, MessageRecord, MessageStatus } from "@/types/database";
+import type {
+  AdminRole,
+  MessageRecord,
+  MessageReplyRecord,
+  MessageStatus,
+} from "@/types/database";
 import { hasPermission } from "@/lib/permissions";
 import { useToast } from "@/components/ui/ToastProvider";
 import { apiFetch } from "@/lib/api";
@@ -25,13 +32,13 @@ import { ExportMessagesDialog } from "@/components/admin/ExportMessagesDialog";
 interface MessagesManagerProps {
   role: AdminRole;
   defaultStatus?: MessageStatus | "ALL";
+  defaultCurated?: boolean;
   lockStatusFilter?: boolean;
   eventName: string;
   exportPrefix: string;
 }
 
 const STATUS_BADGE: Record<MessageStatus, string> = {
-  PENDING: "border-[#d8cf74]/40 bg-[#d8cf74]/10 text-[#f6f1ad]",
   FLAGGED: "border-[#d8cf74]/40 bg-[#d8cf74]/10 text-[#f6f1ad]",
   APPROVED: "border-[#d6e6e6]/25 bg-[#d6e6e6]/10 text-[#d6e6e6]",
   REJECTED: "border-rose-400/35 bg-rose-950/30 text-rose-200",
@@ -42,6 +49,7 @@ const STATUS_BADGE: Record<MessageStatus, string> = {
 export function MessagesManager({
   role,
   defaultStatus = "ALL",
+  defaultCurated = false,
   lockStatusFilter = false,
   eventName,
   exportPrefix,
@@ -60,6 +68,7 @@ export function MessagesManager({
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [showDeleted, setShowDeleted] = useState(false);
+  const [curatedOnly, setCuratedOnly] = useState(defaultCurated);
 
   // Kept as a map so a "best 5" selection survives pagination and filters.
   const [selectedById, setSelectedById] = useState<
@@ -69,6 +78,8 @@ export function MessagesManager({
   const [confirmDelete, setConfirmDelete] = useState<MessageRecord | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [detailReplies, setDetailReplies] = useState<MessageReplyRecord[]>([]);
+  const [repliesLoading, setRepliesLoading] = useState(false);
 
   const canModerate = hasPermission(role, "moderate_messages");
   const canDelete = hasPermission(role, "soft_delete_messages");
@@ -102,6 +113,7 @@ export function MessagesManager({
       if (dateFrom) qs.set("dateFrom", dateFrom);
       if (dateTo) qs.set("dateTo", dateTo);
       if (showDeleted) qs.set("deleted", "true");
+      if (curatedOnly) qs.set("curated", "true");
 
       const res = await apiFetch(`/api/admin/messages?${qs.toString()}`);
       const data = await res.json();
@@ -119,7 +131,7 @@ export function MessagesManager({
     } finally {
       setLoading(false);
     }
-  }, [page, statusFilter, debouncedSearch, dateFrom, dateTo, showDeleted, showToast]);
+  }, [page, statusFilter, debouncedSearch, dateFrom, dateTo, showDeleted, curatedOnly, showToast]);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -148,7 +160,7 @@ export function MessagesManager({
 
       showToast(
         action === "approve"
-          ? "Pesan disetujui dan siap diundi."
+          ? "Pesan disetujui."
           : action === "reject"
           ? "Pesan ditolak."
           : "Pesan dipulihkan.",
@@ -188,7 +200,7 @@ export function MessagesManager({
   }
 
   async function handleBulkAction(
-    action: "approve" | "reject" | "soft_delete" | "restore"
+    action: "approve" | "reject" | "soft_delete" | "restore" | "curate" | "uncurate"
   ) {
     if (selectedIds.length === 0) return;
     setActionLoading(true);
@@ -210,6 +222,117 @@ export function MessagesManager({
         "success"
       );
       setSelectedById({});
+      await fetchMessages();
+    } catch {
+      showToast("Terjadi kesalahan jaringan.", "error");
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleCurate(msg: MessageRecord) {
+    const curate = !msg.curated_at;
+    setActionLoading(true);
+    try {
+      const res = await apiFetch(`/api/admin/messages/${msg.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: curate ? "curate" : "uncurate" }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Gagal memperbarui Pilihan Tayang.", "error");
+        return;
+      }
+      showToast(
+        curate
+          ? "Pesan ditandai untuk tayang."
+          : "Tanda tayang dibatalkan.",
+        "success"
+      );
+      if (detailMessage?.id === msg.id) {
+        setDetailMessage(data.message ?? null);
+      }
+      await fetchMessages();
+    } catch {
+      showToast("Terjadi kesalahan jaringan.", "error");
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleExportCurated() {
+    setActionLoading(true);
+    try {
+      const res = await apiFetch(
+        "/api/admin/messages?page=1&pageSize=50&status=ALL&curated=true"
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Gagal memuat Pilihan Tayang.", "error");
+        return;
+      }
+      const curated: MessageRecord[] = data.messages ?? [];
+      if (curated.length === 0) {
+        showToast("Belum ada pesan bertanda Pilihan Tayang.", "info");
+        return;
+      }
+      if (curated.length > 5) {
+        setCuratedOnly(true);
+        setPage(1);
+        showToast(
+          "Pilihan Tayang lebih dari 5. Pilih maksimal 5 pesan dari daftar.",
+          "info"
+        );
+        return;
+      }
+      setSelectedById(Object.fromEntries(curated.map((m) => [m.id, m])));
+      setExportOpen(true);
+    } catch {
+      showToast("Terjadi kesalahan jaringan.", "error");
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  const loadReplies = useCallback(async (messageId: string) => {
+    setRepliesLoading(true);
+    try {
+      const res = await apiFetch(
+        `/api/admin/replies?messageId=${messageId}&status=ALL&pageSize=50`
+      );
+      const data = await res.json();
+      if (res.ok) setDetailReplies(data.replies ?? []);
+    } catch {
+      // Detail panel stays usable even if replies fail to load.
+    } finally {
+      setRepliesLoading(false);
+    }
+  }, []);
+
+  function openDetail(msg: MessageRecord) {
+    setDetailMessage(msg);
+    void loadReplies(msg.id);
+  }
+
+  async function handleReplyAction(
+    replyId: string,
+    action: "approve" | "reject" | "soft_delete"
+  ) {
+    setActionLoading(true);
+    try {
+      const res = await apiFetch("/api/admin/replies", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: [replyId], action }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Gagal memperbarui reply.", "error");
+        return;
+      }
+      showToast("Reply diperbarui.", "success");
+      if (detailMessage) await loadReplies(detailMessage.id);
       await fetchMessages();
     } catch {
       showToast("Terjadi kesalahan jaringan.", "error");
@@ -269,7 +392,6 @@ export function MessagesManager({
                   className="min-h-12 w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 py-3 pl-9 pr-3 text-base text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
                 >
                   <option value="ALL">Semua Status</option>
-                  <option value="PENDING">PENDING</option>
                   <option value="FLAGGED">FLAGGED</option>
                   <option value="APPROVED">APPROVED</option>
                   <option value="REJECTED">REJECTED</option>
@@ -325,20 +447,47 @@ export function MessagesManager({
             <strong className="text-[#F5F1AD]">{total}</strong> pesan
           </span>
 
-          {role === "super_admin" && (
+          <div className="flex flex-wrap items-center gap-3">
             <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#D8CE73]">
               <input
                 type="checkbox"
-                checked={showDeleted}
+                checked={curatedOnly}
                 onChange={(e) => {
-                  setShowDeleted(e.target.checked);
+                  setCuratedOnly(e.target.checked);
                   setPage(1);
                 }}
                 className="h-5 w-5 rounded border-[#7084D9] bg-[#131a36]"
               />
-              <span>Tampilkan Pesan Terhapus (Restore)</span>
+              <span>Pilihan Tayang</span>
             </label>
-          )}
+
+            {canExport && (
+              <button
+                type="button"
+                onClick={handleExportCurated}
+                disabled={actionLoading}
+                className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D]/70 px-3 py-1.5 font-semibold text-[#F5F1AD] hover:border-[#D8CE73] disabled:opacity-50"
+              >
+                <Star className="h-3.5 w-3.5" />
+                <span>Export Pilihan Tayang</span>
+              </button>
+            )}
+
+            {role === "super_admin" && (
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#D8CE73]">
+                <input
+                  type="checkbox"
+                  checked={showDeleted}
+                  onChange={(e) => {
+                    setShowDeleted(e.target.checked);
+                    setPage(1);
+                  }}
+                  className="h-5 w-5 rounded border-[#7084D9] bg-[#131a36]"
+                />
+                <span>Tampilkan Pesan Terhapus (Restore)</span>
+              </label>
+            )}
+          </div>
         </div>
       </div>
 
@@ -372,8 +521,26 @@ export function MessagesManager({
                 <span>Export JPG</span>
               </button>
             )}
-            {canModerate && !showDeleted ? (
+            {canModerate && !showDeleted && (
               <>
+                <button
+                  type="button"
+                  disabled={actionLoading}
+                  onClick={() => handleBulkAction("curate")}
+                  className="inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-[#D8CE73]/50 bg-[#161d39] px-3 py-1.5 font-semibold text-[#F5F1AD] hover:bg-[#4154A0] disabled:opacity-50"
+                >
+                  <Star className="h-3.5 w-3.5" />
+                  <span>Tandai Tayang</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={actionLoading}
+                  onClick={() => handleBulkAction("uncurate")}
+                  className="inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-[#7084D9]/45 bg-[#1b244b] px-3 py-1.5 font-semibold text-[#D6E5E5] hover:border-[#D8CE73] disabled:opacity-50"
+                >
+                  <Star className="h-3.5 w-3.5" />
+                  <span>Batalkan Tayang</span>
+                </button>
                 <button
                   type="button"
                   disabled={actionLoading}
@@ -404,18 +571,17 @@ export function MessagesManager({
                   </button>
                 )}
               </>
-            ) : (
-              canRestore && (
-                <button
-                  type="button"
-                  disabled={actionLoading}
-                  onClick={() => handleBulkAction("restore")}
-                  className="inline-flex min-h-12 items-center gap-1.5 rounded-lg bg-[#4154A0] px-3 py-1.5 font-semibold text-[#F5F1AD] hover:bg-[#7084D9]"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Pulihkan Terpilih</span>
-                </button>
-              )
+            )}
+            {showDeleted && canRestore && (
+              <button
+                type="button"
+                disabled={actionLoading}
+                onClick={() => handleBulkAction("restore")}
+                className="inline-flex min-h-12 items-center gap-1.5 rounded-lg bg-[#4154A0] px-3 py-1.5 font-semibold text-[#F5F1AD] hover:bg-[#7084D9]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Pulihkan Terpilih</span>
+              </button>
             )}
           </div>
         </div>
@@ -529,12 +695,43 @@ export function MessagesManager({
                         >
                           {msg.status}
                         </span>
+                        {msg.curated_at && (
+                          <span className="ml-1 inline-flex items-center gap-1 rounded-full border border-[#d8cf74]/50 px-2 py-0.5 text-[10px] font-semibold text-[#f6f1ad]">
+                            <Star className="h-2.5 w-2.5 fill-current" />
+                            TAYANG
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center justify-end gap-1.5">
+                          {!showDeleted &&
+                            canModerate &&
+                            msg.status === "APPROVED" && (
+                              <button
+                                type="button"
+                                disabled={actionLoading}
+                                onClick={() => handleCurate(msg)}
+                                title={
+                                  msg.curated_at
+                                    ? "Batalkan Pilihan Tayang"
+                                    : "Tandai Pilihan Tayang"
+                                }
+                                className={`inline-flex min-h-12 min-w-11 items-center justify-center rounded-lg border p-2 ${
+                                  msg.curated_at
+                                    ? "border-[#D8CE73]/60 bg-[#D8CE73]/15 text-[#F5F1AD]"
+                                    : "border-[#7084D9]/35 bg-[#1b244b] text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
+                                }`}
+                              >
+                                <Star
+                                  className={`h-3.5 w-3.5 ${
+                                    msg.curated_at ? "fill-current" : ""
+                                  }`}
+                                />
+                              </button>
+                            )}
                           <button
                             type="button"
-                            onClick={() => setDetailMessage(msg)}
+                            onClick={() => openDetail(msg)}
                             title="Detail pesan"
                             className="inline-flex min-h-12 min-w-11 items-center justify-center rounded-lg border border-[#7084D9]/35 bg-[#1b244b] p-2 text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
                           >
@@ -714,9 +911,127 @@ export function MessagesManager({
                   </p>
                 )}
               </div>
+
+              <div className="rounded-xl border border-[#7084D9]/25 bg-[#131a36]/60 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="flex items-center gap-1.5 text-[11px] uppercase text-[#D8CE73]">
+                    <MessageSquare className="h-3.5 w-3.5" />
+                    Reply
+                  </p>
+                  <span className="text-[11px] tabular-nums text-[#D6E5E5]/60">
+                    {detailReplies.length}
+                  </span>
+                </div>
+
+                {repliesLoading ? (
+                  <p className="mt-3 text-xs text-[#D6E5E5]/65">
+                    <Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" />
+                    Memuat reply...
+                  </p>
+                ) : detailReplies.length === 0 ? (
+                  <p className="mt-3 text-xs text-[#D6E5E5]/60">
+                    Belum ada reply.
+                  </p>
+                ) : (
+                  <ul className="mt-3 space-y-2.5">
+                    {detailReplies.map((reply) => (
+                      <li
+                        key={reply.id}
+                        className="rounded-lg border border-[#7084D9]/20 bg-[#161d39]/60 p-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-xs font-semibold text-[#D6E5E5]">
+                            {reply.sender_name}
+                          </span>
+                          <span
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                              reply.status === "APPROVED"
+                                ? "border-emerald-400/35 bg-emerald-950/40 text-emerald-200"
+                                : reply.status === "REJECTED"
+                                ? "border-rose-400/35 bg-rose-950/30 text-rose-200"
+                                : "border-[#d8cf74]/40 bg-[#d8cf74]/10 text-[#f6f1ad]"
+                            }`}
+                          >
+                            {reply.status}
+                          </span>
+                        </div>
+                        <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-[#D6E5E5]/85">
+                          {reply.message}
+                        </p>
+                        {reply.moderation_reason && (
+                          <p className="mt-1 text-[10px] text-amber-300">
+                            {reply.moderation_reason}
+                          </p>
+                        )}
+                        {!reply.deleted_at && (
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {reply.status !== "APPROVED" && (
+                              <button
+                                type="button"
+                                disabled={actionLoading}
+                                onClick={() =>
+                                  handleReplyAction(reply.id, "approve")
+                                }
+                                className="rounded-md border border-emerald-400/35 px-2 py-1 text-[10px] font-semibold text-emerald-200 hover:bg-emerald-950/50"
+                              >
+                                Setujui
+                              </button>
+                            )}
+                            {reply.status !== "REJECTED" && (
+                              <button
+                                type="button"
+                                disabled={actionLoading}
+                                onClick={() =>
+                                  handleReplyAction(reply.id, "reject")
+                                }
+                                className="rounded-md border border-amber-400/35 px-2 py-1 text-[10px] font-semibold text-amber-200 hover:bg-amber-950/50"
+                              >
+                                Tolak
+                              </button>
+                            )}
+                            {canDelete && (
+                              <button
+                                type="button"
+                                disabled={actionLoading}
+                                onClick={() =>
+                                  handleReplyAction(reply.id, "soft_delete")
+                                }
+                                className="rounded-md border border-rose-400/35 px-2 py-1 text-[10px] font-semibold text-rose-200 hover:bg-rose-950/50"
+                              >
+                                Hapus
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-[#7084D9]/20 pt-4">
+              {canModerate &&
+                !detailMessage.deleted_at &&
+                detailMessage.status === "APPROVED" && (
+                  <button
+                    type="button"
+                    disabled={actionLoading}
+                    onClick={() => handleCurate(detailMessage)}
+                    className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#D8CE73]/45 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
+                  >
+                    <Star
+                      className={`h-4 w-4 ${
+                        detailMessage.curated_at ? "fill-current" : ""
+                      }`}
+                    />
+                    <span>
+                      {detailMessage.curated_at
+                        ? "Batalkan Tayang"
+                        : "Tandai Tayang"}
+                    </span>
+                  </button>
+                )}
               {canModerate &&
                 !detailMessage.deleted_at &&
                 detailMessage.status !== "DRAWN" &&
