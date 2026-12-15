@@ -54,13 +54,19 @@ type SparkleStyle = React.CSSProperties & Record<`--${string}`, string | number>
  */
 export function StarryBackground({
   className = "",
+  variant = "default",
   children,
 }: {
   className?: string;
+  variant?: "default" | "tail";
   children?: React.ReactNode;
 }) {
   return (
-    <div className={`public-sky relative overflow-x-hidden ${className}`}>
+    <div
+      className={`public-sky relative overflow-x-hidden ${
+        variant === "tail" ? "public-sky--tail" : ""
+      } ${className}`}
+    >
       <div className="starry-night" aria-hidden="true">
         {SPARKLES.map((sparkle, index) => {
           const style: SparkleStyle = {

@@ -72,6 +72,26 @@ body {
   background-color: var(--sky-top);
 }
 
+/* Bounded tail: the gold band is capped to the last 60rem (960px) no matter
+   how long the page is, so a very long wall never sits in solid yellow. */
+.public-sky--tail {
+  background:
+    radial-gradient(90% 600px at 85% 0%, rgba(246, 241, 173, 0.22), transparent 60%),
+    linear-gradient(
+      180deg,
+      transparent calc(100% - 60rem),
+      var(--sky-low) calc(100% - 24rem),
+      var(--sky-bottom) 100%
+    ),
+    linear-gradient(
+      180deg,
+      var(--sky-top) 0%,
+      #4154a0 35%,
+      var(--sky-mid) 70%
+    );
+  background-color: var(--sky-top);
+}
+
 .starry-night {
   position: absolute;
   inset: 0;

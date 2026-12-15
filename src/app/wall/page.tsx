@@ -19,7 +19,7 @@ export default async function WallPage({
   const { messages, nextCursor } = await getWallPage(params.cursor ?? null);
 
   return (
-    <StarryBackground>
+    <StarryBackground variant="tail">
       <PublicHeader eventName={settings.event_name} />
 
       <main className="relative flex-1 overflow-hidden px-4 py-8 pb-28 sm:px-6 sm:py-10 sm:pb-28">
