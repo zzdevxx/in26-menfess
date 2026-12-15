@@ -35,7 +35,7 @@ export default async function ThreadPage({
         <div className="relative mx-auto w-full max-w-xl">
           <Link
             href="/wall"
-            className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[#d8cf74] hover:text-[#f6f1ad]"
+            className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-white/85 hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Kembali ke dinding
@@ -43,15 +43,15 @@ export default async function ThreadPage({
 
           <article className="public-card mt-3 px-5 py-5 sm:px-7 sm:py-6">
             <div className="flex items-baseline justify-between gap-3">
-              <p className="text-sm font-semibold text-[#161d39]">
+              <p className="text-sm font-semibold text-[#141414]">
                 {thread.message.sender_name} &rarr; {thread.message.recipient_name}
               </p>
-              <span className="shrink-0 text-[10px] text-[#161d39]/55">
+              <span className="shrink-0 text-[10px] text-[#141414]/55">
                 {formatDateTime(thread.message.created_at)}
               </span>
             </div>
 
-            <p className="mt-3 whitespace-pre-wrap text-base leading-relaxed text-[#161d39]/90">
+            <p className="mt-3 whitespace-pre-wrap text-base leading-relaxed text-[#141414]/90">
               {thread.message.message}
             </p>
 

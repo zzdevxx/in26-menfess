@@ -118,18 +118,18 @@ export function SettingsWorkspace({
         onSubmit={handleSaveSettings}
         className="glass-card rounded-3xl p-6 space-y-5"
       >
-        <div className="border-b border-[#D8CE73]/15 pb-3">
-          <h2 className="font-display text-base font-bold uppercase tracking-wider text-[#F5F1AD]">
+        <div className="border-b border-[#C9CACF]/15 pb-3">
+          <h2 className="font-display text-base font-bold uppercase tracking-wider text-[#F5F5F6]">
             Pengaturan Website &amp; Moderasi
           </h2>
-          <p className="text-xs text-[#D6E5E5]/70">
+          <p className="text-xs text-[#E7E7E9]/70">
             Hanya dapat diubah oleh Super Admin
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase text-[#D8CE73]">
+            <label className="mb-1.5 block text-xs font-semibold uppercase text-[#C9CACF]">
               Nama Acara
             </label>
             <input
@@ -138,12 +138,12 @@ export function SettingsWorkspace({
               onChange={(e) =>
                 setSettings({ ...settings, event_name: e.target.value })
               }
-              className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-2.5 text-sm text-[#D6E5E5]"
+              className="w-full rounded-xl border border-[#85878E]/35 bg-[#101113]/85 px-4 py-2.5 text-sm text-[#E7E7E9]"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase text-[#D8CE73]">
+            <label className="mb-1.5 block text-xs font-semibold uppercase text-[#C9CACF]">
               Domain Production (untuk QR Code)
             </label>
             <input
@@ -152,12 +152,12 @@ export function SettingsWorkspace({
               onChange={(e) =>
                 setSettings({ ...settings, site_url: e.target.value })
               }
-              className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-2.5 text-sm text-[#D6E5E5]"
+              className="w-full rounded-xl border border-[#85878E]/35 bg-[#101113]/85 px-4 py-2.5 text-sm text-[#E7E7E9]"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase text-[#D8CE73]">
+            <label className="mb-1.5 block text-xs font-semibold uppercase text-[#C9CACF]">
               Batas Maksimum Karakter Pesan
             </label>
             <input
@@ -171,12 +171,12 @@ export function SettingsWorkspace({
                   max_message_length: Number(e.target.value) || 400,
                 })
               }
-              className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-2.5 text-sm text-[#D6E5E5]"
+              className="w-full rounded-xl border border-[#85878E]/35 bg-[#101113]/85 px-4 py-2.5 text-sm text-[#E7E7E9]"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase text-[#D8CE73]">
+            <label className="mb-1.5 block text-xs font-semibold uppercase text-[#C9CACF]">
               Prefix Nama File JPG
             </label>
             <input
@@ -185,13 +185,13 @@ export function SettingsWorkspace({
               onChange={(e) =>
                 setSettings({ ...settings, export_prefix: e.target.value })
               }
-              className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-2.5 text-sm text-[#D6E5E5]"
+              className="w-full rounded-xl border border-[#85878E]/35 bg-[#101113]/85 px-4 py-2.5 text-sm text-[#E7E7E9]"
             />
           </div>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold uppercase text-[#D8CE73]">
+          <label className="mb-1.5 block text-xs font-semibold uppercase text-[#C9CACF]">
             Kata Tambahan yang Diblokir Filter Otomatis (pisahkan dengan koma)
           </label>
           <textarea
@@ -199,7 +199,7 @@ export function SettingsWorkspace({
             value={blockedWordsInput}
             onChange={(e) => setBlockedWordsInput(e.target.value)}
             placeholder="contoh: spamkata1, spamkata2"
-            className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-2.5 text-sm text-[#D6E5E5]"
+            className="w-full rounded-xl border border-[#85878E]/35 bg-[#101113]/85 px-4 py-2.5 text-sm text-[#E7E7E9]"
           />
         </div>
 
@@ -214,7 +214,7 @@ export function SettingsWorkspace({
                   auto_moderation_enabled: e.target.checked,
                 })
               }
-              className="h-4 w-4 rounded border-[#7084D9] bg-[#131a36]"
+              className="h-4 w-4 rounded border-[#85878E] bg-[#101113]"
             />
             <span>Aktifkan filter otomatis kata kasar dan spam</span>
           </label>
@@ -238,13 +238,13 @@ export function SettingsWorkspace({
 
       {/* Admin Accounts Management */}
       <section className="glass-card rounded-3xl p-6 space-y-6">
-        <div className="flex items-center gap-2.5 border-b border-[#D8CE73]/15 pb-3">
-          <Shield className="h-5 w-5 text-[#F5F1AD]" />
+        <div className="flex items-center gap-2.5 border-b border-[#C9CACF]/15 pb-3">
+          <Shield className="h-5 w-5 text-[#F5F5F6]" />
           <div>
-            <h2 className="font-display text-base font-bold uppercase tracking-wider text-[#F5F1AD]">
+            <h2 className="font-display text-base font-bold uppercase tracking-wider text-[#F5F5F6]">
               Manajemen Akun Tim Multimedia
             </h2>
-            <p className="text-xs text-[#D6E5E5]/70">
+            <p className="text-xs text-[#E7E7E9]/70">
               Tidak ada registrasi publik. Hanya Super Admin yang dapat membuat
               akun baru.
             </p>
@@ -253,14 +253,14 @@ export function SettingsWorkspace({
 
         <form
           onSubmit={handleCreateAdmin}
-          className="grid grid-cols-1 gap-3 rounded-2xl border border-[#7084D9]/25 bg-[#131a36]/65 p-4 md:grid-cols-12"
+          className="grid grid-cols-1 gap-3 rounded-xl border border-[#85878E]/25 bg-[#101113]/65 p-4 md:grid-cols-12"
         >
           <input
             type="text"
             placeholder="Nama Lengkap"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            className="rounded-xl border border-[#7084D9]/35 bg-[#131a36] px-3 py-2 text-xs text-[#D6E5E5] md:col-span-3"
+            className="rounded-xl border border-[#85878E]/35 bg-[#101113] px-3 py-2 text-xs text-[#E7E7E9] md:col-span-3"
           />
           <input
             type="email"
@@ -268,7 +268,7 @@ export function SettingsWorkspace({
             placeholder="Email"
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
-            className="rounded-xl border border-[#7084D9]/35 bg-[#131a36] px-3 py-2 text-xs text-[#D6E5E5] md:col-span-3"
+            className="rounded-xl border border-[#85878E]/35 bg-[#101113] px-3 py-2 text-xs text-[#E7E7E9] md:col-span-3"
           />
           <input
             type="password"
@@ -277,12 +277,12 @@ export function SettingsWorkspace({
             placeholder="Password (min 8)"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="rounded-xl border border-[#7084D9]/35 bg-[#131a36] px-3 py-2 text-xs text-[#D6E5E5] md:col-span-2"
+            className="rounded-xl border border-[#85878E]/35 bg-[#101113] px-3 py-2 text-xs text-[#E7E7E9] md:col-span-2"
           />
           <select
             value={newRole}
             onChange={(e) => setNewRole(e.target.value as AdminRole)}
-            className="rounded-xl border border-[#7084D9]/35 bg-[#131a36] px-3 py-2 text-xs text-[#D6E5E5] md:col-span-2"
+            className="rounded-xl border border-[#85878E]/35 bg-[#101113] px-3 py-2 text-xs text-[#E7E7E9] md:col-span-2"
           >
             <option value="moderator">Moderator</option>
             <option value="operator">Operator</option>
@@ -300,7 +300,7 @@ export function SettingsWorkspace({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="border-b border-[#7084D9]/20 text-[11px] uppercase text-[#D8CE73]">
+            <thead className="border-b border-[#85878E]/20 text-[11px] uppercase text-[#C9CACF]">
               <tr>
                 <th className="px-3 py-2.5">Nama</th>
                 <th className="px-3 py-2.5">Email</th>
@@ -309,15 +309,15 @@ export function SettingsWorkspace({
                 <th className="px-3 py-2.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#7084D9]/15">
+            <tbody className="divide-y divide-[#85878E]/15">
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td className="px-3 py-3 font-medium text-[#F5F1AD]">
+                  <td className="px-3 py-3 font-medium text-[#F5F5F6]">
                     {u.full_name || "-"}
                   </td>
-                  <td className="px-3 py-3 text-[#D6E5E5]/85">{u.email}</td>
+                  <td className="px-3 py-3 text-[#E7E7E9]/85">{u.email}</td>
                   <td className="px-3 py-3">
-                    <span className="rounded-full border border-[#7084D9]/40 bg-[#24305D] px-2.5 py-0.5 text-[11px] text-[#F5F1AD]">
+                    <span className="rounded-full border border-[#85878E]/40 bg-[#26272B] px-2.5 py-0.5 text-[11px] text-[#F5F5F6]">
                       {getRoleLabel(u.role)}
                     </span>
                   </td>
@@ -335,7 +335,7 @@ export function SettingsWorkspace({
                       <button
                         type="button"
                         onClick={() => handleToggleActive(u)}
-                        className="rounded-lg border border-[#7084D9]/40 px-3 py-1 text-xs hover:border-[#D8CE73]"
+                        className="rounded-lg border border-[#85878E]/40 px-3 py-1 text-xs hover:border-[#C9CACF]"
                       >
                         {u.is_active ? "Nonaktifkan" : "Aktifkan"}
                       </button>

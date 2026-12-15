@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
 
   if (!email || !password) {
     return NextResponse.json(
-      { error: "Email dan password wajib diisi." },
+      { error: "Username dan password wajib diisi." },
       { status: 400 }
     );
   }
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
 
   if (!admin || !admin.is_active) {
     return NextResponse.json(
-      { error: "Email atau password salah, atau akun tidak aktif." },
+      { error: "Username atau password salah, atau akun tidak aktif." },
       { status: 401 }
     );
   }
@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
   const valid = await verifyPassword(password, admin.password_hash);
   if (!valid) {
     return NextResponse.json(
-      { error: "Email atau password salah, atau akun tidak aktif." },
+      { error: "Username atau password salah, atau akun tidak aktif." },
       { status: 401 }
     );
   }

@@ -137,15 +137,15 @@ export function ExportMessagesDialog({
         onClick={(event) => event.stopPropagation()}
         className="glass-card max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl p-5 sm:p-6"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#7084da]/25 pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#85878E]/25 pb-4">
           <div>
             <h2
               id="export-dialog-title"
-              className="font-display text-lg font-bold text-[#F5F1AD]"
+              className="font-display text-lg font-bold text-[#F5F5F6]"
             >
               Export ke Videotron
             </h2>
-            <p className="mt-1 text-xs text-[#D6E5E5]/70">
+            <p className="mt-1 text-xs text-[#E7E7E9]/70">
               {messages.length} pesan, masing-masing 2400 × 720 px, siap
               dimasukkan ke Resolume.
             </p>
@@ -155,7 +155,7 @@ export function ExportMessagesDialog({
             onClick={onClose}
             autoFocus
             aria-label="Tutup dialog export"
-            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#7084da]/40 text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#85878E]/40 text-[#E7E7E9] hover:border-[#C9CACF] hover:text-[#F5F5F6]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -163,13 +163,13 @@ export function ExportMessagesDialog({
 
         {state === "loading" && (
           <div className="py-10 text-center" aria-live="polite">
-            <Loader2 className="mx-auto mb-3 h-6 w-6 animate-spin text-[#D8CE73]" />
-            <p className="text-sm text-[#D6E5E5]/85">
+            <Loader2 className="mx-auto mb-3 h-6 w-6 animate-spin text-[#C9CACF]" />
+            <p className="text-sm text-[#E7E7E9]/85">
               Merender gambar {progress} dari {messages.length}...
             </p>
-            <div className="mx-auto mt-4 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-[#161d39]">
+            <div className="mx-auto mt-4 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-[#17181A]">
               <div
-                className="h-full rounded-full bg-[#D8CE73] transition-[width]"
+                className="h-full rounded-full bg-[#C9CACF] transition-[width]"
                 style={{
                   width: `${
                     messages.length ? (progress / messages.length) * 100 : 0
@@ -183,7 +183,7 @@ export function ExportMessagesDialog({
         {state === "error" && (
           <div
             role="alert"
-            className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/45 bg-amber-950/40 px-4 py-3 text-sm text-amber-100"
+            className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/45 bg-amber-950/40 px-4 py-3 text-sm text-amber-100"
           >
             <span>Gambar gagal dirender di browser ini.</span>
             <button
@@ -203,9 +203,9 @@ export function ExportMessagesDialog({
               {items.map((item) => (
                 <li
                   key={item.id}
-                  className="overflow-hidden rounded-2xl border border-[#7084da]/25 bg-[#161d39]/60"
+                  className="overflow-hidden rounded-xl border border-[#85878E]/25 bg-[#17181A]/60"
                 >
-                  <div className="aspect-[10/3] w-full bg-[#121936]">
+                  <div className="aspect-[10/3] w-full bg-[#101113]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.url}
@@ -216,13 +216,13 @@ export function ExportMessagesDialog({
                     />
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
-                    <span className="font-mono text-[11px] text-[#D6E5E5]/70">
+                    <span className="font-mono text-[11px] text-[#E7E7E9]/70">
                       {item.name} · Untuk {item.recipient}
                     </span>
                     <button
                       type="button"
                       onClick={() => downloadItem(item)}
-                      className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-3.5 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
+                      className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#C9CACF]/40 bg-[#26272B] px-3.5 py-2 text-xs font-semibold text-[#F5F5F6] hover:bg-[#33343A]"
                     >
                       <Download className="h-3.5 w-3.5" />
                       Unduh JPG
@@ -232,8 +232,8 @@ export function ExportMessagesDialog({
               ))}
             </ul>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#7084da]/25 pt-4">
-              <p className="text-[11px] text-[#D6E5E5]/60">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#85878E]/25 pt-4">
+              <p className="text-[11px] text-[#E7E7E9]/60">
                 Nama file berurutan agar mudah disusun di Resolume. Gunakan
                 Chrome atau Edge saat mengekspor.
               </p>

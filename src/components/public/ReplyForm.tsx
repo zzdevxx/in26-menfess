@@ -94,19 +94,19 @@ export function ReplyForm({ messageId }: { messageId: string }) {
         />
       </div>
 
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#161d39]/60">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#141414]/60">
         Balas pesan ini
       </p>
 
       {notice && (
         <p
           role={notice.kind === "error" ? "alert" : "status"}
-          className={`rounded-lg border px-3 py-2 text-xs ${
+          className={`radius-coupled border px-3 py-2 text-xs ${
             notice.kind === "error"
               ? "border-[#9b2c2c]/35 bg-[#9b2c2c]/10 text-[#7a1f1f]"
               : notice.kind === "review"
-              ? "border-[#161d39]/25 bg-[#161d39]/5 text-[#161d39]/80"
-              : "border-[#161d39]/25 bg-[#161d39]/10 text-[#161d39]"
+              ? "border-[#141414]/25 bg-[#141414]/5 text-[#141414]/80"
+              : "border-[#141414]/25 bg-[#141414]/10 text-[#141414]"
           }`}
         >
           {notice.text}
@@ -140,7 +140,7 @@ export function ReplyForm({ messageId }: { messageId: string }) {
         />
         <p
           className={`mt-1 text-right text-[11px] tabular-nums ${
-            remaining < 0 ? "text-[#9b2c2c]" : "text-[#161d39]/55"
+            remaining < 0 ? "text-[#9b2c2c]" : "text-[#141414]/55"
           }`}
         >
           {message.length} / {REPLY_MAX_LENGTH}

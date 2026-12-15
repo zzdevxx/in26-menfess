@@ -7,9 +7,9 @@ import { withBasePath } from "@/lib/site";
 import { useToast } from "@/components/ui/ToastProvider";
 
 const P = {
-  deep: "#161d39",
-  cream: "#f6f1ad",
-  gold: "#d8cf74",
+  deep: "#17181A",
+  cream: "#F5F5F6",
+  gold: "#C9CACF",
 };
 
 type SessionKey = "entrance" | "opening" | "session";
@@ -431,10 +431,10 @@ export function DesignStudio({
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       <section className="glass-card space-y-6 rounded-3xl p-6 xl:col-span-5">
         <div>
-          <h2 className="font-display text-base font-bold uppercase tracking-wider text-[#F5F1AD]">
+          <h2 className="font-display text-base font-bold uppercase tracking-wider text-[#F5F5F6]">
             Desain Pamflet, Videotron, dan QR
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-[#D6E5E5]/70">
+          <p className="mt-1 text-xs leading-relaxed text-[#E7E7E9]/70">
             Satu QR untuk tiga sesi penayangan. Unduh PNG, lalu cetak atau
             masukkan ke Resolume.
           </p>
@@ -443,7 +443,7 @@ export function DesignStudio({
         <div>
           <label
             htmlFor="design-url"
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#D8CE73]"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#C9CACF]"
           >
             Alamat form yang dituju QR
           </label>
@@ -452,15 +452,15 @@ export function DesignStudio({
             type="url"
             value={targetUrl}
             onChange={(event) => setTargetUrl(event.target.value)}
-            className="min-h-14 w-full rounded-xl border border-[#7084da]/35 bg-[#161d39]/85 px-4 py-4 text-base text-[#d6e6e6] focus:border-[#d8cf74] focus:outline-none"
+            className="min-h-14 w-full rounded-xl border border-[#85878E]/35 bg-[#17181A]/85 px-4 py-4 text-base text-[#E7E7E9] focus:border-[#C9CACF] focus:outline-none"
           />
-          <p className="mt-1.5 break-all text-[11px] text-[#d6e6e6]/60">
+          <p className="mt-1.5 break-all text-[11px] text-[#E7E7E9]/60">
             QR berisi: {normalizedTarget}
           </p>
         </div>
 
         <fieldset>
-          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#D8CE73]">
+          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#C9CACF]">
             Waktu penayangan
           </legend>
           <div className="space-y-2">
@@ -475,14 +475,14 @@ export function DesignStudio({
                   onClick={() => setSession(key)}
                   className={`w-full rounded-xl border px-4 py-4 text-left transition ${
                     active
-                      ? "border-[#D8CE73] bg-[#24305D]/90"
-                      : "border-[#7084da]/25 bg-[#161d39]/60 hover:border-[#7084da]/60"
+                      ? "border-[#C9CACF] bg-[#26272B]/90"
+                      : "border-[#85878E]/25 bg-[#17181A]/60 hover:border-[#85878E]/60"
                   }`}
                 >
-                  <span className="block text-sm font-semibold text-[#F5F1AD]">
+                  <span className="block text-sm font-semibold text-[#F5F5F6]">
                     {item.label}
                   </span>
-                  <span className="mt-0.5 block text-[11px] leading-relaxed text-[#D6E5E5]/70">
+                  <span className="mt-0.5 block text-[11px] leading-relaxed text-[#E7E7E9]/70">
                     {item.line}
                   </span>
                 </button>
@@ -505,7 +505,7 @@ export function DesignStudio({
             type="button"
             onClick={downloadVideotron}
             disabled={state !== "ready"}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#D8CE73]/45 bg-[#24305D] px-4 py-2.5 text-sm font-semibold text-[#F5F1AD] hover:bg-[#4154A0] disabled:opacity-60"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#C9CACF]/45 bg-[#26272B] px-4 py-2.5 text-sm font-semibold text-[#F5F5F6] hover:bg-[#33343A] disabled:opacity-60"
           >
             <ImageDown className="h-4 w-4" />
             <span>Videotron PNG</span>
@@ -513,14 +513,14 @@ export function DesignStudio({
           <button
             type="button"
             onClick={downloadQr}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#7084da]/40 px-4 py-2.5 text-xs font-semibold text-[#D6E5E5] hover:border-[#D8CE73] sm:col-span-2"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#85878E]/40 px-4 py-2.5 text-xs font-semibold text-[#E7E7E9] hover:border-[#C9CACF] sm:col-span-2"
           >
             <Download className="h-4 w-4" />
             <span>QR PNG 1024</span>
           </button>
         </div>
 
-        <p className="text-[11px] leading-relaxed text-[#D6E5E5]/60">
+        <p className="text-[11px] leading-relaxed text-[#E7E7E9]/60">
           Pamflet 1080 × 1920 px untuk dicetak, videotron 2400 × 720 px untuk
           Resolume. QR memakai koreksi error level H agar tetap terbaca saat
           dicetak kecil.
@@ -531,7 +531,7 @@ export function DesignStudio({
         {state === "error" && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/45 bg-amber-950/40 px-4 py-3 text-sm text-amber-100"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/45 bg-amber-950/40 px-4 py-3 text-sm text-amber-100"
           >
             <span className="inline-flex items-center gap-2">
               <AlertTriangle className="h-4 w-4" />
@@ -550,14 +550,14 @@ export function DesignStudio({
 
         <figure className="glass-card rounded-3xl p-4 sm:p-5">
           <figcaption className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-display text-sm font-bold uppercase tracking-wider text-[#F5F1AD]">
+            <span className="font-display text-sm font-bold uppercase tracking-wider text-[#F5F5F6]">
               Pamflet cetak
             </span>
-            <span className="font-mono text-[11px] text-[#D8CE73]">
+            <span className="font-mono text-[11px] text-[#C9CACF]">
               1080 × 1920 px
             </span>
           </figcaption>
-          <div className="mx-auto w-full max-w-[300px] overflow-hidden rounded-2xl border border-[#D8CE73]/30 bg-[#121936]">
+          <div className="mx-auto w-full max-w-[300px] overflow-hidden rounded-xl border border-[#C9CACF]/30 bg-[#101113]">
             {state === "ready" && pamphletUrl ? (
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
@@ -569,7 +569,7 @@ export function DesignStudio({
               />
             ) : (
               <div
-                className="flex aspect-[27/48] items-center justify-center text-center text-xs text-[#D6E5E5]/65"
+                className="flex aspect-[27/48] items-center justify-center text-center text-xs text-[#E7E7E9]/65"
                 aria-live="polite"
               >
                 {state === "error" ? (
@@ -587,14 +587,14 @@ export function DesignStudio({
 
         <figure className="glass-card rounded-3xl p-4 sm:p-5">
           <figcaption className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-display text-sm font-bold uppercase tracking-wider text-[#F5F1AD]">
+            <span className="font-display text-sm font-bold uppercase tracking-wider text-[#F5F5F6]">
               Videotron
             </span>
-            <span className="font-mono text-[11px] text-[#D8CE73]">
+            <span className="font-mono text-[11px] text-[#C9CACF]">
               2400 × 720 px
             </span>
           </figcaption>
-          <div className="aspect-[10/3] w-full overflow-hidden rounded-2xl border border-[#D8CE73]/30 bg-[#121936]">
+          <div className="aspect-[10/3] w-full overflow-hidden rounded-xl border border-[#C9CACF]/30 bg-[#101113]">
             {state === "ready" && videotronUrl ? (
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
@@ -606,7 +606,7 @@ export function DesignStudio({
               />
             ) : (
               <div
-                className="flex h-full items-center justify-center text-center text-xs text-[#D6E5E5]/65"
+                className="flex h-full items-center justify-center text-center text-xs text-[#E7E7E9]/65"
                 aria-live="polite"
               >
                 {state === "error" ? (
@@ -638,10 +638,10 @@ export function DesignStudio({
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-sm font-bold uppercase tracking-wider text-[#F5F1AD]">
+            <p className="font-display text-sm font-bold uppercase tracking-wider text-[#F5F5F6]">
               QR utama
             </p>
-            <p className="mt-1 break-all text-[11px] leading-relaxed text-[#D6E5E5]/70">
+            <p className="mt-1 break-all text-[11px] leading-relaxed text-[#E7E7E9]/70">
               {normalizedTarget}
             </p>
           </div>

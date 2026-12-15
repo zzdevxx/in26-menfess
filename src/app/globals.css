@@ -9,6 +9,21 @@
   --ice-blue: #d6e6e6;
   --soft-gold: #d8cf74;
   --starlight-yellow: #f6f1ad;
+
+  /* Starry Night public stage: royal blue at the top fading into the
+     starlight gold of COLOR.jpg at the bottom. */
+  --sky-top: #2f3f8c;
+  --sky-mid: #7084da;
+  --sky-low: #d8cf74;
+  --sky-bottom: #f6f1ad;
+
+  /* Admin console: neutral dark grey, no blue cast. */
+  --admin-bg: #17181a;
+  --admin-surface: #1e1f22;
+  --admin-raised: #26272b;
+  --admin-line: #303136;
+  --admin-text: #e7e7e9;
+  --admin-muted: #a0a1a6;
 }
 
 @theme inline {
@@ -25,8 +40,8 @@
 
 html,
 body {
-  background-color: #161d39;
-  color: #d6e6e6;
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
   font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
   scroll-behavior: smooth;
 }
@@ -40,18 +55,170 @@ body {
   color: #f6f1ad;
 }
 
-/* Flat stage: the event identity comes from type and the logo, not from a
-   simulated night sky. */
-.starry-surface {
-  background-color: #161d39;
+/* ---------------------------------------------------------------------------
+   Public stage: Starry Night
+   --------------------------------------------------------------------------- */
+.public-sky {
+  background:
+    radial-gradient(90% 45% at 85% -5%, rgba(246, 241, 173, 0.22), transparent 60%),
+    linear-gradient(
+      180deg,
+      var(--sky-top) 0%,
+      #4154a0 28%,
+      var(--sky-mid) 58%,
+      var(--sky-low) 84%,
+      var(--sky-bottom) 100%
+    );
+  background-color: var(--sky-top);
 }
 
-/* Legacy class name, deliberately solid now: cards separate from the page by
-   tone and a hairline border, never by blur or shadow. */
+.starry-night {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 82%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 82%);
+}
+
+.starry-night::before,
+.starry-night::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  animation: starTwinkle 4.5s ease-in-out infinite;
+}
+
+.starry-night::before {
+  background-image:
+    radial-gradient(2px 2px at 22px 34px, #ffffff 45%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 96px 118px, #fffdf3 45%, transparent 55%),
+    radial-gradient(2.5px 2.5px at 168px 62px, #f6f1ad 45%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 214px 168px, #ffffff 45%, transparent 55%),
+    radial-gradient(2px 2px at 58px 196px, #f6f1ad 45%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 130px 20px, #ffffff 45%, transparent 55%),
+    radial-gradient(2px 2px at 240px 220px, #fffdf3 45%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 74px 86px, #ffffff 45%, transparent 55%),
+    radial-gradient(2px 2px at 196px 140px, #f6f1ad 45%, transparent 55%);
+  background-size: 110px 110px;
+}
+
+.starry-night::after {
+  background-image:
+    radial-gradient(1.8px 1.8px at 54px 92px, #ffffff 45%, transparent 55%),
+    radial-gradient(2.5px 2.5px at 142px 42px, #fffdf3 45%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 244px 132px, #f6f1ad 45%, transparent 55%),
+    radial-gradient(2px 2px at 322px 214px, #ffffff 45%, transparent 55%),
+    radial-gradient(1.8px 1.8px at 118px 264px, #fffdf3 45%, transparent 55%),
+    radial-gradient(2.5px 2.5px at 288px 318px, #f6f1ad 45%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 30px 330px, #ffffff 45%, transparent 55%),
+    radial-gradient(2px 2px at 200px 380px, #fffdf3 45%, transparent 55%),
+    radial-gradient(2px 2px at 350px 70px, #ffffff 45%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 90px 200px, #f6f1ad 45%, transparent 55%);
+  background-size: 160px 160px;
+  animation-duration: 6.5s;
+  animation-delay: -2.4s;
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Four-point sparkles: breath and fade share one animation so the smallest
+   scale always lands on the lowest opacity and the largest on the peak. */
+.starry-night .sparkle {
+  position: absolute;
+  display: block;
+  transform-origin: center;
+  will-change: opacity, transform;
+  animation: sparkleBreath var(--twinkle-duration, 4.5s)
+    cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+.sparkle svg {
+  display: block;
+}
+
+@keyframes sparkleBreath {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(calc(var(--base-scale, 1) * 0.55));
+  }
+  50% {
+    opacity: var(--peak-opacity, 1);
+    transform: scale(var(--base-scale, 1));
+  }
+}
+
+@media (max-width: 640px) {
+  .starry-night .sparkle:nth-child(n + 65) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starry-night .sparkle {
+    animation: none !important;
+    opacity: 0.8;
+    transform: scale(var(--base-scale, 1));
+  }
+}
+
+/* Admin console: neutral dark grey surfaces, no blue cast. */
+.admin-surface {
+  background: var(--admin-bg);
+  color: var(--admin-text);
+}
+
+/* Public Menfess form: a white poster card floating on the Starry Night
+   gradient. Black ink inside. Legacy `glass-card` name is admin-only now. */
 .glass-card,
 .surface-card {
-  background: #1c2450;
-  border: 1px solid rgba(214, 230, 230, 0.14);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+}
+
+.public-card {
+  position: relative;
+  background: #ffffffe0;
+  color: #141414;
+  border: 1px solid rgba(20, 20, 20, 0.12);
+  border-radius: 20px;
+}
+
+/* Concentric radius: an inner surface stays parallel to its card's outer curve.
+   r_inner = max(r_outer / 2, r_outer - gap). The half-radius floor keeps the
+   inner corner from turning into a sharp rectangle once the gap exceeds
+   r_outer / 2. Past gap >= 2 * r_outer the eye stops comparing the curves, so
+   the element should drop this class and keep its own radius. */
+.radius-coupled {
+  border-radius: max(
+    calc(var(--r-outer, 20px) / 2),
+    calc(var(--r-outer, 20px) - var(--gap, 21px))
+  );
+}
+
+/* Very narrow phones: scale the whole card down with `zoom` (not transform)
+   so layout reflows, the note below stays glued to it, and text stays crisp. */
+@media (max-width: 379px) {
+  .public-card {
+    zoom: 0.92;
+  }
+}
+
+@media (max-width: 319px) {
+  .public-card {
+    zoom: 0.85;
+  }
 }
 
 @layer base {
@@ -94,72 +261,50 @@ body {
   cursor: not-allowed;
 }
 
-/* Public Menfess form: a cream poster card on the navy stage. The admin
-   console keeps the dark surface, so these classes are public-only. */
-.public-arc {
-  position: absolute;
-  top: -24px;
-  right: -24px;
-  width: clamp(140px, 30vw, 220px);
-  height: clamp(140px, 30vw, 220px);
-  background: #d8cf74;
-  border-bottom-left-radius: 100%;
-  pointer-events: none;
+/* Inside the admin console the same CTA becomes a neutral silver button. */
+.admin-surface .gold-glow-btn {
+  background: #e7e7e9;
+  color: #17181a;
 }
 
-.public-card {
-  position: relative;
-  background: #f6f1ad;
-  color: #161d39;
-  border: 2px solid #161d39;
-  border-radius: 16px;
+.admin-surface .gold-glow-btn:hover:not(:disabled) {
+  background: #ffffff;
 }
 
-.public-seal {
-  position: absolute;
-  top: -16px;
-  left: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9999px;
-  background: #161d39;
+.admin-surface .gold-glow-btn:active:not(:disabled) {
+  background: #c9c9cd;
 }
 
-.public-seal-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background: #d8cf74;
+.admin-surface :focus-visible:not(input):not(textarea):not(select) {
+  outline-color: #e7e7e9;
 }
 
+/* Public Menfess form inputs: black ink on the white poster card. */
 .ink-field {
   width: 100%;
   min-height: 52px;
   padding: 12px 2px;
   border: 0;
-  border-bottom: 1px solid rgba(22, 29, 57, 0.5);
+  border-bottom: 1px solid rgba(20, 20, 20, 0.35);
   border-radius: 0;
   background: transparent;
-  color: #161d39;
+  color: #141414;
   font-size: 16px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .ink-field::placeholder {
-  color: rgba(22, 29, 57, 0.65);
+  color: rgba(20, 20, 20, 0.5);
 }
 
 .ink-field:hover {
-  border-bottom-color: rgba(22, 29, 57, 0.7);
+  border-bottom-color: rgba(20, 20, 20, 0.65);
 }
 
 .ink-field:focus {
   outline: none;
-  border-bottom-color: #161d39;
-  box-shadow: 0 1px 0 0 #161d39;
+  border-bottom-color: #141414;
+  box-shadow: 0 1px 0 0 #141414;
 }
 
 .ink-field[aria-invalid="true"] {
@@ -167,19 +312,26 @@ body {
   box-shadow: 0 1px 0 0 #9b2c2c;
 }
 
+/* Message area: starts at two rows, grows with the text up to a cap. */
+.ink-area {
+  field-sizing: content;
+  min-height: 76px;
+  max-height: 160px;
+}
+
 .ink-btn {
-  background: #161d39;
-  color: #f6f1ad;
-  border-radius: 12px;
+  background: #141414;
+  color: #ffffff;
+  border-radius: 10px;
   transition: background-color 0.15s ease;
 }
 
 .ink-btn:hover:not(:disabled) {
-  background: #24315e;
+  background: #2b2b2b;
 }
 
 .ink-btn:active:not(:disabled) {
-  background: #0f1428;
+  background: #000000;
 }
 
 .ink-btn:disabled {
@@ -188,24 +340,24 @@ body {
 }
 
 .ink-btn:focus-visible {
-  outline: 2px solid #161d39;
+  outline: 2px solid #141414;
   outline-offset: 3px;
 }
 
 .ink-btn-outline {
-  border: 1px solid rgba(22, 29, 57, 0.45);
-  color: #161d39;
-  border-radius: 12px;
+  border: 1px solid rgba(20, 20, 20, 0.45);
+  color: #141414;
+  border-radius: 10px;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .ink-btn-outline:hover {
-  border-color: #161d39;
-  background: rgba(22, 29, 57, 0.06);
+  border-color: #141414;
+  background: rgba(20, 20, 20, 0.06);
 }
 
 .ink-btn-outline:focus-visible {
-  outline: 2px solid #161d39;
+  outline: 2px solid #141414;
   outline-offset: 3px;
 }
 

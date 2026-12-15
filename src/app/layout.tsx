@@ -58,7 +58,7 @@ export default function RootLayout({
       lang="id"
       className={`${cinzel.variable} ${plusJakarta.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#161d39] text-[#d6e6e6] selection:bg-[#d8cf74]/30 selection:text-[#f6f1ad]">
+      <body className="min-h-full flex flex-col bg-[#17181a] text-[#e7e7e9] antialiased">
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

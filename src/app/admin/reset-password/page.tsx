@@ -66,10 +66,10 @@ export default function ResetPasswordPage() {
         <div className="mx-auto w-full max-w-md animate-reveal">
           <div className="mb-6 text-center">
             <BrandCrest size="md" eventName="NATAL UKK UNNES 2026" />
-            <h1 className="mt-4 font-display text-2xl font-bold text-[#F5F1AD]">
+            <h1 className="mt-4 font-display text-2xl font-bold text-[#F5F5F6]">
               GANTI PASSWORD
             </h1>
-            <p className="mt-1.5 text-xs text-[#D6E5E5]/75">
+            <p className="mt-1.5 text-xs text-[#E7E7E9]/75">
               Masukkan password saat ini, lalu atur password baru akun Anda.
             </p>
           </div>
@@ -83,7 +83,7 @@ export default function ResetPasswordPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#F5F1AD]">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#F5F5F6]">
                   Password Saat Ini
                 </label>
                 <input
@@ -91,14 +91,14 @@ export default function ResetPasswordPage() {
                   required
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 placeholder:text-[#D6E5E5]/60 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
+                  className="w-full rounded-xl border border-[#85878E]/35 bg-[#101113]/85 px-4 py-3 placeholder:text-[#E7E7E9]/60 text-sm text-[#E7E7E9] focus:border-[#C9CACF] focus:outline-none"
                   placeholder="Password aktif Anda"
                   autoComplete="current-password"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#F5F1AD]">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#F5F5F6]">
                   Password Baru
                 </label>
                 <input
@@ -107,14 +107,14 @@ export default function ResetPasswordPage() {
                   minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 placeholder:text-[#D6E5E5]/60 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
+                  className="w-full rounded-xl border border-[#85878E]/35 bg-[#101113]/85 px-4 py-3 placeholder:text-[#E7E7E9]/60 text-sm text-[#E7E7E9] focus:border-[#C9CACF] focus:outline-none"
                   placeholder="Minimal 8 karakter"
                   autoComplete="new-password"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#F5F1AD]">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#F5F5F6]">
                   Konfirmasi Password Baru
                 </label>
                 <input
@@ -123,7 +123,7 @@ export default function ResetPasswordPage() {
                   minLength={8}
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
-                  className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 px-4 py-3 placeholder:text-[#D6E5E5]/60 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
+                  className="w-full rounded-xl border border-[#85878E]/35 bg-[#101113]/85 px-4 py-3 placeholder:text-[#E7E7E9]/60 text-sm text-[#E7E7E9] focus:border-[#C9CACF] focus:outline-none"
                   placeholder="Ulangi password baru"
                   autoComplete="new-password"
                 />
@@ -151,7 +151,7 @@ export default function ResetPasswordPage() {
             <div className="mt-5 text-center">
               <Link
                 href="/admin/login"
-                className="text-xs text-[#D6E5E5]/70 hover:text-[#F5F1AD]"
+                className="text-xs text-[#E7E7E9]/70 hover:text-[#F5F5F6]"
               >
                 Kembali ke Login
               </Link>

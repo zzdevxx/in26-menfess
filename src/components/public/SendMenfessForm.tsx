@@ -99,22 +99,22 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-xl border border-[#9b2c2c]/40 bg-[#9b2c2c]/10 px-4 py-3 text-sm text-[#7a1f1f]"
+          className="radius-coupled border border-[#9b2c2c]/40 bg-[#9b2c2c]/10 px-4 py-3 text-sm text-[#7a1f1f]"
         >
           {errorMsg}
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <label
               htmlFor="senderName"
-              className="text-sm font-semibold text-[#161d39]"
+              className="text-sm font-semibold text-[#141414]"
             >
               <span>Dari siapa</span>
             </label>
-            <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#161d39]/70">
+            <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#141414]/70">
               Wajib
             </span>
           </div>
@@ -125,7 +125,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
             required
             maxLength={80}
             autoComplete="name"
-            placeholder="Jemaat Natal atau anggota UKK"
+            placeholder="nama pengirim"
             value={senderName}
             onChange={(e) => setSenderName(e.target.value)}
             className={inputClass}
@@ -133,14 +133,14 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <label
               htmlFor="recipientName"
-              className="text-sm font-semibold text-[#161d39]"
+              className="text-sm font-semibold text-[#141414]"
             >
               <span>Untuk siapa</span>
             </label>
-            <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#161d39]/70">
+            <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#141414]/70">
               Wajib
             </span>
           </div>
@@ -150,7 +150,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
             type="text"
             required
             maxLength={80}
-            placeholder="Panitia Natal atau nama yang dituju"
+            placeholder="nama yang dituju"
             value={recipientName}
             onChange={(e) => setRecipientName(e.target.value)}
             className={inputClass}
@@ -162,7 +162,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="message"
-            className="text-[15px] font-semibold text-[#161d39]"
+            className="text-[15px] font-semibold text-[#141414]"
           >
             <span>Pesanmu</span>
           </label>
@@ -171,8 +171,8 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
               remaining < 0
                 ? "text-[#9b2c2c]"
                 : nearLimit
-                ? "text-[#161d39]"
-                : "text-[#161d39]/60"
+                ? "text-[#141414]"
+                : "text-[#141414]/60"
             }`}
           >
             {message.length} / {maxLength}
@@ -182,12 +182,12 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
           id="message"
           name="message"
           required
-          rows={4}
+          rows={2}
           maxLength={maxLength}
           placeholder="Tulis ucapan kasih, doa, apresiasi, atau sukacita Natalmu di sini..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className={`${inputClass} min-h-28 resize-y leading-relaxed`}
+          className={`${inputClass} ink-area resize-y leading-relaxed`}
         />
       </div>
 
@@ -206,7 +206,7 @@ export function SendMenfessForm({ maxLength }: { maxLength: number }) {
         )}
       </button>
 
-      <p className="text-center text-xs text-[#161d39]/70">
+      <p className="text-center text-xs text-[#141414]/70">
         Bisa kirim lebih dari satu pesan.
       </p>
     </form>

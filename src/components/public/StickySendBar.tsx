@@ -4,7 +4,7 @@ import { PenLine } from "lucide-react";
 /** Mobile-friendly shortcut back to the main form. Not shown on thread pages. */
 export function StickySendBar() {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#161d39]/25 bg-[#f6f1ad] px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#141414]/15 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm">
       <div className="mx-auto w-full max-w-xl">
         <Link
           href="/"

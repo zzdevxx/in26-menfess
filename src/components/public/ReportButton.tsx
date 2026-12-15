@@ -32,7 +32,7 @@ export function ReportButton({
 
   if (state === "sent") {
     return (
-      <span className="text-[11px] font-medium text-[#161d39]/60">
+      <span className="text-[11px] font-medium text-[#141414]/60">
         Terlaporkan
       </span>
     );
@@ -61,7 +61,7 @@ export function ReportButton({
         <button
           type="button"
           onClick={() => setState("idle")}
-          className="min-h-9 rounded-md px-1 text-[#161d39]/60 underline underline-offset-2"
+          className="min-h-9 rounded-md px-1 text-[#141414]/60 underline underline-offset-2"
         >
           Batal
         </button>
@@ -73,7 +73,7 @@ export function ReportButton({
     <button
       type="button"
       onClick={() => setState("confirm")}
-      className="inline-flex min-h-9 items-center gap-1 rounded-md px-1 text-[11px] font-medium text-[#161d39]/55 hover:text-[#9b2c2c]"
+      className="inline-flex min-h-9 items-center gap-1 rounded-md px-1 text-[11px] font-medium text-[#141414]/55 hover:text-[#9b2c2c]"
     >
       <Flag className="h-3 w-3" aria-hidden="true" />
       Laporkan

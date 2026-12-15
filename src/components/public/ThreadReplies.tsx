@@ -49,15 +49,15 @@ export function ThreadReplies({
 
   if (replies.length === 0) {
     return (
-      <p className="mt-5 border-t border-[#161d39]/15 pt-4 text-xs text-[#161d39]/60">
+      <p className="mt-5 border-t border-[#141414]/15 pt-4 text-xs text-[#141414]/60">
         Belum ada reply. Jadilah yang pertama membalas.
       </p>
     );
   }
 
   return (
-    <div className="mt-5 border-t border-[#161d39]/15 pt-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#161d39]/60">
+    <div className="mt-5 border-t border-[#141414]/15 pt-4">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#141414]/60">
         {total} reply
       </p>
 
@@ -65,17 +65,17 @@ export function ThreadReplies({
         {replies.map((reply) => (
           <li
             key={reply.id}
-            className="border-l-2 border-[#161d39]/15 pl-3"
+            className="border-l-2 border-[#141414]/15 pl-3"
           >
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-xs font-semibold text-[#161d39]">
+              <span className="text-xs font-semibold text-[#141414]">
                 {reply.sender_name}
               </span>
-              <span className="text-[10px] text-[#161d39]/55">
+              <span className="text-[10px] text-[#141414]/55">
                 {formatDateTime(reply.created_at)}
               </span>
             </div>
-            <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-[#161d39]/85">
+            <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-[#141414]/85">
               {reply.message}
             </p>
             <div className="mt-1">

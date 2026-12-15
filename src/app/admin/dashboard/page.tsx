@@ -30,6 +30,11 @@ const ACTION_LABELS: Record<string, string> = {
   BULK_REJECT: "Penolakan massal",
   BULK_SOFT_DELETE: "Penghapusan massal",
   BULK_RESTORE: "Pemulihan massal",
+  MESSAGE_CURATED: "Pesan ditandai Pilihan Tayang",
+  MESSAGE_UNCURATED: "Tanda Pilihan Tayang dibatalkan",
+  BULK_CURATE: "Penandaan massal Pilihan Tayang",
+  BULK_UNCURATE: "Pembatalan massal Pilihan Tayang",
+  PUBLIC_REPORT: "Laporan dari jemaat",
   DRAW_RESERVED: "Kandidat undian dipilih",
   DRAW_CONFIRMED: "Undian dikonfirmasi",
   DRAW_CANCELLED: "Pilihan undian dibatalkan",
@@ -172,7 +177,7 @@ export default async function AdminDashboardPage({
         <div className="flex items-center gap-2">
           <Link
             href="/admin/messages"
-            className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#7084D9]/45 bg-[#24305D]/80 px-3.5 py-2 text-xs font-semibold text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
+            className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#85878E]/45 bg-[#26272B]/80 px-3.5 py-2 text-xs font-semibold text-[#E7E7E9] hover:border-[#C9CACF] hover:text-[#F5F5F6]"
           >
             <Mail className="h-3.5 w-3.5" />
             <span>Messages</span>
@@ -198,20 +203,20 @@ export default async function AdminDashboardPage({
       <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="glass-card flex items-center justify-between rounded-2xl p-5">
           <div>
-            <p className="text-xs font-medium text-[#d8cf74]">
+            <p className="text-xs font-medium text-[#C9CACF]">
               Ditandai filter
             </p>
-            <p className="mt-1 font-display text-3xl font-bold text-[#f6f1ad] tabular-nums">
+            <p className="mt-1 font-display text-3xl font-bold text-[#F5F5F6] tabular-nums">
               {unmoderatedCount}
             </p>
-            <p className="mt-1 text-xs text-[#d6e6e6]/65">
+            <p className="mt-1 text-xs text-[#E7E7E9]/65">
               Pesan yang disembunyikan sampai ditinjau
             </p>
           </div>
           {hasPermission(admin.role, "view_messages") && (
             <Link
               href="/admin/messages?status=FLAGGED"
-              className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-[#C9CACF]/40 bg-[#26272B] px-4 py-2 text-xs font-semibold text-[#F5F5F6] hover:bg-[#33343A]"
             >
               <span>Periksa</span>
             </Link>
@@ -220,20 +225,20 @@ export default async function AdminDashboardPage({
 
         <div className="glass-card flex items-center justify-between rounded-2xl p-5">
           <div>
-            <p className="text-xs font-medium text-[#d6e6e6]/70">
+            <p className="text-xs font-medium text-[#E7E7E9]/70">
               Pilihan Tayang
             </p>
-            <p className="mt-1 font-display text-3xl font-bold text-[#f6f1ad] tabular-nums">
+            <p className="mt-1 font-display text-3xl font-bold text-[#F5F5F6] tabular-nums">
               {curatedCount}
             </p>
-            <p className="mt-1 text-xs text-[#d6e6e6]/65">
+            <p className="mt-1 text-xs text-[#E7E7E9]/65">
               Dipilih tim acara untuk videotron
             </p>
           </div>
           {hasPermission(admin.role, "view_messages") && (
             <Link
               href="/admin/messages?curated=1"
-              className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-[#C9CACF]/40 bg-[#26272B] px-4 py-2 text-xs font-semibold text-[#F5F5F6] hover:bg-[#33343A]"
             >
               <span>Lihat pesan</span>
             </Link>
@@ -246,11 +251,11 @@ export default async function AdminDashboardPage({
           const Icon = card.icon;
           return (
             <div key={card.label} className="surface-card rounded-2xl p-4">
-              <Icon className="h-4 w-4 text-[#d8cf74]" aria-hidden="true" />
-              <p className="mt-3 font-display text-2xl font-bold tabular-nums text-[#f6f1ad]">
+              <Icon className="h-4 w-4 text-[#C9CACF]" aria-hidden="true" />
+              <p className="mt-3 font-display text-2xl font-bold tabular-nums text-[#F5F5F6]">
                 {card.value}
               </p>
-              <p className="mt-1 text-xs text-[#d6e6e6]/65">{card.label}</p>
+              <p className="mt-1 text-xs text-[#E7E7E9]/65">{card.label}</p>
             </div>
           );
         })}
@@ -261,10 +266,10 @@ export default async function AdminDashboardPage({
         <section className="glass-card rounded-2xl p-5 lg:col-span-3">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#F5F1AD]">
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#F5F5F6]">
                 Grafik Pesan per Tanggal
               </h2>
-              <p className="text-xs text-[#D6E5E5]/65">
+              <p className="text-xs text-[#E7E7E9]/65">
                 Distribusi pesan masuk berdasarkan tanggal
               </p>
             </div>
@@ -274,14 +279,14 @@ export default async function AdminDashboardPage({
 
         <section className="glass-card rounded-2xl p-5 lg:col-span-2">
           <div className="mb-4 flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[#D8CE73]" />
-            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#F5F1AD]">
+            <Activity className="h-4 w-4 text-[#C9CACF]" />
+            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#F5F5F6]">
               Aktivitas Terbaru
             </h2>
           </div>
 
           {recentLogs.length === 0 ? (
-            <p className="text-xs text-[#D6E5E5]/70">
+            <p className="text-xs text-[#E7E7E9]/70">
               Belum ada catatan aktivitas moderasi atau pengundian.
             </p>
           ) : (
@@ -289,13 +294,13 @@ export default async function AdminDashboardPage({
               {recentLogs.map((log) => (
                 <li
                   key={log.id}
-                  className="rounded-xl border border-[#7084D9]/20 bg-[#131a36]/60 px-3.5 py-2.5 text-xs"
+                  className="rounded-lg border border-[#85878E]/20 bg-[#101113]/60 px-3.5 py-2.5 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-[#F5F1AD]">
+                    <span className="font-semibold text-[#F5F5F6]">
                       {actionLabel(log.action)}
                     </span>
-                    <span className="text-[10px] text-[#D6E5E5]/55">
+                    <span className="text-[10px] text-[#E7E7E9]/55">
                       {new Date(log.created_at).toLocaleString("id-ID", {
                         day: "2-digit",
                         month: "short",
@@ -304,9 +309,9 @@ export default async function AdminDashboardPage({
                       })}
                     </span>
                   </div>
-                  <p className="mt-1 text-[#D6E5E5]/85">{log.description}</p>
+                  <p className="mt-1 text-[#E7E7E9]/85">{log.description}</p>
                   {log.admin && (
-                    <p className="mt-1 text-[10px] text-[#7084D9]">
+                    <p className="mt-1 text-[10px] text-[#85878E]">
                       Oleh: {log.admin.full_name || log.admin.email}
                     </p>
                   )}

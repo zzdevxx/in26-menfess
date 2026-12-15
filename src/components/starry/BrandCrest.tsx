@@ -3,9 +3,11 @@ import { withBasePath } from "@/lib/site";
 export function BrandCrest({
   size = "md",
   eventName = "NATAL UKK UNNES 2026",
+  tone = "event",
 }: {
   size?: "sm" | "md" | "lg";
   eventName?: string;
+  tone?: "event" | "admin";
 }) {
   const chip =
     size === "sm"
@@ -17,7 +19,9 @@ export function BrandCrest({
   return (
     <div className="inline-flex select-none flex-col items-center gap-2.5">
       <span
-        className={`${chip} inline-flex items-center justify-center rounded-lg bg-[#f6f1ad]`}
+        className={`${chip} inline-flex items-center justify-center rounded-lg ${
+          tone === "admin" ? "bg-[#E7E7E9]" : "bg-[#f6f1ad]"
+        }`}
       >
         <img
           src={withBasePath("/ukk-logo.png")}
@@ -27,7 +31,11 @@ export function BrandCrest({
           className="h-full w-full object-contain"
         />
       </span>
-      <span className="font-display text-xs font-semibold text-[#d8cf74]">
+      <span
+        className={`font-display text-xs font-semibold ${
+          tone === "admin" ? "text-[#C9CACF]" : "text-[#d8cf74]"
+        }`}
+      >
         {eventName}
       </span>
     </div>

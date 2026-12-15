@@ -92,7 +92,7 @@ export function AdminShell({
   }
 
   return (
-    <div className="min-h-screen starry-surface text-[#D6E5E5] flex">
+    <div className="min-h-screen admin-surface text-[#E7E7E9] flex">
       {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && (
         <div
@@ -103,13 +103,13 @@ export function AdminShell({
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#d6e6e6]/15 bg-[#161d39] transition-transform duration-200 lg:static lg:translate-x-0 no-print ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#E7E7E9]/15 bg-[#17181A] transition-transform duration-200 lg:static lg:translate-x-0 no-print ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between border-b border-[#D8CE73]/15 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[#C9CACF]/15 px-5 py-4">
           <Link href="/admin/dashboard" className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#d6e6e6] p-1 ring-1 ring-[#d8cf74]/40">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#E7E7E9] p-1 ring-1 ring-[#C9CACF]/40">
               <img
                 src={withBasePath("/ukk-logo.png")}
                 alt=""
@@ -119,10 +119,10 @@ export function AdminShell({
               />
             </span>
             <div>
-              <p className="font-display text-xs font-bold tracking-[0.16em] text-[#F5F1AD]">
+              <p className="font-display text-xs font-bold tracking-[0.16em] text-[#F5F5F6]">
                 UKK UNNES
               </p>
-              <p className="text-[11px] text-[#D6E5E5]/65">
+              <p className="text-[11px] text-[#E7E7E9]/65">
                 Menfess Natal 2026
               </p>
             </div>
@@ -130,7 +130,7 @@ export function AdminShell({
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-lg p-2 text-[#D6E5E5]/70 hover:bg-[#24305D] lg:hidden"
+            className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-lg p-2 text-[#E7E7E9]/70 hover:bg-[#26272B] lg:hidden"
             aria-label="Tutup menu"
           >
             <X className="h-5 w-5" />
@@ -152,13 +152,13 @@ export function AdminShell({
                 onClick={() => setSidebarOpen(false)}
                 className={`flex min-h-12 items-center gap-3 rounded-xl px-3.5 py-3 text-[15px] font-medium transition ${
                   active
-                    ? "bg-[#24315e] font-semibold text-[#f6f1ad]"
-                    : "text-[#d6e6e6]/75 hover:bg-[#24315e]/60 hover:text-[#f6f1ad]"
+                    ? "bg-[#26272B] font-semibold text-[#F5F5F6]"
+                    : "text-[#E7E7E9]/75 hover:bg-[#26272B]/60 hover:text-[#F5F5F6]"
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    active ? "text-[#F5F1AD]" : "text-[#7084D9]"
+                    active ? "text-[#F5F5F6]" : "text-[#85878E]"
                   }`}
                 />
                 <span>{item.label}</span>
@@ -167,12 +167,12 @@ export function AdminShell({
           })}
         </nav>
 
-        <div className="border-t border-[#D8CE73]/15 p-3">
-          <div className="mb-2.5 rounded-xl border border-[#d6e6e6]/15 bg-[#1c2450] px-3 py-2.5">
-            <p className="truncate text-xs font-semibold text-[#F5F1AD]">
+        <div className="border-t border-[#C9CACF]/15 p-3">
+          <div className="mb-2.5 rounded-xl border border-[#E7E7E9]/15 bg-[#1E1F22] px-3 py-2.5">
+            <p className="truncate text-xs font-semibold text-[#F5F5F6]">
               {admin.full_name || admin.email}
             </p>
-            <p className="truncate text-[11px] text-[#D6E5E5]/65">
+            <p className="truncate text-[11px] text-[#E7E7E9]/65">
               {getRoleLabel(admin.role)}
             </p>
           </div>
@@ -190,24 +190,24 @@ export function AdminShell({
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-[#d6e6e6]/15 bg-[#161d39] no-print">
+        <header className="sticky top-0 z-30 border-b border-[#E7E7E9]/15 bg-[#17181A] no-print">
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border border-[#7084D9]/35 bg-[#24305D]/70 p-2.5 text-[#D6E5E5] lg:hidden"
+                className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border border-[#85878E]/35 bg-[#26272B]/70 p-2.5 text-[#E7E7E9] lg:hidden"
                 aria-label="Buka menu"
                 aria-expanded={sidebarOpen}
               >
                 <Menu className="h-5 w-5" />
               </button>
               <div>
-                <h1 className="font-display text-lg font-bold tracking-wider text-[#F5F1AD] sm:text-xl">
+                <h1 className="font-display text-lg font-bold tracking-wider text-[#F5F5F6] sm:text-xl">
                   {title}
                 </h1>
                 {subtitle && (
-                  <p className="text-xs text-[#D6E5E5]/70">{subtitle}</p>
+                  <p className="text-xs text-[#E7E7E9]/70">{subtitle}</p>
                 )}
               </div>
             </div>

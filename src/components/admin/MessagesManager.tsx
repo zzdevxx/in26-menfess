@@ -39,11 +39,11 @@ interface MessagesManagerProps {
 }
 
 const STATUS_BADGE: Record<MessageStatus, string> = {
-  FLAGGED: "border-[#d8cf74]/40 bg-[#d8cf74]/10 text-[#f6f1ad]",
-  APPROVED: "border-[#d6e6e6]/25 bg-[#d6e6e6]/10 text-[#d6e6e6]",
+  FLAGGED: "border-[#C9CACF]/40 bg-[#C9CACF]/10 text-[#F5F5F6]",
+  APPROVED: "border-[#E7E7E9]/25 bg-[#E7E7E9]/10 text-[#E7E7E9]",
   REJECTED: "border-rose-400/35 bg-rose-950/30 text-rose-200",
-  DRAWN: "border-[#d6e6e6]/25 bg-[#d6e6e6]/10 text-[#d6e6e6]",
-  READ: "border-[#d6e6e6]/25 bg-[#d6e6e6]/10 text-[#d6e6e6]",
+  DRAWN: "border-[#E7E7E9]/25 bg-[#E7E7E9]/10 text-[#E7E7E9]",
+  READ: "border-[#E7E7E9]/25 bg-[#E7E7E9]/10 text-[#E7E7E9]",
 };
 
 export function MessagesManager({
@@ -369,27 +369,27 @@ export function MessagesManager({
       <div className="glass-card rounded-2xl p-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="relative md:col-span-5">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7084D9]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#85878E]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari pengirim, penerima, atau isi pesan..."
-              className="min-h-12 w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 py-3 pl-10 pr-4 text-base text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none"
+              className="min-h-12 w-full rounded-lg border border-[#85878E]/35 bg-[#101113]/80 py-3 pl-10 pr-4 text-base text-[#E7E7E9] placeholder:text-[#E7E7E9]/60 focus:border-[#C9CACF] focus:outline-none"
             />
           </div>
 
           {!lockStatusFilter && (
             <div className="md:col-span-2">
               <div className="relative">
-                <Filter className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7084D9]" />
+                <Filter className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#85878E]" />
                 <select
                   value={statusFilter}
                   onChange={(e) => {
                     setStatusFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="min-h-12 w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 py-3 pl-9 pr-3 text-base text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
+                  className="min-h-12 w-full rounded-lg border border-[#85878E]/35 bg-[#101113]/80 py-3 pl-9 pr-3 text-base text-[#E7E7E9] focus:border-[#C9CACF] focus:outline-none"
                 >
                   <option value="ALL">Semua Status</option>
                   <option value="FLAGGED">FLAGGED</option>
@@ -411,7 +411,7 @@ export function MessagesManager({
                 setPage(1);
               }}
               aria-label="Dari tanggal"
-              className="min-h-12 w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-3 py-3 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
+              className="min-h-12 w-full rounded-lg border border-[#85878E]/35 bg-[#101113]/80 px-3 py-3 text-sm text-[#E7E7E9] focus:border-[#C9CACF] focus:outline-none"
             />
           </div>
 
@@ -424,7 +424,7 @@ export function MessagesManager({
                 setPage(1);
               }}
               aria-label="Sampai tanggal"
-              className="min-h-12 w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/80 px-3 py-3 text-sm text-[#D6E5E5] focus:border-[#D8CE73] focus:outline-none"
+              className="min-h-12 w-full rounded-lg border border-[#85878E]/35 bg-[#101113]/80 px-3 py-3 text-sm text-[#E7E7E9] focus:border-[#C9CACF] focus:outline-none"
             />
           </div>
 
@@ -433,22 +433,22 @@ export function MessagesManager({
               type="button"
               onClick={fetchMessages}
               title="Muat ulang"
-              className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#7084D9]/35 bg-[#24305D]/70 text-[#F5F1AD] hover:border-[#D8CE73]"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-lg border border-[#85878E]/35 bg-[#26272B]/70 text-[#F5F5F6] hover:border-[#C9CACF]"
             >
               <RefreshCw className={`h-5 w-5 ${loading ? "animate-spin" : ""}`} />
             </button>
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#D6E5E5]/70">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#E7E7E9]/70">
           <span>
             Menampilkan{" "}
-            <strong className="text-[#F5F1AD]">{messages.length}</strong> dari{" "}
-            <strong className="text-[#F5F1AD]">{total}</strong> pesan
+            <strong className="text-[#F5F5F6]">{messages.length}</strong> dari{" "}
+            <strong className="text-[#F5F5F6]">{total}</strong> pesan
           </span>
 
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#D8CE73]">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#C9CACF]">
               <input
                 type="checkbox"
                 checked={curatedOnly}
@@ -456,7 +456,7 @@ export function MessagesManager({
                   setCuratedOnly(e.target.checked);
                   setPage(1);
                 }}
-                className="h-5 w-5 rounded border-[#7084D9] bg-[#131a36]"
+                className="h-5 w-5 rounded border-[#85878E] bg-[#101113]"
               />
               <span>Pilihan Tayang</span>
             </label>
@@ -466,7 +466,7 @@ export function MessagesManager({
                 type="button"
                 onClick={handleExportCurated}
                 disabled={actionLoading}
-                className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#D8CE73]/40 bg-[#24305D]/70 px-3 py-1.5 font-semibold text-[#F5F1AD] hover:border-[#D8CE73] disabled:opacity-50"
+                className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#C9CACF]/40 bg-[#26272B]/70 px-3 py-1.5 font-semibold text-[#F5F5F6] hover:border-[#C9CACF] disabled:opacity-50"
               >
                 <Star className="h-3.5 w-3.5" />
                 <span>Export Pilihan Tayang</span>
@@ -474,7 +474,7 @@ export function MessagesManager({
             )}
 
             {role === "super_admin" && (
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#D8CE73]">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#C9CACF]">
                 <input
                   type="checkbox"
                   checked={showDeleted}
@@ -482,7 +482,7 @@ export function MessagesManager({
                     setShowDeleted(e.target.checked);
                     setPage(1);
                   }}
-                  className="h-5 w-5 rounded border-[#7084D9] bg-[#131a36]"
+                  className="h-5 w-5 rounded border-[#85878E] bg-[#101113]"
                 />
                 <span>Tampilkan Pesan Terhapus (Restore)</span>
               </label>
@@ -493,8 +493,8 @@ export function MessagesManager({
 
       {/* Bulk Action Bar */}
       {selectedIds.length > 0 && (canModerate || canExport) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D8CE73]/40 bg-[#24305D]/90 px-4 py-3 text-xs">
-          <span className="font-semibold text-[#F5F1AD]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C9CACF]/40 bg-[#26272B]/90 px-4 py-3 text-xs">
+          <span className="font-semibold text-[#F5F5F6]">
             {selectedIds.length} pesan dipilih
             {canExport && selectedIds.length > 5 && (
               <span className="ml-2 font-normal text-amber-200">
@@ -506,7 +506,7 @@ export function MessagesManager({
             <button
               type="button"
               onClick={() => setSelectedById({})}
-              className="inline-flex min-h-12 items-center rounded-lg px-3 py-1.5 font-semibold text-[#D6E5E5]/75 underline underline-offset-4 hover:text-[#F5F1AD]"
+              className="inline-flex min-h-12 items-center rounded-lg px-3 py-1.5 font-semibold text-[#E7E7E9]/75 underline underline-offset-4 hover:text-[#F5F5F6]"
             >
               Bersihkan
             </button>
@@ -515,7 +515,7 @@ export function MessagesManager({
                 type="button"
                 disabled={selectedIds.length > 5 || actionLoading}
                 onClick={() => setExportOpen(true)}
-                className="inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-[#D8CE73]/50 bg-[#161d39] px-3 py-1.5 font-semibold text-[#F5F1AD] hover:bg-[#4154A0] disabled:opacity-50"
+                className="inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-[#C9CACF]/50 bg-[#17181A] px-3 py-1.5 font-semibold text-[#F5F5F6] hover:bg-[#33343A] disabled:opacity-50"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Export JPG</span>
@@ -527,7 +527,7 @@ export function MessagesManager({
                   type="button"
                   disabled={actionLoading}
                   onClick={() => handleBulkAction("curate")}
-                  className="inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-[#D8CE73]/50 bg-[#161d39] px-3 py-1.5 font-semibold text-[#F5F1AD] hover:bg-[#4154A0] disabled:opacity-50"
+                  className="inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-[#C9CACF]/50 bg-[#17181A] px-3 py-1.5 font-semibold text-[#F5F5F6] hover:bg-[#33343A] disabled:opacity-50"
                 >
                   <Star className="h-3.5 w-3.5" />
                   <span>Tandai Tayang</span>
@@ -536,7 +536,7 @@ export function MessagesManager({
                   type="button"
                   disabled={actionLoading}
                   onClick={() => handleBulkAction("uncurate")}
-                  className="inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-[#7084D9]/45 bg-[#1b244b] px-3 py-1.5 font-semibold text-[#D6E5E5] hover:border-[#D8CE73] disabled:opacity-50"
+                  className="inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-[#85878E]/45 bg-[#1E1F22] px-3 py-1.5 font-semibold text-[#E7E7E9] hover:border-[#C9CACF] disabled:opacity-50"
                 >
                   <Star className="h-3.5 w-3.5" />
                   <span>Batalkan Tayang</span>
@@ -577,7 +577,7 @@ export function MessagesManager({
                 type="button"
                 disabled={actionLoading}
                 onClick={() => handleBulkAction("restore")}
-                className="inline-flex min-h-12 items-center gap-1.5 rounded-lg bg-[#4154A0] px-3 py-1.5 font-semibold text-[#F5F1AD] hover:bg-[#7084D9]"
+                className="inline-flex min-h-12 items-center gap-1.5 rounded-lg bg-[#33343A] px-3 py-1.5 font-semibold text-[#F5F5F6] hover:bg-[#85878E]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Pulihkan Terpilih</span>
@@ -591,7 +591,7 @@ export function MessagesManager({
       <div className="glass-card overflow-hidden rounded-2xl">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-xs sm:text-sm">
-            <thead className="border-b border-[#D8CE73]/15 bg-[#121936]/80 text-[11px] uppercase tracking-wider text-[#D8CE73]">
+            <thead className="border-b border-[#C9CACF]/15 bg-[#101113]/80 text-[11px] uppercase tracking-wider text-[#C9CACF]">
               <tr>
                 {showSelection && (
                   <th className="w-10 px-4 py-3.5">
@@ -603,7 +603,7 @@ export function MessagesManager({
                         messages.every((m) => Boolean(selectedById[m.id]))
                       }
                       onChange={(e) => toggleAll(e.target.checked)}
-                      className="h-5 w-5 rounded border-[#7084D9] bg-[#131a36]"
+                      className="h-5 w-5 rounded border-[#85878E] bg-[#101113]"
                     />
                   </th>
                 )}
@@ -616,14 +616,14 @@ export function MessagesManager({
                 <th className="px-4 py-3.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#7084D9]/15">
+            <tbody className="divide-y divide-[#85878E]/15">
               {loading ? (
                 <tr>
                   <td
                     colSpan={showSelection ? 8 : 7}
-                    className="px-4 py-12 text-center text-sm text-[#D6E5E5]/65"
+                    className="px-4 py-12 text-center text-sm text-[#E7E7E9]/65"
                   >
-                    <Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin text-[#D8CE73]" />
+                    <Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin text-[#C9CACF]" />
                     Memuat data pesan...
                   </td>
                 </tr>
@@ -631,7 +631,7 @@ export function MessagesManager({
                 <tr>
                   <td
                     colSpan={showSelection ? 8 : 7}
-                    className="px-4 py-12 text-center text-sm text-[#D6E5E5]/70"
+                    className="px-4 py-12 text-center text-sm text-[#E7E7E9]/70"
                   >
                     Tidak ada pesan yang cocok dengan filter saat ini.
                   </td>
@@ -642,7 +642,7 @@ export function MessagesManager({
                   return (
                     <tr
                       key={msg.id}
-                      className="transition hover:bg-[#24305D]/35"
+                      className="transition hover:bg-[#26272B]/35"
                     >
                       {showSelection && (
                         <td className="px-4 py-3.5">
@@ -651,23 +651,23 @@ export function MessagesManager({
                             aria-label={`Pilih pesan ${msg.id}`}
                             checked={Boolean(selectedById[msg.id])}
                             onChange={() => toggleOne(msg)}
-                            className="h-5 w-5 rounded border-[#7084D9] bg-[#131a36]"
+                            className="h-5 w-5 rounded border-[#85878E] bg-[#101113]"
                           />
                         </td>
                       )}
-                      <td className="px-4 py-3.5 font-mono text-[11px] text-[#D6E5E5]/65">
+                      <td className="px-4 py-3.5 font-mono text-[11px] text-[#E7E7E9]/65">
                         {msg.id.slice(0, 8)}
                       </td>
                       <td className="px-4 py-3.5">
-                        <div className="font-medium text-[#D6E5E5]">
+                        <div className="font-medium text-[#E7E7E9]">
                           {msg.sender_name}
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 font-medium text-[#F5F1AD]">
+                      <td className="px-4 py-3.5 font-medium text-[#F5F5F6]">
                         {msg.recipient_name}
                       </td>
                       <td className="max-w-xs px-4 py-3.5">
-                        <p className="line-clamp-2 text-xs leading-relaxed text-[#D6E5E5]/85">
+                        <p className="line-clamp-2 text-xs leading-relaxed text-[#E7E7E9]/85">
                           {msg.message}
                         </p>
                         {msg.moderation_reason && (
@@ -679,7 +679,7 @@ export function MessagesManager({
                           </p>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#D6E5E5]/70">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#E7E7E9]/70">
                         {new Date(msg.created_at).toLocaleString("id-ID", {
                           day: "2-digit",
                           month: "short",
@@ -696,7 +696,7 @@ export function MessagesManager({
                           {msg.status}
                         </span>
                         {msg.curated_at && (
-                          <span className="ml-1 inline-flex items-center gap-1 rounded-full border border-[#d8cf74]/50 px-2 py-0.5 text-[10px] font-semibold text-[#f6f1ad]">
+                          <span className="ml-1 inline-flex items-center gap-1 rounded-full border border-[#C9CACF]/50 px-2 py-0.5 text-[10px] font-semibold text-[#F5F5F6]">
                             <Star className="h-2.5 w-2.5 fill-current" />
                             TAYANG
                           </span>
@@ -718,8 +718,8 @@ export function MessagesManager({
                                 }
                                 className={`inline-flex min-h-12 min-w-11 items-center justify-center rounded-lg border p-2 ${
                                   msg.curated_at
-                                    ? "border-[#D8CE73]/60 bg-[#D8CE73]/15 text-[#F5F1AD]"
-                                    : "border-[#7084D9]/35 bg-[#1b244b] text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
+                                    ? "border-[#C9CACF]/60 bg-[#C9CACF]/15 text-[#F5F5F6]"
+                                    : "border-[#85878E]/35 bg-[#1E1F22] text-[#E7E7E9] hover:border-[#C9CACF] hover:text-[#F5F5F6]"
                                 }`}
                               >
                                 <Star
@@ -733,7 +733,7 @@ export function MessagesManager({
                             type="button"
                             onClick={() => openDetail(msg)}
                             title="Detail pesan"
-                            className="inline-flex min-h-12 min-w-11 items-center justify-center rounded-lg border border-[#7084D9]/35 bg-[#1b244b] p-2 text-[#D6E5E5] hover:border-[#D8CE73] hover:text-[#F5F1AD]"
+                            className="inline-flex min-h-12 min-w-11 items-center justify-center rounded-lg border border-[#85878E]/35 bg-[#1E1F22] p-2 text-[#E7E7E9] hover:border-[#C9CACF] hover:text-[#F5F5F6]"
                           >
                             <Eye className="h-3.5 w-3.5" />
                           </button>
@@ -791,7 +791,7 @@ export function MessagesManager({
                                 handleSingleAction(msg.id, "restore")
                               }
                               title="Pulihkan pesan"
-                              className="inline-flex min-h-12 min-w-11 items-center justify-center rounded-lg border border-[#D8CE73]/40 bg-[#24305D] p-2 text-[#F5F1AD] hover:bg-[#4154A0]"
+                              className="inline-flex min-h-12 min-w-11 items-center justify-center rounded-lg border border-[#C9CACF]/40 bg-[#26272B] p-2 text-[#F5F5F6] hover:bg-[#33343A]"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                             </button>
@@ -807,7 +807,7 @@ export function MessagesManager({
         </div>
 
         {/* Pagination */}
-        <div className="flex items-center justify-between border-t border-[#7084D9]/20 px-4 py-3 text-xs text-[#D6E5E5]/75">
+        <div className="flex items-center justify-between border-t border-[#85878E]/20 px-4 py-3 text-xs text-[#E7E7E9]/75">
           <span>
             Halaman {page} dari {totalPages}
           </span>
@@ -816,7 +816,7 @@ export function MessagesManager({
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex min-h-12 items-center gap-1 rounded-lg border border-[#7084D9]/35 bg-[#1b244b] px-3 py-1.5 disabled:opacity-40"
+              className="inline-flex min-h-12 items-center gap-1 rounded-lg border border-[#85878E]/35 bg-[#1E1F22] px-3 py-1.5 disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               <span>Sebelumnya</span>
@@ -825,7 +825,7 @@ export function MessagesManager({
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex min-h-12 items-center gap-1 rounded-lg border border-[#7084D9]/35 bg-[#1b244b] px-3 py-1.5 disabled:opacity-40"
+              className="inline-flex min-h-12 items-center gap-1 rounded-lg border border-[#85878E]/35 bg-[#1E1F22] px-3 py-1.5 disabled:opacity-40"
             >
               <span>Berikutnya</span>
               <ChevronRight className="h-3.5 w-3.5" />
@@ -838,12 +838,12 @@ export function MessagesManager({
       {detailMessage && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
           <div className="glass-card max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl p-6">
-            <div className="flex items-start justify-between gap-4 border-b border-[#7084D9]/25 pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[#85878E]/25 pb-4">
               <div>
-                <p className="font-mono text-xs text-[#D6E5E5]/70">
+                <p className="font-mono text-xs text-[#E7E7E9]/70">
                   ID: {detailMessage.id}
                 </p>
-                <h3 className="mt-1 font-display text-lg font-bold text-[#F5F1AD]">
+                <h3 className="mt-1 font-display text-lg font-bold text-[#F5F5F6]">
                   Detail Pesan Menfess
                 </h3>
               </div>
@@ -857,26 +857,26 @@ export function MessagesManager({
             </div>
 
             <div className="mt-4 space-y-3 text-sm">
-              <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#7084D9]/20 bg-[#131a36]/70 p-3.5">
+              <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#85878E]/20 bg-[#101113]/70 p-3.5">
                 <div>
-                  <p className="text-[11px] uppercase text-[#D8CE73]">From</p>
-                  <p className="font-semibold text-[#D6E5E5]">
+                  <p className="text-[11px] uppercase text-[#C9CACF]">From</p>
+                  <p className="font-semibold text-[#E7E7E9]">
                     {detailMessage.sender_name}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] uppercase text-[#D8CE73]">To</p>
-                  <p className="font-semibold text-[#F5F1AD]">
+                  <p className="text-[11px] uppercase text-[#C9CACF]">To</p>
+                  <p className="font-semibold text-[#F5F5F6]">
                     {detailMessage.recipient_name}
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#7084D9]/25 bg-[#131a36]/80 p-4">
-                <p className="mb-1.5 text-[11px] uppercase text-[#D8CE73]">
+              <div className="rounded-xl border border-[#85878E]/25 bg-[#101113]/80 p-4">
+                <p className="mb-1.5 text-[11px] uppercase text-[#C9CACF]">
                   Isi Pesan
                 </p>
-                <p className="whitespace-pre-wrap text-base leading-relaxed text-[#D6E5E5] sm:text-lg">
+                <p className="whitespace-pre-wrap text-base leading-relaxed text-[#E7E7E9] sm:text-lg">
                   {detailMessage.message}
                 </p>
               </div>
@@ -899,7 +899,7 @@ export function MessagesManager({
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-2 text-xs text-[#D6E5E5]/65">
+              <div className="grid grid-cols-2 gap-2 text-xs text-[#E7E7E9]/65">
                 <p>
                   Dikirim:{" "}
                   {new Date(detailMessage.created_at).toLocaleString("id-ID")}
@@ -912,24 +912,24 @@ export function MessagesManager({
                 )}
               </div>
 
-              <div className="rounded-xl border border-[#7084D9]/25 bg-[#131a36]/60 p-3.5">
+              <div className="rounded-xl border border-[#85878E]/25 bg-[#101113]/60 p-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="flex items-center gap-1.5 text-[11px] uppercase text-[#D8CE73]">
+                  <p className="flex items-center gap-1.5 text-[11px] uppercase text-[#C9CACF]">
                     <MessageSquare className="h-3.5 w-3.5" />
                     Reply
                   </p>
-                  <span className="text-[11px] tabular-nums text-[#D6E5E5]/60">
+                  <span className="text-[11px] tabular-nums text-[#E7E7E9]/60">
                     {detailReplies.length}
                   </span>
                 </div>
 
                 {repliesLoading ? (
-                  <p className="mt-3 text-xs text-[#D6E5E5]/65">
+                  <p className="mt-3 text-xs text-[#E7E7E9]/65">
                     <Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" />
                     Memuat reply...
                   </p>
                 ) : detailReplies.length === 0 ? (
-                  <p className="mt-3 text-xs text-[#D6E5E5]/60">
+                  <p className="mt-3 text-xs text-[#E7E7E9]/60">
                     Belum ada reply.
                   </p>
                 ) : (
@@ -937,10 +937,10 @@ export function MessagesManager({
                     {detailReplies.map((reply) => (
                       <li
                         key={reply.id}
-                        className="rounded-lg border border-[#7084D9]/20 bg-[#161d39]/60 p-3"
+                        className="rounded-lg border border-[#85878E]/20 bg-[#17181A]/60 p-3"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-xs font-semibold text-[#D6E5E5]">
+                          <span className="text-xs font-semibold text-[#E7E7E9]">
                             {reply.sender_name}
                           </span>
                           <span
@@ -949,13 +949,13 @@ export function MessagesManager({
                                 ? "border-emerald-400/35 bg-emerald-950/40 text-emerald-200"
                                 : reply.status === "REJECTED"
                                 ? "border-rose-400/35 bg-rose-950/30 text-rose-200"
-                                : "border-[#d8cf74]/40 bg-[#d8cf74]/10 text-[#f6f1ad]"
+                                : "border-[#C9CACF]/40 bg-[#C9CACF]/10 text-[#F5F5F6]"
                             }`}
                           >
                             {reply.status}
                           </span>
                         </div>
-                        <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-[#D6E5E5]/85">
+                        <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-[#E7E7E9]/85">
                           {reply.message}
                         </p>
                         {reply.moderation_reason && (
@@ -1010,7 +1010,7 @@ export function MessagesManager({
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-[#7084D9]/20 pt-4">
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-[#85878E]/20 pt-4">
               {canModerate &&
                 !detailMessage.deleted_at &&
                 detailMessage.status === "APPROVED" && (
@@ -1018,7 +1018,7 @@ export function MessagesManager({
                     type="button"
                     disabled={actionLoading}
                     onClick={() => handleCurate(detailMessage)}
-                    className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#D8CE73]/45 bg-[#24305D] px-4 py-2 text-xs font-semibold text-[#F5F1AD] hover:bg-[#4154A0]"
+                    className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-[#C9CACF]/45 bg-[#26272B] px-4 py-2 text-xs font-semibold text-[#F5F5F6] hover:bg-[#33343A]"
                   >
                     <Star
                       className={`h-4 w-4 ${
@@ -1064,7 +1064,7 @@ export function MessagesManager({
               <button
                 type="button"
                 onClick={() => setDetailMessage(null)}
-                className="inline-flex min-h-12 items-center rounded-xl border border-[#7084D9]/45 px-4 py-2 text-xs font-semibold text-[#D6E5E5] hover:border-[#F5F1AD]"
+                className="inline-flex min-h-12 items-center rounded-xl border border-[#85878E]/45 px-4 py-2 text-xs font-semibold text-[#E7E7E9] hover:border-[#F5F5F6]"
               >
                 Tutup
               </button>
@@ -1080,9 +1080,9 @@ export function MessagesManager({
             <h3 className="font-display text-lg font-bold text-rose-200">
               Konfirmasi Hapus Pesan
             </h3>
-            <p className="mt-2 text-sm text-[#D6E5E5]/85">
+            <p className="mt-2 text-sm text-[#E7E7E9]/85">
               Pesan untuk{" "}
-              <strong className="text-[#F5F1AD]">
+              <strong className="text-[#F5F5F6]">
                 {confirmDelete.recipient_name}
               </strong>{" "}
               akan dihapus sementara (soft delete) dan masih dapat dipulihkan
@@ -1092,7 +1092,7 @@ export function MessagesManager({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="inline-flex min-h-12 items-center rounded-xl border border-[#7084D9]/45 px-4 py-2 text-xs font-semibold text-[#D6E5E5]"
+                className="inline-flex min-h-12 items-center rounded-xl border border-[#85878E]/45 px-4 py-2 text-xs font-semibold text-[#E7E7E9]"
               >
                 Batal
               </button>

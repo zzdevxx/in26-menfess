@@ -5,14 +5,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   Lock,
-  Mail,
+  User,
   LogIn,
   KeyRound,
   ArrowLeft,
   Loader2,
   AlertTriangle,
 } from "lucide-react";
-import { StarryBackground } from "@/components/starry/StarryBackground";
 import { BrandCrest } from "@/components/starry/BrandCrest";
 import { apiFetch } from "@/lib/api";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -23,7 +22,7 @@ function AdminLoginFormInner() {
   const { showToast } = useToast();
 
   const [mode, setMode] = useState<"login" | "recovery">("login");
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -41,14 +40,14 @@ function AdminLoginFormInner() {
       const loginRes = await apiFetch("/api/admin/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), password }),
+        body: JSON.stringify({ email: username.trim(), password }),
       });
 
       if (!loginRes.ok) {
         const errData = await loginRes.json().catch(() => ({}));
         setErrorMsg(
           errData.error ||
-            "Email atau password salah, atau akun tidak aktif."
+            "Username atau password salah, atau akun tidak aktif."
         );
         setLoading(false);
         return;
@@ -80,18 +79,22 @@ function AdminLoginFormInner() {
   return (
     <div className="mx-auto w-full max-w-md animate-reveal">
       <div className="mb-6 text-center">
-        <BrandCrest size="md" eventName="NATAL UKK UNNES 2026" />
-        <h1 className="mt-4 font-display text-2xl font-bold text-[#f6f1ad]">
+        <BrandCrest
+          size="md"
+          eventName="NATAL UKK UNNES 2026"
+          tone="admin"
+        />
+        <h1 className="mt-4 font-display text-2xl font-bold text-[#F5F5F6]">
           Portal Multimedia
         </h1>
-        <p className="mt-1.5 text-xs text-[#D6E5E5]/75">
+        <p className="mt-1.5 text-xs text-[#E7E7E9]/75">
           Akses terbatas untuk Tim Multimedia dan Moderator
         </p>
       </div>
 
       <div className="glass-card rounded-3xl p-6 sm:p-8">
         {setupWarning && (
-          <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-[#D8CE73]/40 bg-[#2b2718]/75 p-3.5 text-xs text-[#F5F1AD]">
+          <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-[#C9CACF]/40 bg-[#2A2A22]/75 p-3.5 text-xs text-[#F5F5F6]">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>Sesi Anda telah berakhir. Silakan masuk kembali.</span>
           </div>
@@ -110,30 +113,30 @@ function AdminLoginFormInner() {
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-1.5">
               <label
-                htmlFor="admin-email"
-                className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#F5F1AD]"
+                htmlFor="admin-username"
+                className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#F5F5F6]"
               >
-                <Mail className="h-3.5 w-3.5 text-[#D8CE73]" />
-                <span>Email</span>
+                <User className="h-3.5 w-3.5 text-[#C9CACF]" />
+                <span>Username</span>
               </label>
               <input
-                id="admin-email"
-                type="email"
+                id="admin-username"
+                type="text"
                 required
-                autoComplete="email"
-                placeholder="multimedia@ukk-unnes.org"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 min-h-14 px-4 py-4 text-base text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+                autoComplete="username"
+                placeholder="admin"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full rounded-xl border border-[#85878E]/35 bg-[#101113]/85 min-h-14 px-4 py-4 text-base text-[#E7E7E9] placeholder:text-[#E7E7E9]/60 focus:border-[#C9CACF] focus:outline-none focus:ring-2 focus:ring-[#C9CACF]/25"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="admin-password"
-                className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#F5F1AD]"
+                className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#F5F5F6]"
               >
-                <Lock className="h-3.5 w-3.5 text-[#D8CE73]" />
+                <Lock className="h-3.5 w-3.5 text-[#C9CACF]" />
                 <span>Password</span>
               </label>
               <input
@@ -144,7 +147,7 @@ function AdminLoginFormInner() {
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 min-h-14 px-4 py-4 text-base text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+                className="w-full rounded-xl border border-[#85878E]/35 bg-[#101113]/85 min-h-14 px-4 py-4 text-base text-[#E7E7E9] placeholder:text-[#E7E7E9]/60 focus:border-[#C9CACF] focus:outline-none focus:ring-2 focus:ring-[#C9CACF]/25"
               />
             </div>
 
@@ -156,7 +159,7 @@ function AdminLoginFormInner() {
                   setErrorMsg(null);
                   setRecoverySent(false);
                 }}
-                className="text-xs font-medium text-[#D8CE73] hover:text-[#F5F1AD] transition"
+                className="text-xs font-medium text-[#C9CACF] hover:text-[#F5F5F6] transition"
               >
                 Lupa password?
               </button>
@@ -184,20 +187,20 @@ function AdminLoginFormInner() {
           <form onSubmit={handleRecovery} className="space-y-4">
             <div className="space-y-1.5">
               <label
-                htmlFor="recovery-email"
-                className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#F5F1AD]"
+                htmlFor="recovery-username"
+                className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#F5F5F6]"
               >
-                <KeyRound className="h-3.5 w-3.5 text-[#D8CE73]" />
-                <span>Email Akun Admin</span>
+                <KeyRound className="h-3.5 w-3.5 text-[#C9CACF]" />
+                <span>Username Akun Admin</span>
               </label>
               <input
-                id="recovery-email"
-                type="email"
+                id="recovery-username"
+                type="text"
                 required
-                placeholder="multimedia@ukk-unnes.org"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-[#7084D9]/35 bg-[#131a36]/85 min-h-14 px-4 py-4 text-base text-[#D6E5E5] placeholder:text-[#D6E5E5]/60 focus:border-[#D8CE73] focus:outline-none focus:ring-2 focus:ring-[#D8CE73]/25"
+                placeholder="admin"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full rounded-xl border border-[#85878E]/35 bg-[#101113]/85 min-h-14 px-4 py-4 text-base text-[#E7E7E9] placeholder:text-[#E7E7E9]/60 focus:border-[#C9CACF] focus:outline-none focus:ring-2 focus:ring-[#C9CACF]/25"
               />
             </div>
 
@@ -229,17 +232,17 @@ function AdminLoginFormInner() {
                 setMode("login");
                 setErrorMsg(null);
               }}
-              className="w-full text-center text-xs text-[#D6E5E5]/75 hover:text-[#F5F1AD]"
+              className="w-full text-center text-xs text-[#E7E7E9]/75 hover:text-[#F5F5F6]"
             >
               Kembali ke halaman login
             </button>
           </form>
         )}
 
-        <div className="mt-6 border-t border-[#7084D9]/20 pt-4 text-center">
+        <div className="mt-6 border-t border-[#85878E]/20 pt-4 text-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-[#D6E5E5]/70 hover:text-[#F5F1AD]"
+            className="inline-flex items-center gap-1.5 text-xs text-[#E7E7E9]/70 hover:text-[#F5F5F6]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Kembali ke Halaman Publik</span>
@@ -252,12 +255,12 @@ function AdminLoginFormInner() {
 
 export default function AdminLoginPage() {
   return (
-    <StarryBackground>
-      <main className="flex flex-1 flex-col items-center justify-center px-4 py-12">
+    <div className="admin-surface min-h-screen">
+      <main className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
         <Suspense fallback={null}>
           <AdminLoginFormInner />
         </Suspense>
       </main>
-    </StarryBackground>
+    </div>
   );
 }
