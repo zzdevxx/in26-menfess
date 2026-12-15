@@ -24,10 +24,10 @@ export function BrandCrest({
         }`}
       >
         <img
-          src={withBasePath("/ukk-logo.png")}
+          src={withBasePath("/ukk-logo-128.webp")}
           alt="Logo UKK UNNES"
-          width={512}
-          height={517}
+          width={128}
+          height={128}
           className="h-full w-full object-contain"
         />
       </span>

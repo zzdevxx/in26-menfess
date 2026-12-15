@@ -111,10 +111,10 @@ export function AdminShell({
           <Link href="/admin/dashboard" className="flex items-center gap-2.5">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#E7E7E9] p-1 ring-1 ring-[#C9CACF]/40">
               <img
-                src={withBasePath("/ukk-logo.png")}
+                src={withBasePath("/ukk-logo-128.webp")}
                 alt=""
-                width={512}
-                height={517}
+                width={128}
+                height={128}
                 className="h-full w-full object-contain"
               />
             </span>

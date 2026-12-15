@@ -7,10 +7,10 @@ export function PublicHeader({ eventName }: { eventName: string }) {
       <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex min-h-11 items-center gap-3">
           <img
-            src={withBasePath("/ukk-logo.png")}
+            src={withBasePath("/ukk-logo-128.webp")}
             alt=""
-            width={512}
-            height={517}
+            width={128}
+            height={128}
             className="h-11 w-11 shrink-0 object-contain"
           />
           <span className="leading-tight">
