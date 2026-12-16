@@ -7,6 +7,7 @@ export interface JpgCardInput {
   senderName: string;
   message: string;
   backgroundSrc?: string;
+  messageFontSize?: number;
 }
 
 /**
@@ -21,17 +22,25 @@ export const MESSAGE_BOX = {
   height: 480,
 };
 
-const BOX_PADDING = 28;
-const LABEL_SPACE = 96;
-const FONT_TIERS = [110, 96, 84, 76, 68, 60, 52, 46, 40, 34, 30];
+const BOX_PADDING = 12;
+const LABEL_SPACE = 114;
+const LABEL_SIZE = 44;
+const FONT_TIERS = [240, 200, 160, 130, 110, 96, 84, 76, 68, 60, 52, 46, 40, 34, 30];
+
+/** Inner area of the invisible box, shared with the browser-side measurer. */
+export function messageBoxLimits(): { width: number; height: number } {
+  return {
+    width: MESSAGE_BOX.width - BOX_PADDING * 2,
+    height: MESSAGE_BOX.height - BOX_PADDING * 2 - LABEL_SPACE,
+  };
+}
 
 /**
  * Picks the largest tier whose estimated line count still fits the box, so the
  * message fills the area without spilling out of it.
  */
 export function resolveMessageFontSize(length: number): number {
-  const usableWidth = MESSAGE_BOX.width - BOX_PADDING * 2;
-  const usableHeight = MESSAGE_BOX.height - BOX_PADDING * 2 - LABEL_SPACE;
+  const { width: usableWidth, height: usableHeight } = messageBoxLimits();
   const chars = Math.max(1, length);
 
   for (const size of FONT_TIERS) {
@@ -49,7 +58,8 @@ export function resolveSenderLine(input: JpgCardInput): string {
 
 export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement {
   const senderLine = resolveSenderLine(input);
-  const msgFontSize = resolveMessageFontSize(input.message.length);
+  const msgFontSize = input.messageFontSize ?? resolveMessageFontSize(input.message.length);
+  const msgWeight = msgFontSize <= 60 ? 600 : 400;
 
   return React.createElement(
     "div",
@@ -81,6 +91,17 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
           },
         })
       : null,
+    React.createElement("div", {
+      style: {
+        position: "absolute",
+        left: "0px",
+        top: "110px",
+        width: "2400px",
+        height: "500px",
+        background: "rgba(4, 9, 18, 0.42)",
+        display: "flex",
+      },
+    }),
     React.createElement(
       "div",
       {
@@ -97,9 +118,6 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
           alignItems: "center",
           justifyContent: "center",
           textAlign: "center",
-          borderRadius: "18px",
-          background: "rgba(4, 9, 18, 0.45)",
-          border: "1px solid rgba(255, 255, 255, 0.10)",
         },
       },
       React.createElement(
@@ -109,7 +127,8 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
             display: "flex",
             fontFamily: "Cinzel",
             fontWeight: 600,
-            fontSize: "20px",
+            fontSize: `${LABEL_SIZE}px`,
+            lineHeight: 1.1,
             letterSpacing: "0.04em",
             color: "#f6f1ad",
           },
@@ -121,10 +140,10 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
         {
           style: {
             display: "flex",
-            marginTop: "12px",
+            marginTop: "8px",
             maxWidth: "100%",
             fontSize: `${msgFontSize}px`,
-            fontWeight: 400,
+            fontWeight: msgWeight,
             lineHeight: 1.3,
             color: "#ffffff",
             wordBreak: "break-word",
@@ -138,12 +157,13 @@ export function buildMenfessCardElement(input: JpgCardInput): React.ReactElement
         {
           style: {
             display: "flex",
-            marginTop: "14px",
-            fontSize: "20px",
-            color: "#d6e6e6",
+            marginTop: "8px",
+            fontSize: `${LABEL_SIZE}px`,
+            lineHeight: 1.1,
+            color: "#f6f1ad",
           },
         },
-        senderLine
+        senderLine.toUpperCase()
       )
     )
   );

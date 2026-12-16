@@ -1,5 +1,6 @@
 import {
   buildMenfessCardElement,
+  messageBoxLimits,
   type JpgCardInput,
 } from "@/lib/export-jpg";
 import { withBasePath } from "@/lib/site";
@@ -54,6 +55,74 @@ function loadFontBuffers(): Promise<ArrayBuffer[]> {
   return cachedFontFaces;
 }
 
+const MEASURE_FAMILY = "MenfessMeasure";
+let measureContext: Promise<CanvasRenderingContext2D> | null = null;
+
+/**
+ * Uses the exact Plus Jakarta Sans bytes Satori renders with to measure text,
+ * so the fitted size reflects real glyph widths instead of an average.
+ */
+function getMeasureContext(): Promise<CanvasRenderingContext2D> {
+  if (!measureContext) {
+    measureContext = (async () => {
+      const buffers = await loadFontBuffers();
+      const face = new FontFace(MEASURE_FAMILY, buffers[2]);
+      await face.load();
+      document.fonts.add(face);
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas tidak tersedia di browser ini.");
+      return ctx;
+    })();
+  }
+  return measureContext;
+}
+
+function wrapByWidth(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [""];
+  const lines: string[] = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/**
+ * Largest size whose measured line breaks still fit the invisible box. 3%
+ * headroom absorbs Satori's own line-break rounding so text never spills out.
+ */
+async function fitMessageFontSize(text: string): Promise<number> {
+  const ctx = await getMeasureContext();
+  const limits = messageBoxLimits();
+  const maxWidth = limits.width * 0.97;
+  const maxHeight = limits.height * 0.97;
+
+  for (let size = 240; size >= 24; size -= 2) {
+    ctx.font = `400 ${size}px ${MEASURE_FAMILY}`;
+    const lines = wrapByWidth(ctx, text, maxWidth);
+    const widest = Math.max(
+      ...lines.map((line) => ctx.measureText(line).width)
+    );
+    if (widest <= maxWidth && lines.length * size * 1.3 <= maxHeight) {
+      return size;
+    }
+  }
+  return 24;
+}
+
 function bufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
   let binary = "";
@@ -86,8 +155,11 @@ export async function renderMenfessJpgClient(input: JpgCardInput): Promise<Blob>
     loadFontBuffers(),
     loadBackgroundDataUrl(),
   ]);
+  const messageFontSize = await fitMessageFontSize(input.message);
 
-  const svg = await satori(buildMenfessCardElement({ ...input, backgroundSrc }), {
+  const svg = await satori(
+    buildMenfessCardElement({ ...input, backgroundSrc, messageFontSize }),
+    {
     width: 2400,
     height: 720,
     fonts: FONT_FACES.map((face, index) => ({
