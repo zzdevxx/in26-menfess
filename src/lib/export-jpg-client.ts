@@ -19,13 +19,13 @@ const FONT_FACES: FontFaceSpec[] = [
 ];
 
 let cachedFontFaces: Promise<ArrayBuffer[]> | null = null;
-let cachedLogoDataUrl: Promise<string> | null = null;
+let cachedBackgroundDataUrl: Promise<string> | null = null;
 
-function loadLogoDataUrl(): Promise<string> {
-  if (!cachedLogoDataUrl) {
-    cachedLogoDataUrl = fetch(withBasePath("/ukk-logo.png"))
+function loadBackgroundDataUrl(): Promise<string> {
+  if (!cachedBackgroundDataUrl) {
+    cachedBackgroundDataUrl = fetch(withBasePath("/design/export-bg.png"))
       .then((res) => {
-        if (!res.ok) throw new Error("Logo UKK tidak dapat dimuat.");
+        if (!res.ok) throw new Error("Background kartu menfess tidak dapat dimuat.");
         return res.blob();
       })
       .then(
@@ -38,7 +38,7 @@ function loadLogoDataUrl(): Promise<string> {
           })
       );
   }
-  return cachedLogoDataUrl;
+  return cachedBackgroundDataUrl;
 }
 
 function loadFontBuffers(): Promise<ArrayBuffer[]> {
@@ -81,13 +81,13 @@ function embedFonts(svg: string, buffers: ArrayBuffer[]): string {
  * Cloudflare Workers free tier never pays the CPU cost server-side.
  */
 export async function renderMenfessJpgClient(input: JpgCardInput): Promise<Blob> {
-  const [{ default: satori }, buffers, logoSrc] = await Promise.all([
+  const [{ default: satori }, buffers, backgroundSrc] = await Promise.all([
     import("satori"),
     loadFontBuffers(),
-    loadLogoDataUrl(),
+    loadBackgroundDataUrl(),
   ]);
 
-  const svg = await satori(buildMenfessCardElement({ ...input, logoSrc }), {
+  const svg = await satori(buildMenfessCardElement({ ...input, backgroundSrc }), {
     width: 2400,
     height: 720,
     fonts: FONT_FACES.map((face, index) => ({
