@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi, logAdminActivity } from "@/lib/auth";
 import { dbQuery } from "@/lib/db";
-import { getSiteSettings } from "@/lib/settings";
+import { getSiteSettings, clearSiteSettingsCache } from "@/lib/settings";
 import type { SiteSettings } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -80,6 +80,7 @@ export async function PUT(req: NextRequest) {
     action: "SETTINGS_UPDATED",
     description: "Memperbarui konfigurasi website dan moderasi",
   });
+  clearSiteSettingsCache();
 
   return NextResponse.json({ settings: updatedValue });
 }

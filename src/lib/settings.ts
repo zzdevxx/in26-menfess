@@ -9,9 +9,21 @@ interface AppSettingsRow {
   updated_at: string;
 }
 
+const SETTINGS_TTL_MS = 60_000;
+let settingsCache: { value: SiteSettings; expiresAt: number } | null = null;
+
+export function clearSiteSettingsCache() {
+  settingsCache = null;
+}
+
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (!isDbConfigured()) {
     return DEFAULT_SITE_SETTINGS;
+  }
+
+  const now = Date.now();
+  if (settingsCache && settingsCache.expiresAt > now) {
+    return settingsCache.value;
   }
 
   try {
@@ -26,11 +38,13 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     }
 
     const raw = data.setting_value as Partial<SiteSettings>;
-    return {
+    const value: SiteSettings = {
       ...DEFAULT_SITE_SETTINGS,
       ...raw,
       updated_at: data.updated_at || DEFAULT_SITE_SETTINGS.updated_at,
     };
+    settingsCache = { value, expiresAt: now + SETTINGS_TTL_MS };
+    return value;
   } catch {
     return DEFAULT_SITE_SETTINGS;
   }

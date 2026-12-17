@@ -14,6 +14,12 @@
       "service": "in26-menfess"
     }
   ],
+  "kv_namespaces": [
+    {
+      "binding": "NEXT_INC_CACHE_KV",
+      "id": "6c59d24a5fbb456bb5c4b9c7b931152f"
+    }
+  ],
   "observability": {
     "enabled": true
   }
