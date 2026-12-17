@@ -56,6 +56,31 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json().catch(() => null);
+    const clientRequestId =
+      typeof body?.clientRequestId === "string"
+        ? body.clientRequestId.trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64)
+        : "";
+
+    // Idempotency: a retried send (lost response, timeout, offline outbox)
+    // returns the first result instead of creating a duplicate message.
+    if (clientRequestId.length >= 8) {
+      const existing = await dbOne<InsertedMessageRow>(
+        `SELECT id, status, created_at FROM public.messages WHERE client_request_id = $1`,
+        [clientRequestId]
+      );
+      if (existing) {
+        return NextResponse.json(
+          {
+            success: true,
+            messageId: existing.id,
+            status: existing.status,
+            duplicate: true,
+          },
+          { status: 200 }
+        );
+      }
+    }
+
     const settings = await getSiteSettings();
 
     const validated = validateMenfessPayload(body, {
@@ -110,23 +135,43 @@ export async function POST(req: NextRequest) {
       autoModerationEnabled: settings.auto_moderation_enabled,
     });
 
-    const inserted = await dbOne<InsertedMessageRow>(
-      `INSERT INTO public.messages (
-         sender_name, is_anonymous, recipient_name, message, status,
-         moderation_reason, moderation_metadata
-       )
-       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
-       RETURNING id, status, created_at`,
-      [
-        senderName,
-        false,
-        recipientName,
-        message,
-        moderation.initialStatus,
-        moderation.flagged ? moderation.reasons.join("; ") : null,
-        JSON.stringify(moderation.metadata),
-      ]
-    );
+    const inserted = await (async () => {
+      try {
+        return await dbOne<InsertedMessageRow>(
+          `INSERT INTO public.messages (
+             sender_name, is_anonymous, recipient_name, message, status,
+             moderation_reason, moderation_metadata, client_request_id
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8)
+           RETURNING id, status, created_at`,
+          [
+            senderName,
+            false,
+            recipientName,
+            message,
+            moderation.initialStatus,
+            moderation.flagged ? moderation.reasons.join("; ") : null,
+            JSON.stringify(moderation.metadata),
+            clientRequestId.length >= 8 ? clientRequestId : null,
+          ]
+        );
+      } catch (err) {
+        // Unique-index race: another retry inserted first. Return that row.
+        if (clientRequestId.length >= 8) {
+          const existing = await dbOne<InsertedMessageRow>(
+            `SELECT id, status, created_at FROM public.messages WHERE client_request_id = $1`,
+            [clientRequestId]
+          );
+          if (existing) {
+            return {
+              ...existing,
+              duplicate: true,
+            } as InsertedMessageRow & { duplicate?: boolean };
+          }
+        }
+        throw err;
+      }
+    })();
 
     if (!inserted) {
       return NextResponse.json(
