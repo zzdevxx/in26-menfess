@@ -34,7 +34,7 @@ Buka `/admin`. Jika sudah login, halaman langsung masuk ke dashboard. Jika belum
 
 ## Identitas visual
 
-Logo resmi UKK dari pemilik acara. Palet diambil dari `D:\ANDREAS\COLOR.jpg`: navy `#161d39`, indigo `#24315e`, royal `#4154a0`, periwinkle `#7084da`, es `#d6e6e6`, emas `#d8cf74`, dan starlight `#f6f1ad`. Tipografi Cinzel untuk display dan Plus Jakarta Sans untuk isi. Arah desain dicatat di [DESIGN.md](DESIGN.md).
+Logo resmi UKK dari pemilik acara. Palet diambil dari `public/design/references/COLOR.jpg`: navy `#161d39`, indigo `#24315e`, royal `#4154a0`, periwinkle `#7084da`, es `#d6e6e6`, emas `#d8cf74`, dan starlight `#f6f1ad`. Tipografi Cinzel untuk display dan Plus Jakarta Sans untuk isi. Arah desain dicatat di [DESIGN.md](DESIGN.md).
 
 ## Integrasi hosting
 

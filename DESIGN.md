@@ -6,7 +6,7 @@ Dokumen ini mencatat arah desain yang hidup di kode, supaya keputusan visual pun
 
 - **Publik**: satu form acara untuk jemaat, mayoritas dari ponsel. Tenang, hangat, dan cepat dipakai. Dial **ENERGY 1 / RHYTHM 1 / MOTION 1**.
 - **Admin**: alat kerja Tim Multimedia. Bahasa visual sama, tanpa hiasan. Dial **ENERGY 1 / RHYTHM 1 / MOTION 1**.
-- **Materi cetak dan videotron**: poster navy dengan tipografi krem. Referensi visual: `D:\ANDREAS\PAMFLET.jpg`, rasio 9:16, palet navy pekat, krem, dan slate.
+- **Materi cetak dan videotron**: poster navy dengan tipografi krem. Referensi visual: `public/design/references/PAMFLET.jpg`, rasio 9:16, palet navy pekat, krem, dan slate.
 
 ## Arah
 
@@ -16,7 +16,7 @@ Halaman publik memakai logika poster: navy sebagai bingkai, kartu krem sebagai k
 
 ## Palet
 
-Sumber: `D:\ANDREAS\COLOR.jpg`, diukur dengan sampling piksel dominan.
+Sumber: `public/design/references/COLOR.jpg`, diukur dengan sampling piksel dominan.
 
 | Token | Nilai | Peran |
 |---|---|---|
